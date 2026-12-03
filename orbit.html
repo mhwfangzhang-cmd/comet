@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>彗星为什么总会回来</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{--night:#120b26;--night2:#1d1240;--ink:#f6f1ff;--muted:#b9aed6;--comet:#dff9ff;--sh:#ff7a59;--cle:#5aa9e6;--star:#fff2c9}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(120% 90% at 25% 15%,var(--night2) 0%,var(--night) 70%);color:var(--ink);
+  font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#stage{position:relative;width:100%;height:100%}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#hd{position:absolute;left:28px;top:22px;width:min(430px,calc(100% - 40px));pointer-events:none;text-shadow:0 0 6px var(--night),0 0 2px var(--night)}
+#hd h1{font-family:"Noto Serif SC","Songti SC",serif;font-weight:600;font-size:30px;line-height:1.25;margin:0 0 4px;letter-spacing:.05em}
+#sub{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+#say{font-size:16px;line-height:1.7;margin:0;transition:opacity .45s ease}
+/* 旁白切换：看上去是细短线，触控区 44×44（负边距让它不多占版面） */
+#dots{display:flex;width:max-content;margin:-4px 0 -14px -12px;pointer-events:auto}
+#dots button{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:10px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#dots button i{display:block;width:20px;height:3px;border-radius:2px;background:rgba(185,174,214,.35);transition:background .3s}
+#dots button:hover i{background:rgba(223,249,255,.55)}
+#dots button[aria-current=true] i{background:var(--comet)}
+#panel{position:absolute;left:0;right:0;bottom:0;padding:24px 28px 12px;
+  background:linear-gradient(to top,rgba(18,11,38,.94) 0%,rgba(18,11,38,.75) 65%,rgba(18,11,38,0) 100%)}
+#read{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:2px}
+#date{font-family:"Noto Serif SC","Songti SC",serif;font-size:20px;font-weight:600;letter-spacing:.03em}
+#stat{font-size:15px;color:var(--ink);opacity:.92}
+#left{font-size:14px;color:var(--muted)}
+#legend{font-size:13px;color:var(--muted);margin-left:auto}
+#legend b{font-weight:400}
+.nw{white-space:nowrap}
+/* 竖屏：图例挪到轨道旁的空角落，不占读数区 */
+#stage>#legend{position:absolute;right:14px;top:0;margin:0;text-align:right;line-height:1.5;pointer-events:none;transition:opacity .35s ease;text-shadow:0 0 6px var(--night)}
+#stage>#legend>span{display:block}
+#stage>#legend>b{display:none}
+#ctrl{display:flex;align-items:flex-start;gap:12px}
+#sw{flex:1;position:relative;padding:0 0 17px;min-width:0}
+#ticks{position:absolute;left:0;right:0;bottom:0;height:17px;line-height:17px;font-size:13px;color:var(--muted)}
+#ticks span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}
+#ticks span:first-child{left:0;transform:none}
+#ticks span:last-child{left:100%;transform:translateX(-100%);color:var(--comet)}
+#todayMark{position:absolute;top:6px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--star);transform:translateX(-50%);pointer-events:none}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(223,249,255,.7),rgba(185,174,214,.28) 50%,rgba(223,249,255,.7))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(223,249,255,.7),rgba(185,174,214,.28) 50%,rgba(223,249,255,.7))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--comet);border:3px solid var(--night2);box-shadow:0 0 0 1px rgba(223,249,255,.35)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--comet);border:3px solid var(--night2)}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--star)}
+button{font:inherit;font-size:14px;color:var(--ink);background:rgba(29,18,64,.75);border:1px solid rgba(185,174,214,.38);
+  border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+button:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+#play{min-width:68px;border-color:rgba(223,249,255,.6)}
+.seg{display:flex}
+.seg button{border-radius:0;margin-left:-1px;padding:0 11px}
+.seg button:first-child{border-radius:999px 0 0 999px;margin-left:0}
+.seg button:last-child{border-radius:0 999px 999px 0}
+button[aria-pressed=true]{background:rgba(223,249,255,.16);border-color:rgba(223,249,255,.75);position:relative}
+@media (max-width:640px){
+  #hd{left:16px;top:12px;width:calc(100% - 32px)}
+  #hd h1{font-size:22px;margin-bottom:2px}
+  #sub{margin-bottom:6px}
+  #say{font-size:15px;line-height:1.6}
+  #dots{margin:-12px 0 -16px -12px}
+  #panel{padding:14px 14px 10px}
+  #read{gap:1px 12px;margin-bottom:2px}
+  #date{font-size:17px}
+  #left{font-size:13px}
+  #stat{font-size:14px;order:3;width:100%}
+  #ctrl{flex-wrap:wrap;gap:0 8px}
+  #play{min-width:0;width:56px;padding:0}
+  #sw{flex:1 1 calc(100% - 64px)}
+  button{font-size:13px;padding:0 11px}
+  .seg button{padding:0 9px}
+  #zoom{margin-left:auto}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <canvas id="cv" role="img" aria-label="哈雷彗星沿椭圆轨道绕太阳运行的示意动画"></canvas>
+  <div id="hd">
+    <h1>彗星为什么总会回来</h1>
+    <p id="sub">哈雷彗星的真实轨道，从黄道面正上方看</p>
+    <p id="say" aria-live="polite"></p>
+    <div id="dots" role="group" aria-label="旁白"></div>
+  </div>
+  <div id="panel">
+    <div id="read"><span id="date"></span><span id="stat"></span><span id="left"></span><span id="legend"><span>小点：每隔一年的位置</span><b> · </b><span>浅色扇面：最近一年扫过的面积</span></span></div>
+    <div id="ctrl">
+      <button id="play" type="button">暂停</button>
+      <div id="sw">
+        <input id="slider" type="range" min="0" max="100000" step="1" value="0" aria-label="时间：1986 年 2 月到 2061 年 7 月">
+        <div id="ticks"><span>1986年2月</span><span id="tA">2023年12月 远日点</span><span>2061年7月28日</span></div>
+        <i id="todayMark" title="今天"></i>
+      </div>
+      <div class="seg" id="speed" role="group" aria-label="速度">
+        <button type="button" data-s="0.0833333">1个月/秒</button><button type="button" data-s="1">1年/秒</button><button type="button" data-s="3">3年/秒</button>
+      </div>
+      <button id="zoom" type="button" aria-pressed="false">看太阳附近</button>
+    </div>
+  </div>
+</div>
+<script>
+(()=>{
+'use strict';
+/* ---------- 真实数据 ---------- */
+// 哈雷彗星 1P/Halley 轨道根数（Wikipedia 信息框，历元 2061-08-04）
+const DEG=Math.PI/180, YR=365.25*864e5, J2000=Date.UTC(2000,0,1,12);
+const A=17.737, ECC=0.96658, B=A*Math.sqrt(1-ECC*ECC);
+const INC=161.96*DEG, NODE=59.396*DEG, ARGP=112.05*DEG;
+const VK=29.7847;                       // sqrt(GM_sun / 1 AU)，km/s
+const T1=Date.UTC(1986,1,9,11);         // 上次近日点 1986-02-09
+const TA=Date.UTC(2023,11,9,12);        // 远日点 2023-12-09
+const T2=Date.UTC(2061,6,28,12);        // 下次近日点 2061-07-28
+// 行星：半长轴(AU)、J2000 平黄经(°)、周期(年)；圆轨道近似
+const PL=[
+ {n:'水星',a:0.387,L:252.25,P:0.24085,c:'#d3c9df',r:1.8,inner:1},
+ {n:'金星',a:0.723,L:181.98,P:0.61520,c:'#efe1c4',r:2.2,inner:1},
+ {n:'地球',a:1.000,L:100.46,P:1.00002,c:'#a9d3f0',r:2.5,inner:1},
+ {n:'火星',a:1.524,L:355.43,P:1.88085,c:'#e2b09e',r:2.1,inner:1},
+ {n:'木星',a:5.203,L:34.40,P:11.862,c:'#e6d7bb',r:3.2},
+ {n:'土星',a:9.537,L:49.94,P:29.457,c:'#e6dcba',r:3},
+ {n:'天王星',a:19.19,L:313.23,P:84.02,c:'#c4e4e8',r:2.6},
+ {n:'海王星',a:30.07,L:304.88,P:164.8,c:'#aebde9',r:2.6}
+];
+const LINES=[
+ '离开太阳以后，引力一直在身后拉着它，<span class="nw">像舍不得它走远</span>——于是它越走越慢。',
+ '它最远走到海王星轨道外，每秒只挪 <span class="nw">0.9 公里</span>。<span class="nw">2023 年 12 月 9 日</span>起，它一直在往回走。',
+ '同样是一年，在远处只走一小段，到了<span class="nw">太阳身边</span>却能绕过<span class="nw">大半圈</span>；扫过的面积，一样大。',
+ '椭圆没有出口：走得再远，也是在回来的路上。<span class="nw">2061 年 7 月 28 日</span>，它会回到太阳身边。'
+];
+const JUMP=[T1+8*YR, TA, T2-14*YR, T2-0.35*YR];
+
+/* ---------- 开普勒运动 ---------- */
+const cO=Math.cos(NODE),sO=Math.sin(NODE),cw=Math.cos(ARGP),sw=Math.sin(ARGP),ci=Math.cos(INC);
+const PX=cO*cw-sO*sw*ci, PY=sO*cw+cO*sw*ci, QX=-cO*sw-sO*cw*ci, QY=-sO*sw+cO*cw*ci;
+function meanAnom(t){ // 分两半映射，使近日点、远日点日期都与实测一致
+  const P=T2-T1; const u=((t-T1)%P+P)%P+T1;
+  return u<TA ? Math.PI*(u-T1)/(TA-T1) : Math.PI+Math.PI*(u-TA)/(T2-TA);
+}
+function kepler(M){
+  let E=M+0.85*ECC*(Math.sin(M)>=0?1:-1);
+  for(let k=0;k<60;k++){const d=(E-ECC*Math.sin(E)-M)/(1-ECC*Math.cos(E));E-=d;if(Math.abs(d)<1e-13)break;}
+  return E;
+}
+function posE(E){const x=A*(Math.cos(E)-ECC),y=B*Math.sin(E);return [PX*x+QX*y,PY*x+QY*y];}
+function velE(E){const x=-A*Math.sin(E),y=B*Math.cos(E);return [PX*x+QX*y,PY*x+QY*y];}
+function state(t){const E=kepler(meanAnom(t));const r=A*(1-ECC*Math.cos(E));
+  return {E,p:posE(E),v:velE(E),r,spd:VK*Math.sqrt(2/r-1/A),out:Math.sin(E)>=0};}
+const PHI=Math.atan2(PY,PX); // 投影后近日点方向
+
+const ORB=[];for(let k=0;k<=1440;k++){const E=k/1440*2*Math.PI;ORB.push(posE(E));}
+const YEARDOTS=[];for(let tt=T1+YR;tt<T2-0.5*YR;tt+=YR)YEARDOTS.push(state(tt).p);
+const DEC=[1990,2000,2010,2040,2050].map(y=>({y,s:state(Date.UTC(y,0,1))}));
+
+/* ---------- 画布与布局 ---------- */
+const bg=document.getElementById('bg'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),bctx=bg.getContext('2d');
+const $=id=>document.getElementById(id);
+const FONT='system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,DPR=1,portrait=false,rot=0,cs=0,sn=0;
+const cam={s:20,x:0,y:0},full={s:20,x:0,y:0},near={s:80,x:0,y:0};
+let zoom=false;
+let SAFE=[0,0,0,0], OBST=[];   // 标注可用区域；不能压住的界面块（标题、图例）
+
+// 四句旁白里最长的那句决定旁白区高度，切换时版面不跳
+function fitSay(){
+  const say=$('say'),c=getComputedStyle(say),m=document.createElement('p');
+  m.style.cssText='position:absolute;visibility:hidden;left:0;top:0;margin:0;width:'+say.clientWidth+'px;font-size:'+c.fontSize+';line-height:'+c.lineHeight+';font-family:'+c.fontFamily;
+  $('hd').appendChild(m);let mh=0;for(const s of LINES){m.innerHTML=s;mh=Math.max(mh,m.offsetHeight);}
+  m.remove();say.style.minHeight=mh+'px';
+}
+function layout(){
+  W=innerWidth;H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);
+  for(const c of [bg,cv]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);}
+  portrait=W<640||W/H<0.95;
+  const lg=$('legend');
+  if(portrait){if(lg.parentNode!==$('stage'))$('stage').appendChild(lg);}
+  else if(lg.parentNode!==$('read'))$('read').appendChild(lg);
+  lg.style.opacity='';draw.under=false;
+  fitSay();
+  const hb=$('hd').getBoundingClientRect(), pt=$('panel').getBoundingClientRect().top;
+  let L,R,T,Bt,LG=null;
+  if(portrait){L=14;R=W-14;T=hb.bottom+14;Bt=pt-10;
+    lg.style.top=Math.round(hb.bottom+8)+'px';const r=lg.getBoundingClientRect();LG=[r.left-6,r.top-4,r.right+6,r.bottom+4];
+    SAFE=[6,hb.bottom+2,W-6,pt-4];OBST=[LG];}
+  else{L=34;R=W-34;T=Math.max(70,H*0.12);Bt=pt-14;
+    SAFE=[6,6,W-6,pt-2];OBST=[[hb.left-4,hb.top-4,hb.right+4,hb.bottom+4]];}
+  const cand=portrait?[30,35,40,45,50,55,60,65,70,75,80,85,90]:[0];
+  let best=null,bestAny=null;
+  for(const ps of cand){
+    const th=-ps*DEG-PHI, c=Math.cos(th), s=Math.sin(th);
+    let x0=-1.7,x1=1.7,y0=-1.7,y1=1.7;
+    for(const [x,y] of ORB){const X=x*c-y*s,Y=-(x*s+y*c);if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;}
+    const sc=Math.min((R-L)/(x1-x0),(Bt-T)/(y1-y0)), cand1={sc,th,x0,x1,y0,y1};
+    if(!bestAny||sc>bestAny.sc*1.01)bestAny=cand1;
+    if(LG){ // 竖屏：轨道不能穿过图例
+      const ox=L+((R-L)-sc*(x1-x0))/2-sc*x0, oy=T+((Bt-T)-sc*(y1-y0))/2-sc*y0;let bad=false;
+      for(let i=0;i<ORB.length&&!bad;i+=4){const [x,y]=ORB[i];const X=ox+sc*(x*c-y*s),Y=oy+sc*(-(x*s+y*c));
+        if(X>LG[0]&&X<LG[2]&&Y>LG[1]&&Y<LG[3])bad=true;}
+      if(bad)continue;}
+    if(!best||sc>best.sc*1.01)best=cand1;
+  }
+  if(!best)best=bestAny;
+  rot=best.th;cs=Math.cos(rot);sn=Math.sin(rot);
+  full.s=best.sc;
+  full.x=L+((R-L)-best.sc*(best.x1-best.x0))/2-best.sc*best.x0;
+  full.y=T+((Bt-T)-best.sc*(best.y1-best.y0))/2-best.sc*best.y0;
+  near.s=Math.min(R-L,Bt-T)/2/2.6;near.x=(L+R)/2;near.y=(T+Bt)/2;
+  const tg=zoom?near:full;cam.s=tg.s;cam.x=tg.x;cam.y=tg.y;
+  drawStars();
+  const pc=(TA-T1)/(T2-T1)*100;$('tA').style.left=pc+'%';
+  $('todayMark').style.left=Math.min(100,Math.max(0,(Date.now()-T1)/(T2-T1)*100))+'%';
+  $('tA').textContent=W>=640?'2023年12月 远日点':$('sw').clientWidth<280?'远日点':'2023年12月';
+  kick();
+}
+function drawStars(){
+  bctx.setTransform(DPR,0,0,DPR,0,0);bctx.clearRect(0,0,W,H);
+  let s=20231209;const rnd=()=>((s=(s*1664525+1013904223)>>>0)/4294967296);
+  const n=Math.round(W*H/5200);
+  for(let i=0;i<n;i++){const x=rnd()*W,y=rnd()*H,r=rnd()<0.92?0.4+rnd()*0.6:1+rnd()*0.6;
+    bctx.globalAlpha=0.18+rnd()*0.5;bctx.fillStyle='#fff2c9';bctx.beginPath();bctx.arc(x,y,r,0,7);bctx.fill();}
+  bctx.globalAlpha=1;
+}
+function sp(p){const X=p[0]*cs-p[1]*sn,Y=p[0]*sn+p[1]*cs;return [cam.x+cam.s*X,cam.y-cam.s*Y];}
+function sdir(v){const X=v[0]*cs-v[1]*sn,Y=-(v[0]*sn+v[1]*cs);const l=Math.hypot(X,Y)||1;return [X/l,Y/l];}
+
+/* ---------- 状态 ---------- */
+// 第一次打开：停在"今天"——它刚过远日点、正在往回走；按"播放"看它一路回到太阳身边
+const NOW=Date.now();
+let t=Math.min(T2-1,Math.max(T1,NOW));
+let playing=false, speed=3, hold=0, dragging=false, wasPlaying=false, phase=-1;
+
+/* ---------- 绘制 ---------- */
+function label(txt,x,y,col,align,size,weight){
+  ctx.font=(weight||'400')+' '+(size||13)+'px '+FONT;ctx.textAlign=align||'left';ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(18,11,38,.85)';ctx.lineWidth=4;ctx.strokeStyle='rgba(18,11,38,.75)';ctx.lineJoin='round';
+  ctx.strokeText(txt,x,y);ctx.fillStyle=col||'#b9aed6';ctx.fillText(txt,x,y);
+}
+const BOX=[];
+function boxOf(txt,x,y,al,size,wt){ctx.font=(wt||'400')+' '+(size||13)+'px '+FONT;const w=ctx.measureText(txt).width;const x0=al==='left'?x:al==='right'?x-w:x-w/2;return [x0-3,y-(size||13)/2-3,x0+w+3,y+(size||13)/2+3];}
+function hit(b,c){return !(b[2]<c[0]||b[0]>c[2]||b[3]<c[1]||b[1]>c[3]);}
+// 多行标注：lines=[[文字,行偏移,颜色,字号,字重]]；在候选位置里挑第一个不出界、不压字的
+function blockBox(lines,x,y,al){let b=null;for(const l of lines){const q=boxOf(l[0],x,y+l[1],al,l[3],l[4]);b=b?[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]:q;}return b;}
+function okBox(b){return b[0]>=SAFE[0]&&b[1]>=SAFE[1]&&b[2]<=SAFE[2]&&b[3]<=SAFE[3]&&!BOX.some(q=>hit(q,b));}
+function choose(lines,cands,force){
+  for(const [x,y,al] of cands){const b=blockBox(lines,x,y,al);if(okBox(b))return {x,y,al,b};}
+  if(!force)return null;
+  let [x,y,al]=cands[0];const b=blockBox(lines,x,y,al);
+  if(b[0]<SAFE[0])x+=SAFE[0]-b[0];else if(b[2]>SAFE[2])x-=b[2]-SAFE[2];
+  if(b[1]<SAFE[1])y+=SAFE[1]-b[1];else if(b[3]>SAFE[3])y-=b[3]-SAFE[3];
+  return {x,y,al,b:blockBox(lines,x,y,al)};
+}
+function drawBlock(lines,p){if(!p)return;for(const l of lines)label(l[0],p.x,p.y+l[1],l[2],p.al,l[3],l[4]);BOX.push(p.b);}
+function draw(){
+  BOX.length=0;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  const sun=[cam.x,cam.y], S=cam.s, zf=Math.min(1,Math.max(0,(S/full.s-1)/2));
+  const axis=sdir([PX,PY]); // 太阳 -> 近日点
+  // 轴的垂直方向：选朝下的一侧
+  let perp=[-axis[1],axis[0]]; if(perp[1]<0)perp=[-perp[0],-perp[1]];
+  const outSide=sdir([QX,QY]); // 去程一侧
+  const st=state(t);
+  // 行星轨道
+  for(const p of PL){
+    const R=p.a*S; if(R>Math.hypot(W,H)*1.5)continue;
+    ctx.beginPath();ctx.arc(sun[0],sun[1],R,0,Math.PI*2);
+    if(p.inner){ctx.setLineDash([]);ctx.strokeStyle='rgba(185,174,214,.30)';ctx.lineWidth=1;}
+    else{ctx.setLineDash([2,6]);ctx.strokeStyle='rgba(185,174,214,.22)';ctx.lineWidth=1;}
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // 彗星轨道
+  ctx.beginPath();for(let i=0;i<ORB.length;i++){const q=sp(ORB[i]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
+  ctx.strokeStyle='rgba(223,249,255,.38)';ctx.lineWidth=1.2;ctx.stroke();
+  // 每年一个点
+  ctx.fillStyle='rgba(255,242,201,.75)';
+  for(const p of YEARDOTS){const q=sp(p);ctx.beginPath();ctx.arc(q[0],q[1],1.5,0,7);ctx.fill();}
+  // 十年标注（全景、横屏）
+  if(!portrait&&zf<0.3){
+    for(const d of DEC){const q=sp(d.s.p);const sgn=d.s.out?1:-1;
+      const o=[outSide[0]*sgn,outSide[1]*sgn];
+      ctx.fillStyle='rgba(255,242,201,.95)';ctx.beginPath();ctx.arc(q[0],q[1],2.4,0,7);ctx.fill();
+      label(String(d.y),q[0]+o[0]*16,q[1]+o[1]*16,'rgba(255,242,201,.8)','center',13);}
+  }
+  // 最近一年扫过的面积
+  ctx.beginPath();ctx.moveTo(sun[0],sun[1]);
+  for(let k=0;k<=60;k++){const q=sp(state(t-YR+k/60*YR).p);ctx.lineTo(q[0],q[1]);}
+  ctx.closePath();ctx.fillStyle='rgba(223,249,255,.10)';ctx.fill();
+  ctx.strokeStyle='rgba(223,249,255,.22)';ctx.lineWidth=1;ctx.stroke();
+  // 远日点、近日点、今天
+  const aph=sp(posE(Math.PI)), per=sp(posE(0));
+  const comet=sp(st.p);
+  const sr=7+zf*5;
+  for(const o of OBST)BOX.push(o);
+  BOX.push([comet[0]-11,comet[1]-11,comet[0]+11,comet[1]+11],[sun[0]-sr-3,sun[1]-sr-3,sun[0]+sr+3,sun[1]+sr+3]);
+  // 太阳的名字先占位
+  {const d=sr+14,c=[[sun[0]-perp[0]*d,sun[1]-perp[1]*d,'center'],[sun[0]+perp[0]*d,sun[1]+perp[1]*d,'center'],[sun[0]-axis[0]*(d+8),sun[1]-axis[1]*(d+8),'center']];
+   drawBlock([['太阳',0,'#fff2c9',13,'600']],choose([['太阳',0,'#fff2c9',13,'600']],c,true));}
+  {ctx.fillStyle='rgba(255,242,201,.95)';ctx.beginPath();ctx.arc(aph[0],aph[1],3,0,7);ctx.fill();
+   const AL=[['远日点 · 约 35 AU',-9,'#f6f1ff',13,'600'],['2023年12月9日',9,'#b9aed6',13]];
+   const c=portrait
+     ?[[aph[0]+12,aph[1]-14,'left'],[aph[0]+12,aph[1]+16,'left'],[aph[0]-4,aph[1]-30,'left'],[aph[0]-4,aph[1]+32,'left'],[aph[0]+14,aph[1]+44,'left']]
+     :[[aph[0]+axis[0]*(16+zf*10),aph[1]+axis[1]*16,'left'],[aph[0]+14,aph[1]-26,'left'],[aph[0]+14,aph[1]+28,'left']];
+   if(aph[0]>SAFE[0]&&aph[0]<SAFE[2]&&aph[1]>SAFE[1]&&aph[1]<SAFE[3])drawBlock(AL,choose(AL,c,!portrait));}
+  // 彗星的名字接着占位（排在行星名字前面），等彗星画完再写上去
+  const NW=Math.min(T2,Math.max(T1,NOW)), nq=sp(state(NW).p);
+  const atToday=Math.hypot(nq[0]-comet[0],nq[1]-comet[1])<=40&&Math.abs(t-NW)<2*YR;
+  const h=comet, u=[h[0]-sun[0],h[1]-sun[1]]; {const ul=Math.hypot(u[0],u[1])||1; u[0]/=ul;u[1]/=ul;}
+  const vd=sdir(st.v);
+  const f=Math.pow(Math.min(1,Math.max(0,(4.5-st.r)/(4.5-0.59))),1.4); // 越近太阳，尾巴越长
+  let NLp=null; const NL=[[atToday?'哈雷彗星 · 今天':'哈雷彗星',0,'#dff9ff',13,'600']];
+  if(h[0]>SAFE[0]-4&&h[0]<SAFE[2]+4&&h[1]>SAFE[1]-4&&h[1]<SAFE[3]+4){ // 彗星在画面外（比如放大看太阳附近时）就不标
+    let ln;
+    if(st.r<4){ln=[-u[1],u[0]];if(ln[0]*vd[0]+ln[1]*vd[1]<0)ln=[-ln[0],-ln[1]];}
+    else{const sg=st.out?1:-1;ln=[outSide[0]*sg,outSide[1]*sg];}
+    // 名字必须落在轨道区里（不碰标题、不压到下方读数面板），也不压别的字
+    const dd=20+f*8, s2=Math.SQRT1_2;
+    const DIRS=[ln,[-ln[0],-ln[1]],[0,-1],[0,1],[s2,-s2],[-s2,-s2],[s2,s2],[-s2,s2],[1,0],[-1,0]], CS=[];
+    for(const m of [1,1.6,2.4,3.4])for(const c of DIRS){const al=c[0]>0.45?'left':c[0]<-0.45?'right':'center';CS.push([h[0]+c[0]*m*dd,h[1]+c[1]*m*dd,al]);}
+    NLp=choose(NL,CS,false);
+    // 实在没地方：只要彗星本身没躲在标题后面，就挤一个位置给它
+    if(!NLp&&!OBST.some(o=>h[0]>o[0]&&h[0]<o[2]&&h[1]>o[1]&&h[1]<o[3]))NLp=choose(NL,CS,true);
+    if(NLp)BOX.push(NLp.b);}
+  {ctx.strokeStyle='#fff2c9';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(nq[0],nq[1],5.5,0,7);ctx.stroke();
+   if(!atToday){const sg=state(NW).out?1:-1,TL=[['今天',0,'#fff2c9',13,'600']];
+     const c=[[nq[0]+outSide[0]*sg*20,nq[1]+outSide[1]*sg*20,'center'],[nq[0]-outSide[0]*sg*20,nq[1]-outSide[1]*sg*20,'center'],
+       [nq[0],nq[1]+20,'center'],[nq[0],nq[1]-20,'center'],[nq[0]+12,nq[1],'left'],[nq[0]-12,nq[1],'right']];
+     drawBlock(TL,choose(TL,c,false));}
+   BOX.push([nq[0]-8,nq[1]-8,nq[0]+8,nq[1]+8]);}
+  {const PL2=[['近日点 · 离太阳 0.59 AU',0,'#f6f1ff',13,'600'],['下一次回来：2061年7月28日',19,'#dff9ff',14,'600']];
+   const c=portrait
+     ?[[per[0]-30-zf*30,per[1]-4+zf*60,'right'],[per[0]-30-zf*30,per[1]-14+zf*60,'right'],[per[0]-46-zf*30,per[1]-12+zf*60,'right'],[per[0]+30+zf*30,per[1]-4+zf*60,'left'],[per[0]-30-zf*30,per[1]-56-zf*30,'right'],[per[0]+24,per[1]+36,'left'],[per[0]-24,per[1]+36,'right'],[per[0]-44,per[1]-100,'right'],[per[0]-64,per[1]+64,'right']]
+     :[[per[0]+8,per[1]+perp[1]*(62+zf*40),'right'],[per[0]-20,per[1]+perp[1]*(62+zf*40),'right'],[per[0]+8,per[1]-perp[1]*(70+zf*40),'right'],[per[0]-40,per[1]+perp[1]*(104+zf*40),'right']];
+   // 彗星正好在近日点旁边时，这块标注可以让位（读数和旁白里都有这个日期）
+   const p=choose(PL2,c,Math.hypot(comet[0]-per[0],comet[1]-per[1])>70);
+   if(p){const b=p.b,lx=Math.min(Math.max(per[0],b[0]+6),b[2]-6), ly=per[1]<b[1]?b[1]+2:per[1]>b[3]?b[3]-2:(b[1]+b[3])/2;
+   ctx.strokeStyle='rgba(223,249,255,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(per[0],per[1]);ctx.lineTo(lx,ly);ctx.stroke();}
+   ctx.fillStyle='rgba(223,249,255,.9)';ctx.beginPath();ctx.arc(per[0],per[1],2.6,0,7);ctx.fill();
+   drawBlock(PL2,p);}
+  // 外行星轨道标注：放在彗星轨道穿过它们的地方附近
+  {const base=Math.atan2(aph[1]-sun[1],aph[0]-sun[0]);
+   for(const p of PL){ if(p.inner)continue; const R=p.a*S;
+    for(const da of [14,-14,8,-8,22,-22,32,-32,45,-45,60,-60,80,-80,100,-100]){const a=base+da*DEG;const x=sun[0]+R*Math.cos(a),y=sun[1]+R*Math.sin(a);
+      const pb=boxOf(p.n,x+4,y,'left',13);if(okBox(pb)){label(p.n,x+4,y,'rgba(185,174,214,.8)','left',13);BOX.push(pb);break;}}}}
+  // 太阳
+  let g=ctx.createRadialGradient(sun[0],sun[1],0,sun[0],sun[1],sr*3.2);
+  g.addColorStop(0,'rgba(255,242,201,.35)');g.addColorStop(1,'rgba(255,242,201,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(sun[0],sun[1],sr*3.2,0,7);ctx.fill();
+  ctx.fillStyle='#fff2c9';ctx.beginPath();ctx.arc(sun[0],sun[1],sr,0,7);ctx.fill();
+  // 行星
+  for(const p of PL){const ang=(p.L+360*(t-J2000)/(p.P*YR))*DEG;const q=sp([p.a*Math.cos(ang),p.a*Math.sin(ang)]);
+    if(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;
+    ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(q[0],q[1],p.r+(p.inner?zf*1.2:0),0,7);ctx.fill();
+    if(p.inner&&(zf>0.5||p.n==='地球'&&!portrait)){const pb=boxOf(p.n,q[0]+7,q[1]-8,'left',13);if(okBox(pb)){label(p.n,q[0]+7,q[1]-8,'rgba(246,241,255,.8)','left',13);BOX.push(pb);}}}
+  // 彗星
+  const L=f*Math.min(320,Math.max(150,S*3.4));
+  if(L>2){
+    const n=[-u[1],u[0]];
+    // 尘埃尾：略弯，落在轨道运动的后方
+    let d2=[u[0]-vd[0]*0.42,u[1]-vd[1]*0.42];const dl=Math.hypot(d2[0],d2[1]);d2=[d2[0]/dl,d2[1]/dl];
+    const e2=[h[0]+d2[0]*L*0.82,h[1]+d2[1]*L*0.82], c2=[h[0]+u[0]*L*0.45,h[1]+u[1]*L*0.45];
+    const n2=[-d2[1],d2[0]], w2=3+L*0.09;
+    let gr=ctx.createLinearGradient(h[0],h[1],e2[0],e2[1]);
+    gr.addColorStop(0,'rgba(223,249,255,.42)');gr.addColorStop(1,'rgba(223,249,255,0)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(h[0]+n[0]*2,h[1]+n[1]*2);
+    ctx.quadraticCurveTo(c2[0]+n2[0]*w2*0.6,c2[1]+n2[1]*w2*0.6,e2[0]+n2[0]*w2,e2[1]+n2[1]*w2);
+    ctx.lineTo(e2[0]-n2[0]*w2,e2[1]-n2[1]*w2);
+    ctx.quadraticCurveTo(c2[0]-n2[0]*w2*0.6,c2[1]-n2[1]*w2*0.6,h[0]-n[0]*2,h[1]-n[1]*2);ctx.closePath();ctx.fill();
+    // 离子尾：笔直背向太阳
+    const e1=[h[0]+u[0]*L,h[1]+u[1]*L], w1=1.5+L*0.035;
+    gr=ctx.createLinearGradient(h[0],h[1],e1[0],e1[1]);
+    gr.addColorStop(0,'rgba(223,249,255,.75)');gr.addColorStop(1,'rgba(223,249,255,0)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(h[0]+n[0]*1.6,h[1]+n[1]*1.6);ctx.lineTo(e1[0]+n[0]*w1,e1[1]+n[1]*w1);
+    ctx.lineTo(e1[0]-n[0]*w1,e1[1]-n[1]*w1);ctx.lineTo(h[0]-n[0]*1.6,h[1]-n[1]*1.6);ctx.closePath();ctx.fill();
+  }
+  const hr=5+f*9;
+  g=ctx.createRadialGradient(h[0],h[1],0,h[0],h[1],hr*2.2);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(223,249,255,.9)');g.addColorStop(.5,'rgba(223,249,255,.22)');g.addColorStop(1,'rgba(223,249,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(h[0],h[1],hr*2.2,0,7);ctx.fill();
+  // 彗星名字（位置前面已经占好）
+  if(NLp)for(const l of NL)label(l[0],NLp.x,NLp.y+l[1],l[2],NLp.al,l[3],l[4]);
+  // 彗星从图例底下经过时，图例先让开
+  if(portrait&&OBST[0]){const o=OBST[0],m=hr*2;const under=h[0]>o[0]-m&&h[0]<o[2]+m&&h[1]>o[1]-m&&h[1]<o[3]+m;
+    if(under!==draw.under){draw.under=under;$('legend').style.opacity=under?'0.12':'';}}
+}
+
+/* ---------- 界面 ---------- */
+const slider=$('slider'), say=$('say'), dots=$('dots');
+LINES.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','第'+(i+1)+'句');
+  b.innerHTML='<i></i>';b.onclick=()=>{t=JUMP[i];hold=0;kick();};dots.appendChild(b);});
+function phaseOf(t){
+  const a=t-T1,b=T2-t;
+  if(a<2.5*YR||b<2.5*YR)return 3;
+  if(Math.abs(t-TA)<6*YR)return 1;
+  return t<TA?0:2;
+}
+const fmtD=new Intl.DateTimeFormat('zh-CN',{timeZone:'UTC',year:'numeric',month:'long'});
+function ui(){
+  const st=state(t);
+  if(!dragging)slider.value=Math.round((t-T1)/(T2-T1)*100000);
+  const back=hold>0||T2-t<432e5;
+  $('date').textContent=back?'2061年7月28日':fmtD.format(new Date(t));
+  const r=st.r<2?st.r.toFixed(2):st.r.toFixed(1), v=st.spd<2?st.spd.toFixed(2):st.spd.toFixed(1);
+  $('stat').textContent='离太阳 '+r+' AU · 每秒 '+v+' 公里';
+  const yl=(T2-t)/YR;
+  $('left').textContent=back?'回到太阳身边了':'离回到太阳身边还有 '+(yl<1?Math.max(1,Math.round(yl*365.25))+' 天':yl.toFixed(1)+' 年');
+  const ph=phaseOf(t);
+  if(ph!==phase){phase=ph;
+    if(reduce){say.innerHTML=LINES[ph];}
+    else{say.style.opacity=0;clearTimeout(ui.tm);ui.tm=setTimeout(()=>{say.innerHTML=LINES[phase];say.style.opacity=1;},300);}
+    [...dots.children].forEach((b,i)=>b.setAttribute('aria-current',i===ph?'true':'false'));}
+  $('play').textContent=playing?'暂停':'播放';
+}
+$('play').onclick=()=>{playing=!playing;if(playing&&t>=T2-1){t=T1;hold=0;}kick();};
+[...$('speed').children].forEach(b=>{b.onclick=()=>{speed=+b.dataset.s;setSpeedUI();kick();};});
+function setSpeedUI(){[...$('speed').children].forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.s-speed)<1e-6?'true':'false'));}
+$('zoom').onclick=()=>{zoom=!zoom;$('zoom').setAttribute('aria-pressed',zoom);$('zoom').textContent=zoom?'看完整轨道':'看太阳附近';
+  if(reduce){const tg=zoom?near:full;cam.s=tg.s;cam.x=tg.x;cam.y=tg.y;}kick();};
+slider.addEventListener('input',()=>{dragging=true;t=T1+(+slider.value/100000)*(T2-T1);hold=0;kick();});
+slider.addEventListener('change',()=>{dragging=false;kick();});
+for(const ev of ['pointerup','pointercancel','blur'])slider.addEventListener(ev,()=>{if(dragging){dragging=false;kick();}});
+setSpeedUI();
+
+/* ---------- 动画循环 ---------- */
+let raf=0,last=0;
+function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}}
+function frame(now){
+  raf=0;const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(playing&&!dragging){
+    if(hold>0){hold-=dt;if(hold<=0){hold=0;t=T1;}}
+    else{t+=speed*YR*dt;if(t>=T2){t=T2-1;hold=2.4;}}
+  }
+  const tg=zoom?near:full;let moving=false;
+  if(!reduce){const k=1-Math.exp(-dt*5);for(const key of ['s','x','y']){const d=tg[key]-cam[key];if(Math.abs(d)>0.05){cam[key]+=d*k;moving=true;}else cam[key]=tg[key];}}
+  draw();ui();
+  if(playing||moving)raf=requestAnimationFrame(frame);
+}
+addEventListener('resize',layout);
+ui();
+if(window.ResizeObserver){let lastH='';const ro=new ResizeObserver(()=>{const k=Math.round($('panel').offsetHeight)+'|'+Math.round($('hd').offsetHeight);if(k!==lastH){lastH=k;layout();}});ro.observe($('panel'));ro.observe($('hd'));}
+document.fonts&&document.fonts.ready.then(()=>layout());
+layout();
+})();
+</script>
+</body>
+</html>

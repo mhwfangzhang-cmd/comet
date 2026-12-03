@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>许个愿，让彗星带过去</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{--night:#120b26;--night2:#1d1240;--ink:#f6f1ff;--muted:#b9aed6;--comet:#dff9ff;--sh:#ff7a59;--cle:#5aa9e6;--star:#fff2c9;
+--serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;--sans:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--night);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.top{position:absolute;left:0;right:0;top:0;padding:20px 16px 0;text-align:center;pointer-events:none;z-index:2}
+h1{font-family:var(--serif);font-weight:700;font-size:26px;letter-spacing:.08em;margin:0;line-height:1.3}
+#status{margin:6px auto 0;max-width:36em;text-wrap:balance;color:var(--muted);font-size:15px;min-height:1.5em;transition:opacity .3s ease}
+#status.fade{opacity:0}
+.star-layer{position:absolute;inset:0;pointer-events:none;z-index:1}
+.sb{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:0;padding:0;
+  background:transparent;pointer-events:auto;cursor:pointer}
+.sb:focus-visible{outline:1.5px solid rgba(255,242,201,.75);outline-offset:-8px}
+.clock{position:absolute;z-index:2;font-size:13px;color:var(--muted);letter-spacing:.02em;pointer-events:none;white-space:nowrap}
+.clock b{font-weight:600}
+.clock.left{left:14px}.clock.right{right:14px;text-align:right}
+.sh{color:var(--sh)}.cle{color:var(--cle)}
+.panel{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:3;
+  padding:12px;border-radius:18px;background:rgba(18,11,38,.8);border:1px solid rgba(246,241,255,.12);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);margin:0}
+.row{display:flex;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+#wish{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid rgba(246,241,255,.16);background:rgba(29,18,64,.9);
+  color:var(--ink);font:16px/1.2 var(--sans);padding:0 14px;outline:none;-webkit-user-select:text;user-select:text;
+  transition:border-color .2s}
+#wish::placeholder{color:rgba(185,174,214,.72)}
+#wish:focus{border-color:rgba(223,249,255,.5)}
+#wish.folding::placeholder{color:transparent}
+.shake{animation:shake .42s ease}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}100%{transform:none}}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn{height:42px;padding:0 14px;border-radius:12px;border:1px solid rgba(246,241,255,.16);background:rgba(246,241,255,.05);
+  color:var(--ink);font-size:15px;white-space:nowrap;transition:background .2s,transform .12s,opacity .2s;touch-action:manipulation}
+.btn:hover{background:rgba(246,241,255,.1)}
+.btn:active{transform:scale(.96)}
+.btn:focus-visible{outline:2px solid rgba(223,249,255,.6);outline-offset:2px}
+.btn.primary{background:var(--comet);color:#120b26;border-color:transparent;font-weight:700;padding:0 22px;letter-spacing:.1em}
+.btn.primary:hover{background:#f1fdff}
+.dir{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px}
+.dir .c{font-weight:600;display:inline-block;transition:transform .35s ease,opacity .35s ease}
+.dir svg{flex:none;opacity:.8}
+.dir .sw{opacity:.55;margin-left:2px}
+.dir.flip .c{opacity:0;transform:translateY(-6px)}
+.card{position:absolute;z-index:4;width:min(300px,calc(100% - 28px));padding:14px 16px 10px;border-radius:14px;
+  background:rgba(29,18,64,.96);border:1px solid rgba(255,242,201,.22);box-shadow:0 14px 40px rgba(5,2,15,.5);
+  opacity:0;transform:translateY(6px) scale(.98);transition:opacity .22s ease,transform .22s ease;pointer-events:none}
+.card.show{opacity:1;transform:none;pointer-events:auto}
+.card .lab{font-size:13px;color:var(--muted)}
+.card .txt{font-family:var(--serif);font-weight:500;font-size:18px;line-height:1.55;margin:6px 0 8px;color:var(--ink);-webkit-user-select:text;user-select:text;word-break:break-all}
+.card .meta{font-size:13px;color:var(--muted);line-height:1.6}
+.card .close{display:block;margin:8px 0 0 auto;height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(246,241,255,.14);
+  background:transparent;color:var(--muted);font-size:13px}
+.fold{position:absolute;z-index:5;pointer-events:none;font:16px/1.2 var(--sans);color:var(--ink);white-space:pre}
+.fold span{display:inline-block;will-change:transform,opacity}
+@media (max-width:560px){
+  .top{padding-top:14px}
+  h1{font-size:21px}
+  #status{font-size:14px;min-height:3em;max-width:22em}
+  .panel{padding:10px;bottom:12px}
+  .btn{padding:0 12px}
+  .btn.primary{padding:0 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .shake{animation:none}
+  .card,#status,.dir .c{transition:none}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="starLayer" class="star-layer"></div>
+<div id="top" class="top">
+  <h1>许个愿，让彗星带过去</h1>
+  <p id="status" aria-live="polite"></p>
+</div>
+<div class="clock left" id="clkL"><b class="sh">上海</b> <span></span></div>
+<div class="clock right" id="clkR"><b class="cle">克利夫兰</b> <span></span></div>
+<form id="panel" class="panel" autocomplete="off">
+  <div class="row">
+    <input id="wish" maxlength="40" placeholder="写一句愿望……" aria-label="写一句愿望" enterkeyhint="send">
+  </div>
+  <div class="row">
+    <button type="button" class="btn" id="draw">抽一句</button>
+    <button type="button" class="btn dir" id="dir" aria-label="寄出方向：从上海寄往克利夫兰。点一下换方向">
+      <span class="c from sh">上海</span>
+      <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h18M15 1.5 19.5 5 15 8.5" fill="none" stroke="#dff9ff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="c to cle">克利夫兰</span>
+      <svg class="sw" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4.5h9.5M9 2l2.5 2.5L9 7M12 9.5H2.5M5 7 2.5 9.5 5 12" fill="none" stroke="#b9aed6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="submit" class="btn primary" id="send">寄出</button>
+  </div>
+</form>
+<div id="card" class="card" role="dialog" aria-hidden="true">
+  <div class="lab"></div>
+  <div class="txt"></div>
+  <div class="meta"></div>
+  <button type="button" class="close">收起</button>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const E = {
+  inOutSine: t => -(Math.cos(Math.PI * t) - 1) / 2,
+  inOutCubic: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  outCubic: t => 1 - Math.pow(1 - t, 3),
+  outBack: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+};
+function bez(p, t) {
+  const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+  return { x: a * p[0].x + b * p[1].x + c * p[2].x + d * p[3].x, y: a * p[0].y + b * p[1].y + c * p[2].y + d * p[3].y };
+}
+const qb = (a, b, c, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- 数据 ---------- */
+const WISHES = [
+  '下次见面，先去吃一碗小馄饨',
+  '一起在湖边等一次日落，谁也不许先看手机',
+  '去江边吹一次晚风，走到腿酸再回家',
+  '把这周的晚安都攒着，见面时一次说完',
+  '时差再短一点，短到能一起吃同一顿早饭',
+  '视频再也不卡，一句话不用说三遍',
+  '去吃一次生煎，先咬个小口再喝汤',
+  '一起逛一次菜市场，学会挑最甜的橘子',
+  '下雨天共撑一把伞，两边肩膀都不湿',
+  '在机场出口，一眼就在人群里找到对方',
+  '一起拼完一千片的星空拼图',
+  '交换一个月的歌单，谁都不许偷偷跳过',
+  '冬天分一袋糖炒栗子，剥好的都给对方',
+  '在公园长椅上分一副耳机，听同一首歌',
+  '坐一次摩天轮，在最高处数一数灯',
+  '聊到再晚也没关系，两个人都能睡够八小时',
+  '学一道对方最爱吃的菜，做砸了也吃完',
+  '写一张明信片寄过海，看它要走几天',
+  '一起去看一次真的彗星',
+  '坐一次轮渡过江，看两岸的灯一盏盏亮',
+  '早上醒来，第一条消息是你发来的',
+  '慢慢走完一条梧桐树下的老马路',
+  '去湖边等灯塔亮起来，再许一个愿',
+  '一起给未来的家挑一盏暖黄色的台灯',
+  '下次告别之前，先约好下一次见面的日子',
+  '一起做一顿早午饭，煎蛋要溏心的',
+  '养两盆绿萝，见面时比比谁的长得高',
+  '下一次跨年，在同一个地方一起倒数',
+  '拥抱的时候抱满十秒再松手',
+  '把想一起去的地方写满一页，再一个个划掉'
+];
+const NAME = { sh: '上海', cle: '克利夫兰' };
+const TZ = { sh: 'Asia/Shanghai', cle: 'America/New_York' };
+const COORD = { sh: [31.2304, 121.4737], cle: [41.4993, -81.6944] };
+function greatCircleKm(a, b) {
+  const R = 6371.0088, r = Math.PI / 180;
+  const dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const KM = greatCircleKm(COORD.sh, COORD.cle);           // ≈ 11586 km
+const KM_TEXT = (Math.round(KM / 100) / 100).toFixed(2) + ' 万公里';
+const fmtCache = {};
+function cityTime(side, date, withDate) {
+  const key = side + (withDate ? 'd' : '');
+  if (!fmtCache[key]) fmtCache[key] = new Intl.DateTimeFormat('zh-CN', Object.assign(
+    { timeZone: TZ[side], hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+    withDate ? { month: 'numeric', day: 'numeric' } : {}));
+  const parts = {};
+  for (const p of fmtCache[key].formatToParts(date)) parts[p.type] = p.value;
+  const hm = parts.hour + ':' + parts.minute;
+  return withDate ? `${parts.month}月${parts.day}日 ${hm}` : hm;
+}
+
+/* ---------- 状态 ---------- */
+const cv = $('#sky'), ctx = cv.getContext('2d');
+const bg = document.createElement('canvas'), bctx = bg.getContext('2d');
+const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = mq.matches;
+let W = 0, H = 0, DPR = 1, L = null;
+let twinkles = [], flickers = [], ripples = [], beacon = null;
+const stars = [];   // 留在天上的愿望
+const dots = [];    // 正在路上的小光点
+const jobs = [];    // 等彗星来接的愿望
+let dir = 'sh';     // 从哪边寄出
+let hoverStar = null, openStar = null;
+const comet = { x: 0, y: 0, vx: 0, vy: 0, dx: 1, dy: 0, path: null, hold: false, job: null, idleSince: 0, trail: [], dust: [] };
+
+/* ---------- 布局 ---------- */
+function layout() {
+  W = window.innerWidth; H = window.innerHeight;
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = bg.width = Math.round(W * DPR);
+  cv.height = bg.height = Math.round(H * DPR);
+  const mobile = W < 640;
+  const ph = $('#panel').offsetHeight, th = $('#top').offsetHeight;
+  const G = Math.round(H - ph - (mobile ? 12 : 16) - (mobile ? 30 : 34));
+  const sideW = Math.round(mobile ? W * 0.47 : Math.min(W * 0.37, 520));
+  const skyTop = th + 10;
+  const maxH = clamp(Math.min((G - skyTop) * 0.62, sideW * (mobile ? 1.1 : 0.78)), 100, 340);
+  const hc = maxH * 0.8;
+  L = { W, H, G, mobile, sideW, skyTop, maxH, hc };
+  L.pick = {
+    sh: { x: sideW * 0.52, y: G - maxH - (mobile ? 30 : 40) },
+    cle: { x: W - sideW * 0.52, y: G - hc - (mobile ? 30 : 40) }
+  };
+  L.region = {
+    sh: { x0: 16, x1: sideW - 10, y0: skyTop + 10, y1: G - maxH - 14 },
+    cle: { x0: W - sideW + 10, x1: W - 16, y0: skyTop + 10, y1: G - hc - 14 }
+  };
+  L.idle = { x: W / 2, y: Math.max(skyTop + 46, (skyTop + Math.min(L.pick.sh.y, L.pick.cle.y)) / 2) };
+  $('#clkL').style.top = $('#clkR').style.top = (G + 7) + 'px';
+  drawStatic();
+  for (const s of stars) placeStarPx(s);
+  if (!comet.path && !comet.hold) { comet.x = L.idle.x; comet.y = L.idle.y; }
+  if (reduced) { staticTrail(); render(performance.now()); }
+}
+
+/* ---------- 静态背景：天空、星、两座城、水 ---------- */
+const COL = { back: '#1a1036', mid: '#110a27', front: '#0b0619' };
+function drawStatic() {
+  const c = bctx, { G, sideW, maxH, hc } = L;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  let g = c.createLinearGradient(0, 0, 0, G);
+  g.addColorStop(0, '#0c0720'); g.addColorStop(.55, '#120b26'); g.addColorStop(1, '#22144a');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // 城市的地平线微光（很淡）
+  glow(c, sideW * 0.45, G, sideW * 1.15, '255,122,89', .16);
+  glow(c, W - sideW * 0.45, G, sideW * 1.15, '90,169,230', .15);
+  // 很淡的银河，斜着穿过中间
+  {
+    const mr = rng(77), ax = -W * .05, ay = G * .78, bx = W * 1.05, by = G * .08;
+    const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len;
+    const sig = Math.min(W, G) * .09;
+    c.save(); c.translate((ax + bx) / 2, (ay + by) / 2); c.rotate(Math.atan2(uy, ux)); c.scale(1, sig * 1.6 / (len / 2));
+    const mg = c.createRadialGradient(0, 0, 0, 0, 0, len / 2);
+    mg.addColorStop(0, 'rgba(185,174,214,.07)'); mg.addColorStop(.6, 'rgba(185,174,214,.035)'); mg.addColorStop(1, 'rgba(185,174,214,0)');
+    c.fillStyle = mg; c.beginPath(); c.arc(0, 0, len / 2, 0, TAU); c.fill(); c.restore();
+    const mn = Math.round(len * (L.mobile ? 1.1 : 1.4));
+    for (let i = 0; i < mn; i++) {
+      const t = mr(), g1 = (mr() + mr() + mr() - 1.5) / 1.5;
+      const x = ax + ux * len * t - uy * g1 * sig * 1.4, y = ay + uy * len * t + ux * g1 * sig * 1.4;
+      if (y > G - 4 || y < 0) continue;
+      c.fillStyle = `rgba(246,241,255,${(.06 + mr() * .22) * (1 - Math.abs(g1) * .6)})`;
+      c.fillRect(x, y, .8, .8);
+    }
+  }
+  // 星星
+  const r = rng(20261203);
+  const n = Math.round(W * G / (L.mobile ? 1500 : 2300));
+  twinkles = [];
+  for (let i = 0; i < n; i++) {
+    const x = r() * W, y = Math.pow(r(), 1.25) * (G - 8);
+    const big = r() < .09;
+    const rad = big ? 1 + r() * .7 : .45 + r() * .55;
+    const a = big ? .7 + r() * .3 : .25 + r() * .45;
+    const warm = r() < .3;
+    const free = y < G - maxH - 6 || (x > sideW + 6 && x < W - sideW - 6) || (x >= W - sideW && y < G - hc - 6);
+    if (big && free && !reduced) { twinkles.push({ x, y, rad, a, warm, ph: r() * TAU, sp: .6 + r() * 1.4 }); continue; }
+    c.fillStyle = warm ? `rgba(255,242,201,${a})` : `rgba(246,241,255,${a})`;
+    c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill();
+  }
+  // 两座城
+  flickers = []; ripples = [];
+  drawShanghai(c, 0, sideW, G, maxH);
+  drawCleveland(c, W - sideW, sideW, G, hc);
+  // 水面
+  g = c.createLinearGradient(0, G, 0, H);
+  g.addColorStop(0, '#1b1139'); g.addColorStop(1, '#0a0617');
+  c.fillStyle = g; c.fillRect(0, G, W, H - G);
+  c.fillStyle = 'rgba(246,241,255,.07)'; c.fillRect(0, G, W, 1);
+  // 倒影的颜色
+  reflectGlow(c, sideW * .5, sideW * .55, '255,122,89');
+  reflectGlow(c, W - sideW * .5, sideW * .55, '90,169,230');
+}
+function glow(c, x, y, rad, rgb, a) {
+  const g = c.createRadialGradient(x, y, 0, x, y, rad);
+  g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.5, `rgba(${rgb},${a * .35})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  c.fillStyle = g; c.fillRect(x - rad, y - rad, rad * 2, rad);
+}
+function reflectGlow(c, x, rad, rgb) {
+  const g = c.createRadialGradient(x, L.G, 0, x, L.G, rad);
+  g.addColorStop(0, `rgba(${rgb},.12)`); g.addColorStop(1, `rgba(${rgb},0)`);
+  c.fillStyle = g; c.fillRect(x - rad, L.G, rad * 2, rad);
+}
+function windows(c, r, x, y, w, h, pal, dens, flick) {
+  const sx = 4, sy = 5;
+  for (let yy = y + 3; yy < y + h - 3; yy += sy) {
+    for (let xx = x + 2; xx < x + w - 2; xx += sx) {
+      if (r() > dens) continue;
+      const col = pal[(r() * pal.length) | 0];
+      const a = .3 + r() * .5;
+      c.fillStyle = `rgba(${col},${a})`;
+      c.fillRect(xx, yy, 1.4, 1.8);
+      if (flick && r() < .05) flickers.push({ x: xx, y: yy, col, a, ph: r() * TAU, sp: .3 + r() * .8 });
+      if (r() < .1) ripples.push({ x: xx, col, a: a * .7, ph: r() * TAU, n: 3 + ((r() * 4) | 0), w: 2 + r() * 5 });
+    }
+  }
+}
+function backLayer(c, r, x0, w, G, h, pal, side) {
+  c.fillStyle = COL.back;
+  let x = x0 - 3;
+  while (x < x0 + w + 3) {
+    const bw = Math.max(7, h * (.045 + r() * .05));
+    let p = (x - x0) / w; if (side === 'cle') p = 1 - p;   // p: 0 外侧, 1 靠水
+    const shore = 1 - .65 * clamp((p - .82) / .18, 0, 1);
+    const bh = h * (.1 + r() * .2 + (p > .12 && p < .72 ? r() * .16 : 0)) * shore;
+    c.fillStyle = COL.back;
+    c.fillRect(x, G - bh, bw - 1.2, bh);
+    if (r() < .3) c.fillRect(x + bw * .4, G - bh - h * .035, 1.2, h * .035);
+    if (r() < .25) c.fillRect(x + bw * .15, G - bh - h * .02, bw * .55, h * .02);
+    windows(c, r, x, G - bh, bw - 1.2, bh, pal, .1, false);
+    x += bw + r() * h * .012;
+  }
+}
+function frontLayer(c, r, x0, w, G, h, pal, side, skipFn) {
+  let x = x0 - 2;
+  while (x < x0 + w + 2) {
+    const bw = Math.max(6, h * (.04 + r() * .06));
+    let p = (x - x0) / w; if (side === 'cle') p = 1 - p;
+    const bh = h * (.025 + r() * .07) * (p > .9 ? .5 : 1);
+    if (!skipFn || !skipFn(x, bw)) {
+      c.fillStyle = COL.front;
+      c.fillRect(x, G - bh, bw - 1, bh);
+      windows(c, r, x, G - bh, bw - 1, bh, pal, .14, true);
+    }
+    x += bw + r() * 3;
+  }
+}
+function circle(c, x, y, rad) { c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill(); }
+
+const PAL_SH = ['255,122,89', '255,242,201', '255,176,138'];
+const PAL_CLE = ['90,169,230', '255,242,201', '160,205,242'];
+
+function drawShanghai(c, x0, w, G, h) {
+  const r = rng(31);
+  const X = p => x0 + p * w;
+  backLayer(c, r, x0, w, G, h, PAL_SH, 'sh');
+  c.fillStyle = COL.mid;
+  // 金茂：塔身 + 层层收分 + 尖顶
+  {
+    const cx = X(.26), b = h * .05;
+    c.beginPath(); c.moveTo(cx - b, G); c.lineTo(cx - b * .84, G - h * .42); c.lineTo(cx + b * .84, G - h * .42); c.lineTo(cx + b, G); c.closePath(); c.fill();
+    let y = G - h * .42, hw = b * .84;
+    for (let i = 0; i < 6; i++) { const sh = h * .021; hw *= .87; c.fillRect(cx - hw, y - sh, hw * 2, sh + .6); y -= sh; }
+    c.beginPath(); c.moveTo(cx - hw * .9, y + .5); c.lineTo(cx, y - h * .06); c.lineTo(cx + hw * .9, y + .5); c.closePath(); c.fill();
+    c.fillRect(cx - .8, G - h * .67, 1.6, h * .07);
+    windows(c, r, cx - b * .8, G - h * .4, b * 1.6, h * .38, PAL_SH, .12, true);
+    c.fillStyle = COL.mid;
+  }
+  // 环球金融中心：上窄下宽，顶部梯形洞口
+  {
+    const cx = X(.6), H2 = h * .78, b = h * .056, t = h * .03;
+    c.beginPath();
+    c.moveTo(cx - b, G); c.lineTo(cx - t, G - H2); c.lineTo(cx + t, G - H2); c.lineTo(cx + b, G); c.closePath();
+    const yt = G - H2 + h * .012, yb = G - H2 + h * .07, wt = t * .7, wb = t * .48;
+    c.moveTo(cx - wt, yt); c.lineTo(cx - wb, yb); c.lineTo(cx + wb, yb); c.lineTo(cx + wt, yt); c.closePath();
+    c.fill('evenodd');
+    windows(c, r, cx - b * .7, G - H2 * .85, b * 1.4, H2 * .83, PAL_SH, .09, true);
+    c.fillStyle = COL.mid;
+  }
+  // 上海中心：微微内收的弧线塔身，斜切的顶
+  {
+    const cx = X(.43), b = h * .066, t = h * .036, H1 = h * .95;
+    c.beginPath();
+    c.moveTo(cx - b, G);
+    c.quadraticCurveTo(cx - b * 1.02, G - H1 * .55, cx - t, G - H1);
+    c.lineTo(cx + t * .85, G - h);
+    c.lineTo(cx + t * .95, G - h * .975);
+    c.quadraticCurveTo(cx + b * .98, G - H1 * .5, cx + b, G);
+    c.closePath(); c.fill();
+    windows(c, r, cx - b * .75, G - H1 * .8, b * 1.5, H1 * .78, PAL_SH, .08, true);
+    c.fillStyle = COL.mid;
+  }
+  // 东方明珠：斜撑、两颗大球、一颗小球、天线
+  {
+    const cx = X(.82), lw = Math.max(1.6, h * .011);
+    c.beginPath();
+    c.moveTo(cx - h * .08, G); c.lineTo(cx - h * .08 + lw * 2, G); c.lineTo(cx - lw * .2, G - h * .15); c.lineTo(cx - lw * 1.8, G - h * .15); c.closePath();
+    c.moveTo(cx + h * .08, G); c.lineTo(cx + h * .08 - lw * 2, G); c.lineTo(cx + lw * .2, G - h * .15); c.lineTo(cx + lw * 1.8, G - h * .15); c.closePath();
+    c.fill();
+    c.fillRect(cx - lw, G - h * .6, lw * 2, h * .6);
+    circle(c, cx, G - h * .17, h * .052);
+    circle(c, cx, G - h * .28, h * .011); circle(c, cx, G - h * .32, h * .011); circle(c, cx, G - h * .36, h * .011);
+    circle(c, cx, G - h * .44, h * .04);
+    circle(c, cx, G - h * .585, h * .015);
+    c.beginPath(); c.moveTo(cx - lw * .6, G - h * .6); c.lineTo(cx, G - h * .74); c.lineTo(cx + lw * .6, G - h * .6); c.closePath(); c.fill();
+    // 球体里一点点珊瑚色
+    c.fillStyle = 'rgba(255,122,89,.3)';
+    circle(c, cx, G - h * .17, h * .052 - 1.4);
+    circle(c, cx, G - h * .44, h * .04 - 1.4);
+    c.fillStyle = 'rgba(255,122,89,.22)';
+    circle(c, cx, G - h * .585, Math.max(1, h * .015 - 1));
+    c.fillStyle = 'rgba(255,242,201,.5)';
+    for (let i = 0; i < 7; i++) { const a = -Math.PI * .85 + i * .27; c.fillRect(cx + Math.cos(a) * h * .046, G - h * .17 + Math.sin(a) * h * .03, 1.2, 1.2); }
+  }
+  frontLayer(c, r, x0, w, G, h, PAL_SH, 'sh');
+  c.fillStyle = COL.front; c.fillRect(x0, G - 2, w + 6, 3);
+}
+
+function drawCleveland(c, x0, w, G, h) {
+  const r = rng(81);
+  const X = p => x0 + w - p * w;   // p 从外侧量起，靠水在左
+  backLayer(c, r, x0, w, G, h, PAL_CLE, 'cle');
+  c.fillStyle = COL.mid;
+  // Key Tower：最高，层层收进，金字塔顶 + 尖
+  {
+    const cx = X(.42), b = h * .062;
+    c.fillRect(cx - b, G - h * .74, 2 * b, h * .74);
+    c.fillRect(cx - b * .82, G - h * .8, 2 * b * .82, h * .06 + 1);
+    c.fillRect(cx - b * .64, G - h * .85, 2 * b * .64, h * .05 + 1);
+    c.beginPath(); c.moveTo(cx - b * .64, G - h * .85 + .5); c.lineTo(cx, G - h * .93); c.lineTo(cx + b * .64, G - h * .85 + .5); c.closePath(); c.fill();
+    c.fillRect(cx - .8, G - h, 1.6, h * .08);
+    windows(c, r, cx - b * .9, G - h * .72, b * 1.8, h * .7, PAL_CLE, .1, true);
+    c.fillStyle = 'rgba(255,242,201,.35)'; c.fillRect(cx - .6, G - h * .9, 1.2, 1.2);
+    c.fillStyle = COL.mid;
+  }
+  // 终点塔：裙楼 + 塔身 + 柱廊 + 小穹顶
+  {
+    const cx = X(.2), b = h * .052;
+    c.fillRect(cx - h * .15, G - h * .15, h * .3, h * .15);
+    c.fillRect(cx - b, G - h * .56, 2 * b, h * .56);
+    c.fillRect(cx - b * .84, G - h * .6, 2 * b * .84, h * .04 + 1);
+    c.fillRect(cx - b * .68, G - h * .66, 2 * b * .68, h * .06 + 1);
+    c.fillRect(cx - b * .5, G - h * .69, 2 * b * .5, h * .03 + 1);
+    c.fillRect(cx - b * .34, G - h * .715, 2 * b * .34, h * .025 + 1);
+    c.beginPath(); c.moveTo(cx - b * .34, G - h * .715 + .5); c.quadraticCurveTo(cx, G - h * .77, cx + b * .34, G - h * .715 + .5); c.fill();
+    c.fillRect(cx - .7, G - h * .8, 1.4, h * .05);
+    // 柱廊的暖光
+    c.fillStyle = 'rgba(255,242,201,.26)'; c.fillRect(cx - b * .62, G - h * .655, 2 * b * .62, h * .045);
+    c.fillStyle = COL.mid;
+    for (let xx = cx - b * .62 + 2; xx < cx + b * .62 - 1; xx += 3) c.fillRect(xx, G - h * .655, 1, h * .045);
+    windows(c, r, cx - b * .9, G - h * .54, b * 1.8, h * .38, PAL_CLE, .1, true);
+    windows(c, r, cx - h * .14, G - h * .14, h * .28, h * .13, PAL_CLE, .12, true);
+    c.fillStyle = COL.mid;
+  }
+  // 公共广场 200 号：宽楼，斜坡状的顶
+  {
+    const cx = X(.62), b = h * .072;
+    c.fillRect(cx - b, G - h * .6, 2 * b, h * .6);
+    c.beginPath(); c.moveTo(cx - b, G - h * .6 + .5); c.lineTo(cx - b * .55, G - h * .665); c.lineTo(cx + b * .55, G - h * .665); c.lineTo(cx + b, G - h * .6 + .5); c.closePath(); c.fill();
+    c.fillRect(cx - b * .3, G - h * .69, b * .6, h * .03);
+    windows(c, r, cx - b * .9, G - h * .58, b * 1.8, h * .56, PAL_CLE, .09, true);
+    c.fillStyle = COL.mid;
+  }
+  // 湖边：玻璃金字塔的展馆 + 灯塔
+  {
+    const cx = X(.85);
+    c.fillStyle = COL.mid;
+    c.fillRect(cx + h * .025, G - h * .21, h * .04, h * .21);
+    c.fillRect(cx + h * .06, G - h * .17, h * .055, h * .03);
+    c.beginPath(); c.moveTo(cx - h * .13, G); c.lineTo(cx, G - h * .15); c.lineTo(cx + h * .13, G); c.closePath(); c.fill();
+    c.save(); c.beginPath(); c.moveTo(cx - h * .13 + 2, G); c.lineTo(cx, G - h * .15 + 2.5); c.lineTo(cx + h * .13 - 2, G); c.closePath(); c.clip();
+    c.fillStyle = 'rgba(255,242,201,.13)'; c.fillRect(cx - h * .13, G - h * .15, h * .26, h * .15);
+    c.strokeStyle = 'rgba(17,10,39,.9)'; c.lineWidth = 1;
+    for (let i = 1; i < 5; i++) { const yy = G - h * .15 * i / 5; c.beginPath(); c.moveTo(cx - h * .14, yy); c.lineTo(cx + h * .14, yy); c.stroke(); }
+    for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(cx + i * h * .03, G); c.lineTo(cx, G - h * .15); c.stroke(); }
+    c.restore();
+  }
+  frontLayer(c, r, x0, w, G, h, PAL_CLE, 'cle', (x, bw) => x + bw > X(.85) - h * .14 && x < X(.85) + h * .14);
+  c.fillStyle = COL.front; c.fillRect(x0 - 6, G - 2, w + 6, 3);
+  // 灯塔（在水边）
+  {
+    const cx = X(.975), lh = h * .11;
+    c.fillStyle = COL.front;
+    c.fillRect(cx - lh * .5, G - 3, lh * 1.0, 3);
+    c.beginPath(); c.moveTo(cx - lh * .13, G - 2); c.lineTo(cx - lh * .08, G - lh * .8); c.lineTo(cx + lh * .08, G - lh * .8); c.lineTo(cx + lh * .13, G - 2); c.closePath(); c.fill();
+    c.fillRect(cx - lh * .11, G - lh * .82, lh * .22, lh * .04);
+    c.fillStyle = 'rgba(255,242,201,.25)'; c.fillRect(cx - lh * .07, G - lh * .93, lh * .14, lh * .11);
+    c.fillStyle = COL.front;
+    c.beginPath(); c.moveTo(cx - lh * .11, G - lh * .93); c.lineTo(cx, G - lh * 1.05); c.lineTo(cx + lh * .11, G - lh * .93); c.closePath(); c.fill();
+    beacon = { x: cx, y: G - lh * .875 };
+  }
+}
+
+/* ---------- 每一帧 ---------- */
+let last = performance.now();
+function render(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const t = now / 1000;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(bg, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // 闪烁的星
+  for (const s of twinkles) {
+    const k = reduced ? .8 : .55 + .45 * Math.sin(t * s.sp + s.ph);
+    ctx.fillStyle = s.warm ? `rgba(255,242,201,${s.a * k})` : `rgba(246,241,255,${s.a * k})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.rad * (.85 + .25 * k), 0, TAU); ctx.fill();
+  }
+  // 窗灯明灭、灯塔
+  for (const f of flickers) {
+    const k = reduced ? 1 : clamp(.5 + Math.sin(t * f.sp + f.ph) * 1.2, 0, 1);
+    ctx.fillStyle = `rgba(${f.col},${Math.min(1, f.a + .25) * k})`;
+    ctx.fillRect(f.x, f.y, 1.4, 1.8);
+  }
+  if (beacon) {
+    const k = reduced ? 1 : .35 + .65 * Math.pow(.5 + .5 * Math.sin(t * 1.6), 3);
+    ctx.fillStyle = `rgba(255,242,201,${.95 * k})`;
+    ctx.beginPath(); ctx.arc(beacon.x, beacon.y, 1.7, 0, TAU); ctx.fill();
+  }
+  // 水面的灯影
+  const G = L.G;
+  for (const rp of ripples) {
+    for (let j = 0; j < rp.n; j++) {
+      const yy = G + 4 + j * 5.5;
+      if (yy > H) break;
+      const k = reduced ? .7 : .45 + .55 * Math.sin(t * 1.7 + rp.ph + j * 1.3);
+      const off = reduced ? 0 : Math.sin(t * 1.1 + rp.ph + j) * 1.6;
+      ctx.fillStyle = `rgba(${rp.col},${rp.a * k * (1 - j / (rp.n + 1)) * .8})`;
+      ctx.fillRect(rp.x - rp.w / 2 + off, yy, rp.w * (1 - j * .08), 1.2);
+    }
+  }
+  if (!reduced) { updateComet(dt, now); updateDots(now); }
+  drawStarsLayer(now);
+  drawComet();
+  for (const d of dots) drawDot(d.x, d.y, d.s);
+}
+function loop(now) {
+  render(now);
+  if (!reduced) requestAnimationFrame(loop);
+}
+
+/* ---------- 留下的星星 ---------- */
+function regionPx(side, u, v) {
+  const R = L.region[side];
+  return { x: lerp(R.x0, R.x1, u), y: lerp(R.y0, Math.max(R.y0 + 20, R.y1), v) };
+}
+function placeStarPx(s) {
+  const p = regionPx(s.to, s.u, s.v); s.x = p.x; s.y = p.y;
+  s.btn.style.left = s.x + 'px'; s.btn.style.top = s.y + 'px';
+}
+function chooseSpot(side) {
+  const mine = stars.filter(s => s.to === side);
+  let best = null, bestD = -1;
+  for (let i = 0; i < 60; i++) {
+    const u = Math.random(), v = Math.random();
+    const p = regionPx(side, u, v);
+    let d = Infinity;
+    for (const s of mine) d = Math.min(d, Math.hypot(s.x - p.x, s.y - p.y));
+    if (d > bestD) { bestD = d; best = { u, v }; }
+    if (d > 60) break;
+  }
+  return best;
+}
+function sparkle(x, y, r, a) {
+  ctx.globalAlpha = a;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.4);
+  g.addColorStop(0, 'rgba(255,242,201,.5)'); g.addColorStop(1, 'rgba(255,242,201,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 3.4, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#fff6dc';
+  const R = r * 2.3;
+  ctx.beginPath();
+  ctx.moveTo(x, y - R); ctx.quadraticCurveTo(x, y, x + R, y); ctx.quadraticCurveTo(x, y, x, y + R);
+  ctx.quadraticCurveTo(x, y, x - R, y); ctx.quadraticCurveTo(x, y, x, y - R); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r * .6, 0, TAU); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+function drawStarsLayer(now) {
+  const t = now / 1000;
+  // 同一边的星星连成淡淡的星座
+  ctx.save(); ctx.setLineDash([2, 5]); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,242,201,.16)';
+  for (const side of ['sh', 'cle']) {
+    const mine = stars.filter(s => s.to === side);
+    if (mine.length < 2) continue;
+    ctx.beginPath(); ctx.moveTo(mine[0].x, mine[0].y);
+    for (let i = 1; i < mine.length; i++) ctx.lineTo(mine[i].x, mine[i].y);
+    ctx.stroke();
+  }
+  ctx.restore();
+  for (const s of stars) {
+    const age = reduced ? 9 : (now - s.born) / 1000;
+    let sc = 1;
+    if (age < .9) {
+      const u = clamp(age / .9, 0, 1);
+      sc = E.outBack(u);
+      ctx.strokeStyle = `rgba(255,242,201,${.55 * (1 - u)})`; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(s.x, s.y, 4 + 26 * E.outCubic(u), 0, TAU); ctx.stroke();
+    }
+    const tw = reduced ? 1 : 1 + .14 * Math.sin(t * 1.8 + s.ph);
+    const r = (L.mobile ? 2.7 : 3.0) * sc * tw;
+    sparkle(s.x, s.y, Math.max(0, r), reduced ? 1 : .85 + .15 * Math.sin(t * 2.3 + s.ph));
+    if (s === hoverStar || s === openStar) {
+      ctx.strokeStyle = 'rgba(255,242,201,.45)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(s.x, s.y, 12, 0, TAU); ctx.stroke();
+    }
+  }
+}
+function addStar(job, spot, now) {
+  const s = { text: job.text, from: job.from, to: job.to, time: job.time, u: spot.u, v: spot.v, born: now, ph: Math.random() * TAU };
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'sb';
+  b.setAttribute('aria-label', `重看这颗星里的愿望：${s.text}`);
+  b.addEventListener('click', e => { e.stopPropagation(); openCard(s); });
+  b.addEventListener('pointerenter', () => { hoverStar = s; if (reduced) render(performance.now()); });
+  b.addEventListener('pointerleave', () => { if (hoverStar === s) hoverStar = null; if (reduced) render(performance.now()); });
+  s.btn = b; $('#starLayer').appendChild(b);
+  stars.push(s); placeStarPx(s);
+  return s;
+}
+
+/* ---------- 彗星 ---------- */
+const WIND = { x: -30, y: -26 };
+function updateComet(dt, now) {
+  let x, y;
+  if (comet.path) {
+    const P = comet.path, u = clamp((now - P.t0) / P.dur, 0, 1);
+    const p = bez(P.p, P.ease(u)); x = p.x; y = p.y;
+    if (P.onStep) P.onStep(u, now);
+    if (u >= 1 && comet.path === P) { comet.path = null; setPos(x, y, dt); P.onDone && P.onDone(now); return tail(dt); }
+  } else if (comet.hold) {
+    const P0 = L.pick[comet.job.from];
+    x = P0.x + Math.sin(now / 260) * 2; y = P0.y + Math.cos(now / 300) * 2;
+    if (comet.job.dot.state === 'wait') { setPos(x, y, dt); startFlight(now); return tail(dt); }
+  } else {
+    const k = E.inOutSine(clamp((now - comet.idleSince) / 1800, 0, 1));
+    const tt = (now - comet.idleSince) / 1000;
+    x = L.idle.x + Math.sin(tt * .7) * 18 * k;
+    y = L.idle.y + Math.sin(tt * 1.13) * 7 * k;
+  }
+  setPos(x, y, dt);
+  tail(dt);
+}
+function setPos(x, y, dt) {
+  comet.vx = (x - comet.x) / Math.max(dt, .001); comet.vy = (y - comet.y) / Math.max(dt, .001);
+  const sp = Math.hypot(comet.vx, comet.vy);
+  if (sp > 25) {
+    comet.dx = lerp(comet.dx, comet.vx / sp, .25); comet.dy = lerp(comet.dy, comet.vy / sp, .25);
+    const l = Math.hypot(comet.dx, comet.dy) || 1; comet.dx /= l; comet.dy /= l;
+  }
+  comet.x = x; comet.y = y;
+}
+function tail(dt) {
+  for (const p of comet.trail) { p.x += WIND.x * dt; p.y += WIND.y * dt; }
+  comet.trail.push({ x: comet.x, y: comet.y });
+  if (comet.trail.length > 150) comet.trail.shift();
+  const sp = Math.hypot(comet.vx, comet.vy);
+  const n = sp > 80 ? 3 : (Math.random() < .6 ? 1 : 0);
+  for (let i = 0; i < n; i++) {
+    comet.dust.push({
+      x: comet.x + (Math.random() - .5) * 5, y: comet.y + (Math.random() - .5) * 5,
+      vx: WIND.x * .7 + (Math.random() - .5) * 30 - comet.vx * .04, vy: WIND.y * .7 + (Math.random() - .5) * 30 - comet.vy * .04,
+      a: 0, life: .6 + Math.random() * .9, r: .5 + Math.random() * .9
+    });
+  }
+  for (const d of comet.dust) { d.x += d.vx * dt; d.y += d.vy * dt; d.a += dt; }
+  if (comet.dust.length > 260) comet.dust.splice(0, comet.dust.length - 260);
+  comet.dust = comet.dust.filter(d => d.a < d.life);
+}
+function staticTrail() {
+  comet.trail = []; comet.dust = [];
+  const n = 60, wl = Math.hypot(WIND.x, WIND.y), wx = WIND.x / wl, wy = WIND.y / wl;
+  for (let i = n; i >= 0; i--) {
+    const s = i * 1.6;
+    comet.trail.push({ x: comet.x + wx * s + Math.sin(i / 14) * 4, y: comet.y + wy * s - Math.sin(i / 14) * 3 });
+  }
+  const r = rng(5);
+  for (let i = 0; i < 40; i++) {
+    const s = r() * 80;
+    comet.dust.push({ x: comet.x + wx * s + (r() - .5) * 14, y: comet.y + wy * s + (r() - .5) * 14, a: s / 100, life: 1, r: .4 + r() * .7 });
+  }
+}
+function drawComet() {
+  const tr = comet.trail, maxLen = L.mobile ? 120 : 175;
+  // 重采样拖尾
+  const pts = [{ x: comet.x, y: comet.y, s: 0 }];
+  let s = 0, need = 3;
+  for (let i = tr.length - 1; i > 0 && s < maxLen; i--) {
+    const a = tr[i], b = tr[i - 1];
+    const seg = Math.hypot(a.x - b.x, a.y - b.y);
+    if (seg < 1e-6) continue;
+    let acc = 0;
+    while (acc + need <= seg && s < maxLen) {
+      acc += need; s += need;
+      const k = acc / seg;
+      pts.push({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), s });
+      need = 3;
+    }
+    need -= (seg - acc); s += 0; // 剩余
+    if (need <= 0) need = 3;
+  }
+  const total = Math.max(10, pts[pts.length - 1].s);
+  const W0 = L.mobile ? 5.5 : 7;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  if (pts.length > 3) {
+    const end = pts[pts.length - 1];
+    const g = ctx.createLinearGradient(comet.x, comet.y, end.x, end.y);
+    g.addColorStop(0, 'rgba(223,249,255,.42)'); g.addColorStop(.35, 'rgba(223,249,255,.16)'); g.addColorStop(1, 'rgba(223,249,255,0)');
+    ribbon(pts, total, f => W0 * Math.pow(1 - f, .8) + .6, g);
+    const g2 = ctx.createLinearGradient(comet.x, comet.y, end.x, end.y);
+    g2.addColorStop(0, 'rgba(240,253,255,.75)'); g2.addColorStop(.5, 'rgba(223,249,255,.18)'); g2.addColorStop(1, 'rgba(223,249,255,0)');
+    ribbon(pts, total * .8, f => W0 * .32 * Math.pow(1 - f, 1.3) + .2, g2);
+  }
+  for (const d of comet.dust) {
+    const a = (1 - d.a / d.life) * .65;
+    ctx.fillStyle = `rgba(223,249,255,${a})`;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fill();
+  }
+  const R = L.mobile ? 15 : 19;
+  const g = ctx.createRadialGradient(comet.x, comet.y, 0, comet.x, comet.y, R);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.16, 'rgba(223,249,255,.9)');
+  g.addColorStop(.42, 'rgba(223,249,255,.22)'); g.addColorStop(1, 'rgba(223,249,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(comet.x, comet.y, R, 0, TAU); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(comet.x, comet.y, L.mobile ? 2.2 : 2.6, 0, TAU); ctx.fill();
+}
+function ribbon(pts, total, wf, fill) {
+  const left = [], right = [];
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    if (p.s > total) break;
+    const q = pts[Math.min(i + 1, n - 1)], o = pts[Math.max(i - 1, 0)];
+    let dx = q.x - o.x, dy = q.y - o.y; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+    const w = wf(clamp(p.s / total, 0, 1));
+    left.push(p.x - dy * w, p.y + dx * w); right.push(p.x + dy * w, p.y - dx * w);
+  }
+  if (left.length < 4) return;
+  ctx.beginPath(); ctx.moveTo(left[0], left[1]);
+  for (let i = 2; i < left.length; i += 2) ctx.lineTo(left[i], left[i + 1]);
+  for (let i = right.length - 2; i >= 0; i -= 2) ctx.lineTo(right[i], right[i + 1]);
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+}
+
+/* ---------- 小光点 ---------- */
+function drawDot(x, y, s) {
+  if (s <= 0) return;
+  const R = 10 * s;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+  g.addColorStop(0, 'rgba(255,250,232,.95)'); g.addColorStop(.3, 'rgba(255,242,201,.45)'); g.addColorStop(1, 'rgba(255,242,201,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#fffdf4'; ctx.beginPath(); ctx.arc(x, y, 2.3 * s, 0, TAU); ctx.fill();
+}
+function updateDots(now) {
+  for (let i = dots.length - 1; i >= 0; i--) {
+    const d = dots[i];
+    if (d.state === 'pop') {
+      const u = clamp((now - d.t0) / 320, 0, 1); d.s = E.outBack(u);
+      if (u >= 1) { d.state = 'rise'; d.t0 = now; d.sx = d.x; d.sy = d.y; schedule(now); }
+    } else if (d.state === 'rise') {
+      const u = clamp((now - d.t0) / 1000, 0, 1), e = E.inOutCubic(u);
+      const P = waitSpot(d);
+      const cx = lerp(d.sx, P.x, .15), cy = Math.min(d.sy, P.y) - 50;
+      d.x = qb(d.sx, cx, P.x, e); d.y = qb(d.sy, cy, P.y, e);
+      if (u >= 1) { d.state = 'wait'; d.wx = P.x; d.wy = P.y; }
+    } else if (d.state === 'wait') {
+      const P = waitSpot(d);
+      d.wx = lerp(d.wx, P.x, .08); d.wy = lerp(d.wy, P.y, .08);
+      d.x = d.wx; d.y = d.wy + Math.sin(now / 240 + d.ph) * 2.5;
+    } else if (d.state === 'ride') {
+      const k = E.inOutSine(clamp((now - d.t0) / 420, 0, 1));
+      const wob = Math.sin(now / 120) * 3;
+      const rx = comet.x - comet.dx * 13 - comet.dy * wob, ry = comet.y - comet.dy * 13 + comet.dx * wob;
+      d.x = lerp(d.wx, rx, k); d.y = lerp(d.wy, ry, k);
+    } else if (d.state === 'drop') {
+      const u = clamp((now - d.t0) / 1150, 0, 1), e = E.outCubic(u);
+      const T = regionPx(d.job.to, d.spot.u, d.spot.v);
+      const cx = (d.sx + T.x) / 2, cy = Math.min(d.sy, T.y) - 36;
+      d.x = qb(d.sx, cx, T.x, e); d.y = qb(d.sy, cy, T.y, e);
+      d.s = 1 - .25 * e;
+      if (u >= 1) { dots.splice(i, 1); arrive(d.job, d.spot, now); }
+    }
+  }
+}
+function waitSpot(d) {
+  const P = L.pick[d.job.from];
+  const queue = dots.filter(o => o.job.from === d.job.from && (o.state === 'rise' || o.state === 'wait'));
+  const k = queue.indexOf(d);
+  const side = d.job.from === 'sh' ? -1 : 1;
+  return { x: P.x + side * k * 16, y: P.y + k * 6 };
+}
+
+/* ---------- 流程：折、接、飞、落 ---------- */
+function flightPath(S, to) {
+  const P3 = L.pick[to];
+  const minY = Math.min(S.y, P3.y);
+  const peak = L.skyTop + (L.mobile ? 4 : 0);
+  const cy = minY - Math.max(40, (minY - peak) * 1.33);
+  const end = { x: P3.x, y: P3.y - (S.x === L.pick.sh.x || S.x === L.pick.cle.x ? 0 : 0) };
+  return [S, { x: lerp(S.x, P3.x, .28), y: cy }, { x: lerp(S.x, P3.x, .72), y: cy }, end];
+}
+function schedule(now) {
+  if (comet.job) return;
+  const job = jobs.find(j => j.dot && (j.dot.state === 'rise' || j.dot.state === 'wait'));
+  if (!job) return;
+  comet.job = job;
+  const P0 = L.pick[job.from];
+  const S = { x: comet.x, y: comet.y };
+  const F = flightPath(P0, job.to);
+  const c2 = { x: P0.x - (F[1].x - P0.x) * .2, y: P0.y - (F[1].y - P0.y) * .16 };
+  const c1 = { x: lerp(S.x, P0.x, .3), y: Math.min(S.y, P0.y) - 46 };
+  const dist = Math.hypot(P0.x - S.x, P0.y - S.y);
+  comet.hold = false;
+  comet.path = {
+    p: [S, c1, c2, P0], t0: now, dur: clamp(700 + dist * 1.1, 900, 1700), ease: E.inOutSine,
+    onDone: () => { comet.hold = true; }
+  };
+  setStatus('折好了。彗星这就来接。');
+}
+function startFlight(now) {
+  const job = comet.job, d = job.dot;
+  comet.hold = false;
+  d.state = 'ride'; d.t0 = now; d.wx = d.x; d.wy = d.y;
+  jobs.splice(jobs.indexOf(job), 1);
+  const S = { x: comet.x, y: comet.y };
+  const P = flightPath(S, job.to);
+  comet.path = {
+    p: P, t0: now, dur: L.mobile ? 2500 : 2900, ease: u => E.inOutSine(u) * .8 + u * .2,
+    onStep: (u, t) => { if (u > .86 && d.state === 'ride') startDrop(d, t); },
+    onDone: t => { if (d.state === 'ride') startDrop(d, t); comet.job = null; afterFlight(t, P); }
+  };
+  setStatus(`彗星出发了，往${NAME[job.to]}去。`);
+}
+function startDrop(d, now) {
+  d.state = 'drop'; d.t0 = now; d.sx = d.x; d.sy = d.y;
+  d.spot = chooseSpot(d.job.to);
+}
+function afterFlight(now, P) {
+  if (jobs.some(j => j.dot && (j.dot.state === 'rise' || j.dot.state === 'wait'))) { schedule(now); return; }
+  const S = { x: comet.x, y: comet.y }, I = L.idle;
+  const tx = S.x - P[2].x, ty = S.y - P[2].y, tl = Math.hypot(tx, ty) || 1;
+  const out = { x: S.x + tx / tl * 46, y: S.y + ty / tl * 14 };
+  comet.path = {
+    p: [S, out, { x: lerp(S.x, I.x, .6), y: Math.min(S.y, I.y) - 70 }, { x: I.x, y: I.y }], t0: now, dur: 1900, ease: E.inOutSine,
+    onDone: t => { comet.idleSince = t; }
+  };
+}
+function arrive(job, spot, now) {
+  addStar(job, spot, now);
+  setStatus(`到了。隔着约 ${KM_TEXT}，它在${NAME[job.to]}的天上住下了。`, 5200);
+}
+
+/* ---------- 把字折成光点 ---------- */
+function foldText(text, done) {
+  const inp = $('#wish'), r = inp.getBoundingClientRect(), cs = getComputedStyle(inp);
+  const pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight);
+  const box = document.createElement('div'); box.className = 'fold';
+  box.style.left = (r.left + pl) + 'px'; box.style.top = (r.top + r.height / 2) + 'px';
+  for (const ch of text) { const s = document.createElement('span'); s.textContent = ch; box.appendChild(s); }
+  document.body.appendChild(box);
+  const maxW = r.width - pl - pr, bw = box.offsetWidth, sc = bw > maxW ? maxW / bw : 1;
+  box.style.transformOrigin = '0 50%';
+  box.style.transform = `translateY(-50%) scale(${sc})`;
+  const spans = Array.from(box.children);
+  const rects = spans.map(s => s.getBoundingClientRect());
+  const cx = rects.length ? (rects[0].left + rects[rects.length - 1].right) / 2 : r.left + r.width / 2;
+  const cy = r.top - 18;
+  const mid = (spans.length - 1) / 2, step = Math.min(26, 360 / Math.max(1, spans.length));
+  let longest = 0;
+  spans.forEach((s, i) => {
+    const rc = rects[i];
+    const dx = (cx - (rc.left + rc.width / 2)) / sc, dy = (cy - (rc.top + rc.height / 2)) / sc;
+    const rot = (i - mid) * -9 + (Math.random() - .5) * 20;
+    const delay = Math.abs(i - mid) < .6 ? mid * step * .9 : (mid - Math.abs(i - mid)) * step;
+    const dur = 900;
+    longest = Math.max(longest, delay + dur);
+    s.animate([
+      { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1, color: '#f6f1ff' },
+      { transform: `translate(0,${-12 / sc}px) rotate(0deg) scale(1.04)`, opacity: 1, color: '#fff2c9', offset: .22 },
+      { transform: `translate(${dx * .55}px,${dy * .7 - 6 / sc}px) rotate(${rot * .6}deg) scale(.6)`, opacity: .9, offset: .62 },
+      { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.12)`, opacity: 0, color: '#fff2c9' }
+    ], { duration: dur, delay, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+  });
+  setTimeout(() => done(cx, cy), Math.max(300, longest - 240));
+  setTimeout(() => box.remove(), longest + 80);
+}
+
+/* ---------- 界面 ---------- */
+const statusEl = $('#status');
+let statusTimer = 0, statusText = '';
+function idleHint() {
+  if (!stars.length) return L && L.mobile ? '写一句，或者抽一句。寄出后，它会变成另一边天上的一颗星。' : '写一句，或者抽一句。点“寄出”，它会变成另一边天上的一颗星。';
+  return `天上已经有 ${stars.length} 颗愿望了。点一颗，可以重看。`;
+}
+function setStatus(text, revertMs) {
+  clearTimeout(statusTimer);
+  if (text !== statusText) {
+    statusText = text;
+    if (reduced) statusEl.textContent = text;
+    else {
+      statusEl.classList.add('fade');
+      setTimeout(() => { statusEl.textContent = statusText; statusEl.classList.remove('fade'); }, 180);
+    }
+  }
+  if (revertMs) statusTimer = setTimeout(() => { if (!dots.length) setStatus(idleHint()); }, revertMs);
+}
+
+let sendCount = 0;
+function send() {
+  const inp = $('#wish');
+  const text = inp.value.replace(/\s+/g, ' ').trim();
+  if (!text) {
+    inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
+    setStatus('先写一句，或者点“抽一句”。', 3000);
+    return;
+  }
+  closeCard();
+  inp.value = '';
+  inp.classList.add('folding'); setTimeout(() => inp.classList.remove('folding'), 1300);
+  const job = { text, from: dir, to: dir === 'sh' ? 'cle' : 'sh', time: new Date(), id: ++sendCount };
+  if (reduced) {
+    const spot = chooseSpot(job.to);
+    addStar(job, spot, performance.now() - 5000);
+    setStatus(`到了。隔着约 ${KM_TEXT}，它在${NAME[job.to]}的天上住下了。`, 6000);
+    render(performance.now());
+    return;
+  }
+  setStatus('正在折成一颗小光点……');
+  foldText(text, (x, y) => {
+    job.dot = { job, x, y, s: 0, state: 'pop', t0: performance.now(), ph: Math.random() * TAU };
+    dots.push(job.dot); jobs.push(job);
+  });
+}
+$('#panel').addEventListener('submit', e => { e.preventDefault(); send(); });
+
+// 抽一句：洗牌，三十句轮完才会重复
+let bag = [];
+let typing = 0;
+$('#draw').addEventListener('click', () => {
+  const inp = $('#wish');
+  if (!bag.length) {
+    bag = WISHES.map((_, i) => i);
+    for (let i = bag.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    if (WISHES[bag[bag.length - 1]] === inp.value && bag.length > 1) bag.unshift(bag.pop());
+  }
+  const w = WISHES[bag.pop()];
+  clearInterval(typing);
+  if (reduced) { inp.value = w; return; }
+  let i = 0; inp.value = '';
+  typing = setInterval(() => { i++; inp.value = Array.from(w).slice(0, i).join(''); if (i >= w.length) clearInterval(typing); }, 22);
+});
+$('#wish').addEventListener('input', () => clearInterval(typing));
+
+// 方向
+function setDir(d, animate) {
+  dir = d;
+  const btn = $('#dir'), from = btn.querySelector('.from'), to = btn.querySelector('.to');
+  const apply = () => {
+    const a = d, b = d === 'sh' ? 'cle' : 'sh';
+    from.textContent = NAME[a]; from.className = 'c from ' + a;
+    to.textContent = NAME[b]; to.className = 'c to ' + b;
+    btn.setAttribute('aria-label', `寄出方向：从${NAME[a]}寄往${NAME[b]}。点一下换方向`);
+  };
+  if (animate && !reduced) { btn.classList.add('flip'); setTimeout(() => { apply(); btn.classList.remove('flip'); }, 180); }
+  else apply();
+}
+$('#dir').addEventListener('click', () => setDir(dir === 'sh' ? 'cle' : 'sh', true));
+
+// 卡片
+const card = $('#card');
+function openCard(s) {
+  openStar = s;
+  const idx = stars.filter(o => o.to === s.to).indexOf(s) + 1;
+  card.querySelector('.lab').textContent = `从${NAME[s.from]}寄往${NAME[s.to]}的第 ${idx} 颗星`;
+  card.querySelector('.txt').textContent = s.text;
+  card.querySelector('.meta').innerHTML = '';
+  const m = card.querySelector('.meta');
+  const line = (side) => { const d = document.createElement('div'); const b = document.createElement('span'); b.className = side; b.textContent = NAME[side]; d.appendChild(b); d.appendChild(document.createTextNode(' ' + cityTime(side, s.time, true))); return d; };
+  const head = document.createElement('div'); head.textContent = '寄出的时候：'; m.appendChild(head);
+  m.appendChild(line('sh')); m.appendChild(line('cle'));
+  card.classList.add('show'); card.setAttribute('aria-hidden', 'false');
+  // 定位
+  const cw = card.offsetWidth, ch = card.offsetHeight;
+  const panelTop = $('#panel').getBoundingClientRect().top;
+  let x = s.x < W / 2 ? s.x + 18 : s.x - 18 - cw;
+  if (L.mobile) x = (W - cw) / 2;
+  x = clamp(x, 12, W - cw - 12);
+  let y = L.mobile ? s.y + 22 : s.y - ch / 2;
+  if (y + ch > panelTop - 8) y = s.y - ch - 22;
+  y = clamp(y, 8, Math.max(8, panelTop - ch - 8));
+  card.style.left = x + 'px'; card.style.top = y + 'px';
+  if (reduced) render(performance.now());
+}
+function closeCard() {
+  if (!openStar) return;
+  openStar = null; card.classList.remove('show'); card.setAttribute('aria-hidden', 'true');
+  if (reduced) render(performance.now());
+}
+card.querySelector('.close').addEventListener('click', closeCard);
+document.addEventListener('pointerdown', e => {
+  if (!openStar) return;
+  if (card.contains(e.target) || e.target.classList.contains('sb')) return;
+  closeCard();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCard(); });
+
+// 两地时钟
+function tick() {
+  const now = new Date();
+  $('#clkL span').textContent = cityTime('sh', now);
+  $('#clkR span').textContent = cityTime('cle', now);
+}
+
+// 减少动态效果
+mq.addEventListener && mq.addEventListener('change', e => {
+  reduced = e.matches; layout();
+  if (!reduced) { comet.trail = []; comet.dust = []; comet.idleSince = performance.now(); last = performance.now(); requestAnimationFrame(loop); }
+});
+
+let rz = 0;
+window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { layout(); if (openStar) openCard(openStar); }); });
+
+// 起步
+setDir('sh');
+layout();
+setStatus(idleHint());
+statusEl.textContent = idleHint(); statusText = idleHint();
+tick(); setInterval(tick, 15000);
+comet.x = L.idle.x; comet.y = L.idle.y; comet.idleSince = performance.now();
+if (reduced) { staticTrail(); render(performance.now()); }
+else {
+  // 先让拖尾自然长出来
+  for (let i = 0; i < 90; i++) { updateComet(1 / 60, performance.now() - (90 - i) * 16); }
+  requestAnimationFrame(loop);
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layout());
+
+// 供自检用
+window.__wishes = { stars, dots, jobs, comet, get layout() { return L; } };
+})();
+</script>
+</body>
+</html>

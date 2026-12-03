@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我们的二十四小时</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  --night:#120b26;--night2:#1d1240;--ink:#f6f1ff;--muted:#b9aed6;
+  --comet:#dff9ff;--sh:#ff7a59;--cle:#5aa9e6;--star:#fff2c9;
+  --serif:"Noto Serif SC","Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC",serif;
+  --sans:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  --pw:clamp(292px,38vw,392px);
+  --padY:clamp(10px,2.6vh,18px);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  background:radial-gradient(130% 100% at 26% 14%,var(--night2) 0%,var(--night) 62%);
+  color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+#sky{position:fixed;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+.wrap{
+  position:relative;height:100%;display:grid;
+  grid-template-columns:minmax(0,1fr) var(--pw);
+  grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr);
+  grid-template-areas:"dial ." "dial head" "dial panel" "dial .";
+  column-gap:clamp(18px,3.6vw,44px);
+  padding:var(--padY) max(clamp(16px,4.3vw,52px),env(safe-area-inset-right)) var(--padY) max(clamp(8px,1.5vw,18px),env(safe-area-inset-left));
+}
+.dialCell{grid-area:dial;position:relative;min-width:0;min-height:0}
+.dial{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;height:300px;--R:150px}
+.dial svg,.dial canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.dial canvas{pointer-events:none}
+.dial svg text{font-family:var(--sans);font-weight:500;font-variant-numeric:tabular-nums}
+
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--R)*0.8);
+  text-align:center;pointer-events:none;line-height:1.15}
+.cz{font-size:13px;color:var(--muted);letter-spacing:.32em;text-indent:.32em;margin-bottom:calc(var(--R)*0.035)}
+.crow{display:flex;align-items:baseline;justify-content:center;gap:.5em;white-space:nowrap}
+.cn{font-size:max(13px,calc(var(--R)*0.048));letter-spacing:.05em}
+.crow.sh .cn{color:var(--sh)} .crow.cle .cn{color:var(--cle)}
+.ct{font-family:var(--serif);font-weight:500;font-size:max(22px,calc(var(--R)*0.13));font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cd{font-size:13px;color:var(--muted);margin-top:3px;white-space:nowrap}
+.csep{width:44%;height:1px;margin:calc(var(--R)*0.05) auto;background:linear-gradient(90deg,transparent,rgba(185,174,214,.45),transparent)}
+/* 表盘变小时，中间的字跟着收 */
+.dial.md .cz,.dial.sm .cz{display:none}
+.dial.md .crow,.dial.sm .crow{flex-direction:column;align-items:center;gap:0}
+.dial.md .cn,.dial.sm .cn{font-size:13px}
+.dial.md .cd{margin-top:1px}
+.dial.md .csep{margin:calc(var(--R)*0.035) auto}
+.dial.sm .cd{display:none}
+.dial.sm .ct{font-size:max(19px,calc(var(--R)*0.13))}
+.dial.sm .csep{margin:calc(var(--R)*0.045) auto}
+/* 最小的表盘：只留两个时刻，用城市颜色区分 */
+.dial.xs .cn{display:none}
+.dial.xs .crow.sh .ct{color:#ffb8a3} .dial.xs .crow.cle .ct{color:#a8d2f4}
+
+.head{grid-area:head;margin:0 0 18px}
+h1{font-family:var(--serif);font-weight:700;font-size:34px;line-height:1.25;letter-spacing:.08em;margin:0 0 10px}
+.sub{margin:0;color:var(--muted);font-size:15px;line-height:1.75}
+.s{color:var(--sh)} .c{color:var(--cle)}
+.legendM{display:none;margin:0;font-size:13px;color:var(--muted)}
+.panel{grid-area:panel;display:flex;flex-direction:column;min-width:0}
+.live{margin:0 0 16px;padding:12px 0 0;border-top:1px solid rgba(185,174,214,.16)}
+.lv{margin:0 0 6px;font-size:15px;line-height:1.7}
+.lv b{font-weight:600}
+.sunl{color:var(--muted)}
+p,li{text-wrap:pretty}
+.wlab{opacity:.9;letter-spacing:.02em}
+.lv .short{display:none}
+.lv .sB{display:none} .lvc .lv .sA{display:none} .lvc .lv .sB{display:inline}
+.dateline{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.big{font-family:var(--serif);font-weight:700;font-size:25px;line-height:1.45;margin:2px 0 4px;letter-spacing:.02em;white-space:nowrap}
+.big.wrapok{white-space:normal;text-wrap:balance}
+.big em{font-style:normal;color:var(--star);white-space:nowrap}
+.tender{margin:0 0 8px;font-family:var(--serif);font-weight:500;font-size:16.5px;line-height:1.6;color:#f1e8ff;letter-spacing:.02em}
+.nowline{margin:0 0 10px;font-size:15px;color:var(--muted);line-height:1.6}
+.nb{display:block}
+.wins{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:5px;min-height:calc(2*1.6*13.5px + 5px)}
+.wins li{font-size:13.5px;line-height:1.6;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wins li i{font-style:normal;opacity:.7;margin:0 .45em}
+.nar .wins .wc{display:none}
+.sl{margin:0 0 6px;--c:var(--sh)}
+.sl.cle{--c:var(--cle)}
+.slHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;line-height:1.4}
+.slName{color:var(--ink);white-space:nowrap} .slName b{font-weight:600;color:var(--c)}
+.slVal{font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+/* 触控区：整条 44px 高；竖着划照样能翻页，横着拖才动滑块；按住圆点则怎么拖都不会滚动页面 */
+.slTrack{position:relative;height:44px;margin-top:-2px;touch-action:pan-y;cursor:pointer;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.slRail{position:absolute;left:14px;right:14px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(185,174,214,.2)}
+.slTick{position:absolute;top:50%;width:1px;height:10px;margin-top:-5px;background:rgba(185,174,214,.38)}
+.slFill{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--c)}
+.slThumb{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;
+  background:var(--night);border:3px solid var(--c);outline:none;touch-action:none;cursor:grab;transition:transform .15s ease}
+.slThumb::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:48px;margin:-24px 0 0 -22px}
+.slThumb.on{transform:scale(1.2);background:var(--c);cursor:grabbing}
+.slThumb:focus-visible{box-shadow:0 0 0 4px rgba(246,241,255,.28)}
+.note{margin:8px 0 0;font-size:13px;line-height:1.65;color:var(--muted)}
+
+/* ---- 高度不够时逐级收紧（由脚本按实际高度挑级别） ---- */
+.c-note .note{display:none}
+.c-sub .sub{display:none}
+.c-sub .legendM{display:block;font-size:14px}
+.c-sub .head{margin-bottom:12px}
+.c-sub h1{margin-bottom:4px}
+.c-live .lv{font-size:14px;line-height:1.55;margin:0 0 2px}
+.c-live .lv .long{display:none}
+.c-live .lv .short{display:inline}
+.c-live .dateline{display:none}
+.c-live .live{padding-top:8px;margin-bottom:12px}
+.c-wins .wins{display:none}
+.c-tight h1{font-size:26px;letter-spacing:.06em}
+.c-tight .head{margin-bottom:8px}
+.c-tight .live{margin-bottom:8px;padding-top:6px}
+.c-tight .big{font-size:21px;margin:0 0 2px}
+.c-tight .tender{font-size:15px;margin-bottom:4px}
+.c-tight .nowline{font-size:14px;line-height:1.5;margin-bottom:4px}
+.c-tight .sl{margin:0}
+.c-tight .slHead{font-size:14px}
+.c-tight .slTrack{margin-top:-6px}
+.c-nolive .live{display:none}
+.c-nolegend .legendM{display:none}
+
+@media (max-aspect-ratio:1/1),(max-width:540px){
+  .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-areas:"head" "dial" "panel";column-gap:0;row-gap:4px;
+    padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .head{margin:0;text-align:center}
+  h1{font-size:22px;margin:0;letter-spacing:.1em}
+  .sub{display:none}
+  .legendM{display:block}
+  .live{order:5;margin:4px 0 0;padding:6px 0 0}
+  .lv{font-size:13.5px;margin:0;line-height:1.6}
+  .lv .long{display:none} .lv .short{display:inline}
+  .dateline{display:none}
+  .big{order:1;font-size:19px;text-align:center;margin:0}
+  .tender{order:2;text-align:center;font-size:15px;margin:0 0 2px;line-height:1.55}
+  .nowline{order:3;text-align:center;font-size:14px;line-height:1.55;margin:0 0 2px}
+  .wins{display:none}
+  .sliders{order:4}
+  .sl{margin:0}
+  .slHead{font-size:14px}
+  .slTrack{margin-top:-6px}
+  .note{display:none}
+  .c-tight h1{font-size:20px}
+  .c-tight .big{font-size:17.5px}
+  .c-tight .tender{font-size:14px;margin:0}
+  .c-tight .nowline{font-size:13.5px;line-height:1.5;margin:0}
+  .c-tight .slHead{font-size:13.5px}
+  .c-tight .slTrack{margin-top:-8px}
+}
+/* 很大的屏幕：右栏跟着放大一点，别被表盘压得太小 */
+@media (min-width:1440px) and (min-height:860px) and (min-aspect-ratio:1/1){
+  :root{--pw:452px}
+  h1{font-size:40px} .sub{font-size:17px} .lv{font-size:17px} .dateline{font-size:14.5px}
+  .big{font-size:29px} .tender{font-size:19px} .nowline{font-size:17px}
+  .wins li{font-size:15px} .wins{min-height:calc(2*1.6*15px + 5px)} .slHead{font-size:17px} .note{font-size:14.5px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="dialCell" id="dialCell">
+    <div class="dial" id="dial">
+      <svg id="svg" role="img" aria-label="二十四小时表盘：外圈是上海，内圈是克利夫兰"></svg>
+      <canvas id="comet" aria-hidden="true"></canvas>
+      <div class="center" aria-live="off">
+        <div class="cz">此刻</div>
+        <div class="crow sh"><span class="cn">上海</span><span class="ct" id="tSh">--:--</span></div>
+        <div class="cd" id="dSh"></div>
+        <div class="csep"></div>
+        <div class="crow cle"><span class="cn">克利夫兰</span><span class="ct" id="tCle">--:--</span></div>
+        <div class="cd" id="dCle"></div>
+      </div>
+    </div>
+  </div>
+
+  <header class="head">
+    <h1>我们的二十四小时</h1>
+    <p class="sub">外圈是<span class="s">上海</span>，内圈是<span class="c">克利夫兰</span>，亮的一段是白天。两圈中间亮起来的地方，是我们都醒着的时候；彗星指着此刻。</p>
+    <p class="legendM">外圈<span class="s">上海</span> · 内圈<span class="c">克利夫兰</span> · 彗星指着此刻</p>
+  </header>
+
+  <section class="panel">
+    <div class="live">
+      <p class="lv" id="lvSh"></p>
+      <p class="lv" id="lvCle"></p>
+      <p class="dateline" id="dateline"></p>
+    </div>
+    <h2 class="big" id="big"></h2>
+    <p class="tender" id="tender"></p>
+    <p class="nowline" id="nowline"></p>
+    <ul class="wins" id="wins"></ul>
+    <div class="sliders">
+      <div class="sl sh" id="sl-sh">
+        <div class="slHead"><span class="slName"><b>上海</b>的清醒时间</span><span class="slVal"></span></div>
+        <div class="slTrack"><div class="slRail"></div><div class="slFill"></div>
+          <div class="slThumb" data-k="w" role="slider" tabindex="0" aria-label="上海 起床时间"></div>
+          <div class="slThumb" data-k="s" role="slider" tabindex="0" aria-label="上海 睡觉时间"></div></div>
+      </div>
+      <div class="sl cle" id="sl-cle">
+        <div class="slHead"><span class="slName"><b>克利夫兰</b>的清醒时间</span><span class="slVal"></span></div>
+        <div class="slTrack"><div class="slRail"></div><div class="slFill"></div>
+          <div class="slThumb" data-k="w" role="slider" tabindex="0" aria-label="克利夫兰 起床时间"></div>
+          <div class="slThumb" data-k="s" role="slider" tabindex="0" aria-label="克利夫兰 睡觉时间"></div></div>
+      </div>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(s, el){ return (el || document).querySelector(s); };
+var RMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+function reduced(){ return !!(RMQ && RMQ.matches); }
+
+var CITY = {
+  sh:  {name:'上海',   lat:31.2304, lon:121.4737, tz:'Asia/Shanghai',    col:'#ff7a59'},
+  cle: {name:'克利夫兰', lat:41.4993, lon:-81.6944, tz:'America/New_York', col:'#5aa9e6'}
+};
+var NIGHT = '#120b26', INK = '#f6f1ff', STAR = '#fff2c9';
+var MINV = 240, MAXV = 1680, STEP = 15, GAPMIN = 240;   /* 滑块：04:00 到 次日 04:00 */
+var sched = { sh:{w:480, s:1440}, cle:{w:480, s:1440} };
+
+/* ---------- 颜色 ---------- */
+function rgb(h){ h = h.replace('#',''); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
+function mixA(a, b, t){ return [0,1,2].map(function(i){ return Math.round(a[i] + (b[i]-a[i])*t); }); }
+function css(a, al){ return al == null ? 'rgb(' + a.join(',') + ')' : 'rgba(' + a.join(',') + ',' + al + ')'; }
+
+/* ---------- 时区（一律用 Intl） ---------- */
+var fc = {};
+function parts(date, tz){
+  var f = fc[tz] || (fc[tz] = new Intl.DateTimeFormat('en-US', {timeZone:tz, hourCycle:'h23', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', second:'numeric'}));
+  var o = {}; f.formatToParts(date).forEach(function(p){ o[p.type] = p.value; });
+  return {y:+o.year, m:+o.month, d:+o.day, h:(+o.hour) % 24, mi:+o.minute, s:+o.second};
+}
+function tzOffset(date, tz){ var p = parts(date, tz); return Math.round((Date.UTC(p.y, p.m-1, p.d, p.h, p.mi, p.s) - Math.floor(date.getTime()/1000)*1000) / 60000); }
+var wf = {};
+function wday(date, tz){ var f = wf[tz] || (wf[tz] = new Intl.DateTimeFormat('zh-CN', {timeZone:tz, weekday:'short'})); return f.format(date); }
+function localMin(ms, tz){ var p = parts(new Date(ms), tz); return p.h*60 + p.mi + p.s/60; }
+
+/* ---------- NOAA 太阳算法（NOAA Solar Calculator / General Solar Position Calculations） ---------- */
+function rad(d){ return d*Math.PI/180; } function deg(r){ return r*180/Math.PI; }
+function sunPos(jd){
+  var T = (jd - 2451545) / 36525;
+  var L0 = (280.46646 + T*(36000.76983 + T*0.0003032)) % 360;
+  var M = 357.52911 + T*(35999.05029 - 0.0001537*T);
+  var e = 0.016708634 - T*(0.000042037 + 0.0000001267*T);
+  var C = Math.sin(rad(M))*(1.914602 - T*(0.004817 + 0.000014*T)) + Math.sin(rad(2*M))*(0.019993 - 0.000101*T) + Math.sin(rad(3*M))*0.000289;
+  var om = 125.04 - 1934.136*T;
+  var lam = L0 + C - 0.00569 - 0.00478*Math.sin(rad(om));
+  var eps0 = 23 + (26 + (21.448 - T*(46.815 + T*(0.00059 - T*0.001813)))/60)/60;
+  var eps = eps0 + 0.00256*Math.cos(rad(om));
+  var dec = deg(Math.asin(Math.sin(rad(eps))*Math.sin(rad(lam))));
+  var y = Math.pow(Math.tan(rad(eps/2)), 2);
+  var eqt = 4*deg(y*Math.sin(2*rad(L0)) - 2*e*Math.sin(rad(M)) + 4*e*y*Math.sin(rad(M))*Math.cos(2*rad(L0)) - 0.5*y*y*Math.sin(4*rad(L0)) - 1.25*e*e*Math.sin(2*rad(M)));
+  return {dec:dec, eqt:eqt};
+}
+/* 返回事件的 UTC 时间戳（毫秒）；zen=90.833 日出日落，96 民用晨昏蒙影 */
+function sunEvent(y, m, d, lat, lon, rising, zen){
+  var base = Date.UTC(y, m-1, d), jd0 = base/86400000 + 2440587.5;
+  function one(jd){
+    var sp = sunPos(jd);
+    var cosH = Math.cos(rad(zen))/(Math.cos(rad(lat))*Math.cos(rad(sp.dec))) - Math.tan(rad(lat))*Math.tan(rad(sp.dec));
+    if (cosH > 1 || cosH < -1) return NaN;
+    var H = deg(Math.acos(cosH));
+    return 720 - 4*lon - sp.eqt + (rising ? -4*H : 4*H);
+  }
+  var t = one(jd0 + 0.5 - lon/360);
+  t = one(jd0 + t/1440);
+  return base + t*60000;
+}
+function sunDay(c, y, m, d){
+  return { dawn:sunEvent(y,m,d,c.lat,c.lon,true,96), rise:sunEvent(y,m,d,c.lat,c.lon,true,90.833),
+           set:sunEvent(y,m,d,c.lat,c.lon,false,90.833), dusk:sunEvent(y,m,d,c.lat,c.lon,false,96) };
+}
+
+/* ---------- 文案小工具 ---------- */
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function norm(m){ return ((Math.floor(m) % 1440) + 1440) % 1440; }
+function hm(m){ m = norm(m); return pad2(Math.floor(m/60)) + ':' + pad2(m % 60); }
+function hmEnd(m){ var r = ((Math.round(m) % 1440) + 1440) % 1440; return r === 0 ? '24:00' : hm(r); }
+function hs(m){ m = norm(Math.round(m)); return Math.floor(m/60) + ':' + pad2(m % 60); }
+function durShort(min){ var h = Math.floor(min/60), m = min % 60; return m ? (h ? h + ' 小时 ' : '') + m + ' 分' : h + ' 小时'; }
+function dur(min){ min = Math.round(min); var h = Math.floor(min/60), m = min % 60;
+  if (h && m) return h + ' 小时 ' + m + ' 分钟'; if (h) return h + ' 小时'; return m + ' 分钟'; }
+function part(n){ var h = n/60;
+  return h < 5 ? '凌晨' : h < 8 ? '早上' : h < 11 ? '上午' : h < 13 ? '中午' : h < 17 ? '下午' : h < 19 ? '傍晚' : '晚上'; }
+function schedText(st){ return hm(st.w) + ' – ' + (st.s <= 1440 ? hmEnd(st.s) : '次日 ' + hm(st.s - 1440)); }
+
+/* ---------- 模型 ---------- */
+var Mdl = null;
+function compute(){
+  var now = new Date();
+  var shOff = tzOffset(now, CITY.sh.tz), cleOff = tzOffset(now, CITY.cle.tz);
+  var diff = shOff - cleOff;            /* 上海时间 = 克利夫兰时间 + diff 分钟 */
+  var out = {now:now, shOff:shOff, diff:diff, c:{}};
+  ['sh','cle'].forEach(function(k){
+    var c = CITY[k], p = parts(now, c.tz);
+    var sd = sunDay(c, p.y, p.m, p.d);
+    var lm = function(ms){ return localMin(ms, c.tz); };
+    out.c[k] = { p:p, nowMin:p.h*60 + p.mi + p.s/60, wd:wday(now, c.tz),
+      dawn:lm(sd.dawn), rise:lm(sd.rise), set:lm(sd.set), dusk:lm(sd.dusk),
+      shift: k === 'sh' ? 0 : diff };
+  });
+  Mdl = out;
+}
+
+/* ---------- 表盘几何 ---------- */
+var S = 300, G = {};
+function P(r, a){ var t = rad(a); return [G.cx + r*Math.sin(t), G.cy - r*Math.cos(t)]; }
+function f(n){ return Math.round(n*100)/100; }
+function A(mSH){ return mSH/4 - 180; }      /* 上海时间（分钟）→ 角度：中午在正上方，顺时针 */
+function sector(r1, r2, a1, sw){
+  if (sw >= 359.99){
+    return 'M'+f(G.cx)+' '+f(G.cy-r2)+'A'+f(r2)+' '+f(r2)+' 0 1 1 '+f(G.cx)+' '+f(G.cy+r2)+'A'+f(r2)+' '+f(r2)+' 0 1 1 '+f(G.cx)+' '+f(G.cy-r2)+'Z'+
+           'M'+f(G.cx)+' '+f(G.cy-r1)+'A'+f(r1)+' '+f(r1)+' 0 1 0 '+f(G.cx)+' '+f(G.cy+r1)+'A'+f(r1)+' '+f(r1)+' 0 1 0 '+f(G.cx)+' '+f(G.cy-r1)+'Z';
+  }
+  var a2 = a1 + sw, L = sw > 180 ? 1 : 0;
+  var p1 = P(r2,a1), p2 = P(r2,a2), p3 = P(r1,a2), p4 = P(r1,a1);
+  return 'M'+f(p1[0])+' '+f(p1[1])+'A'+f(r2)+' '+f(r2)+' 0 '+L+' 1 '+f(p2[0])+' '+f(p2[1])+'L'+f(p3[0])+' '+f(p3[1])+'A'+f(r1)+' '+f(r1)+' 0 '+L+' 0 '+f(p4[0])+' '+f(p4[1])+'Z';
+}
+function arcD(r, a1, sw){
+  var p1 = P(r, a1);
+  if (sw >= 359.99){ var q = P(r, a1+180); return 'M'+f(p1[0])+' '+f(p1[1])+'A'+f(r)+' '+f(r)+' 0 1 1 '+f(q[0])+' '+f(q[1])+'A'+f(r)+' '+f(r)+' 0 1 1 '+f(p1[0])+' '+f(p1[1]); }
+  var p2 = P(r, a1+sw); return 'M'+f(p1[0])+' '+f(p1[1])+'A'+f(r)+' '+f(r)+' 0 '+(sw>180?1:0)+' 1 '+f(p2[0])+' '+f(p2[1]);
+}
+function lineAt(r1, r2, a, attrs){ var p = P(r1,a), q = P(r2,a); return '<line x1="'+f(p[0])+'" y1="'+f(p[1])+'" x2="'+f(q[0])+'" y2="'+f(q[1])+'" '+attrs+'/>'; }
+
+function ringSVG(k, r1, r2){
+  var c = Mdl.c[k], col = rgb(CITY[k].col), nightCol = mixA(rgb('#1d1240'), col, 0.2), sh = c.shift;
+  var a = function(m){ return A(m + sh); };
+  var s = '<path d="'+sector(r1, r2, 0, 360)+'" fill="'+css(nightCol)+'" fill-rule="evenodd"/>';
+  function grad(m0, m1, up){
+    var N = 14, sw = (m1 - m0)/4/N, out = '';
+    for (var i = 0; i < N; i++){
+      var t = (i + 0.5)/N, b = up ? t : 1 - t; b = b*b*(3 - 2*b);
+      out += '<path d="'+sector(r1, r2, a(m0) + i*sw - 0.12, sw + 0.24)+'" fill="'+css(mixA(nightCol, col, b))+'"/>';
+    }
+    return out;
+  }
+  s += grad(c.dawn, c.rise, true);
+  s += '<path d="'+sector(r1, r2, a(c.rise), (c.set - c.rise)/4)+'" fill="'+css(col)+'"/>';
+  s += grad(c.set, c.dusk, false);
+  for (var h = 0; h < 24; h++) s += lineAt(r1 - 0.5, r2 + 0.5, a(h*60), 'stroke="'+NIGHT+'" stroke-opacity="'+(h % 6 ? .32 : .6)+'" stroke-width="'+(h % 6 ? 1 : 1.5)+'"');
+  return s;
+}
+function labelsSVG(k, r){
+  var c = Mdl.c[k], col = CITY[k].col, s = '';
+  for (var h = 0; h < 24; h++){
+    var p = P(r, A(h*60 + c.shift));
+    if (h % 3 === 0) s += '<text x="'+f(p[0])+'" y="'+f(p[1])+'" fill="'+col+'" font-size="'+G.fs+'" text-anchor="middle" dominant-baseline="central">'+h+'</text>';
+    else s += '<circle cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+f(G.dot)+'" fill="'+col+'" fill-opacity=".5"/>';
+  }
+  return s;
+}
+function maskOf(st, shift){ var m = new Uint8Array(1440); for (var t = st.w; t < st.s; t++) m[norm(t + shift)] = 1; return m; }
+function runsOf(b){
+  var n = 1440, tot = 0, i; for (i = 0; i < n; i++) tot += b[i];
+  if (!tot) return []; if (tot === n) return [[0, n]];
+  var runs = [];
+  for (i = 0; i < n; i++) if (b[i] && !b[(i + n - 1) % n]){ var len = 0; while (b[(i + len) % n] && len < n) len++; runs.push([i, len]); }
+  return runs;
+}
+function overlap(){
+  var mS = maskOf(sched.sh, 0), mC = maskOf(sched.cle, Mdl.diff), both = new Uint8Array(1440), tot = 0;
+  for (var i = 0; i < 1440; i++){ both[i] = mS[i] & mC[i]; tot += both[i]; }
+  Mdl.mS = mS; Mdl.mC = mC; Mdl.both = both; Mdl.tot = tot; Mdl.runs = runsOf(both);
+}
+function awakeSVG(){
+  var d = Mdl.diff, s = '';
+  overlap();
+  Mdl.runs.forEach(function(r){
+    s += '<path d="'+sector(G.i2 + G.aw*2.2, G.o1 - G.aw*2.2, A(r[0]), r[1]/4)+'" fill="url(#bridge)"/>';
+    if (r[1] < 1440){
+      s += lineAt(G.i2 + G.aw*1.2, G.o1 - G.aw*1.2, A(r[0]), 'stroke="'+STAR+'" stroke-opacity=".55" stroke-width="1"');
+      s += lineAt(G.i2 + G.aw*1.2, G.o1 - G.aw*1.2, A(r[0] + r[1]), 'stroke="'+STAR+'" stroke-opacity=".55" stroke-width="1"');
+    }
+  });
+  Mdl.runs.forEach(function(r){
+    var lab = durShort(r[1]), mid = A(r[0] + r[1]/2), dn = Math.abs(((nowAngle() - mid) % 360 + 540) % 360 - 180);
+    if (r[1] >= 1440 || r[1]/4*Math.PI/180*G.rc < G.fs*(lab.length*0.62 + 1.6) || dn < 16) return;
+    var p = P(G.rc, mid), mm = ((mid % 360) + 360) % 360, rot = (mm > 90 && mm < 270) ? mm - 180 : mm;
+    s += '<text transform="rotate('+f(rot)+' '+f(p[0])+' '+f(p[1])+')" x="'+f(p[0])+'" y="'+f(p[1])+'" fill="'+STAR+'" font-size="'+f(Math.max(13, G.fs*0.92))+'" text-anchor="middle" dominant-baseline="central" class="wlab">'+lab+'</text>';
+  });
+  var shL = css(mixA(rgb(CITY.sh.col), rgb(INK), .3)), clL = css(mixA(rgb(CITY.cle.col), rgb(INK), .3));
+  s += '<path d="'+arcD(G.o1 - G.aw*1.2, A(sched.sh.w), (sched.sh.s - sched.sh.w)/4)+'" fill="none" stroke="'+shL+'" stroke-width="'+f(G.aw)+'" stroke-linecap="round"/>';
+  s += '<path d="'+arcD(G.i2 + G.aw*1.2, A(sched.cle.w + d), (sched.cle.s - sched.cle.w)/4)+'" fill="none" stroke="'+clL+'" stroke-width="'+f(G.aw)+'" stroke-linecap="round"/>';
+  return s;
+}
+function buildDial(){
+  var svg = $('#svg');
+  svg.setAttribute('viewBox', '0 0 ' + S + ' ' + S);
+  var o = function(x){ return (x/G.o1*100).toFixed(2) + '%'; };
+  svg.innerHTML = '<defs><radialGradient id="bridge" gradientUnits="userSpaceOnUse" cx="'+f(G.cx)+'" cy="'+f(G.cy)+'" r="'+f(G.o1)+'">' +
+      '<stop offset="'+o(G.i2)+'" stop-color="'+CITY.cle.col+'" stop-opacity=".46"/>' +
+      '<stop offset="'+o(G.rc)+'" stop-color="'+STAR+'" stop-opacity=".26"/>' +
+      '<stop offset="100%" stop-color="'+CITY.sh.col+'" stop-opacity=".46"/></radialGradient></defs>' +
+    '<g id="gRings">' + ringSVG('sh', G.o1, G.o2) + ringSVG('cle', G.i1, G.i2) + '</g>' +
+    '<g id="gAwake">' + awakeSVG() + '</g>' +
+    '<g>' + labelsSVG('sh', G.lo) + labelsSVG('cle', G.li) + '</g>';
+}
+function rebuildAwake(){ var g = $('#gAwake'); if (g) g.innerHTML = awakeSVG(); }
+
+/* ---------- 文字 ---------- */
+function sunPhrase(c){
+  var n = c.nowMin;
+  if (n < c.dawn) return ['天还黑着，太阳 ' + hs(c.rise) + ' 才出来。', '天还黑着'];
+  if (n < c.rise) return ['天边开始亮了，太阳 ' + hs(c.rise) + ' 出来。', '天快亮了'];
+  if (n < c.rise + 60) return ['太阳 ' + hs(c.rise) + ' 刚出来。', '太阳刚出来'];
+  if (n < c.set - 60) return ['太阳在天上，' + hs(c.set) + ' 落山。', '太阳在天上'];
+  if (n < c.set) return ['太阳快下山了，' + hs(c.set) + ' 落。', '太阳快下山了'];
+  if (n < c.dusk) return ['太阳 ' + hs(c.set) + ' 刚落山，天边还亮着一点。', '天刚黑'];
+  if (n >= 22*60) return ['夜深了，太阳 ' + hs(c.set) + ' 就下班了。', '夜深了'];
+  return ['天黑了，太阳 ' + hs(c.set) + ' 就下班了。', '天黑了'];
+}
+/* 同时醒着的时长 → 一句具体的话 */
+function tenderLine(tot){
+  if (tot === 0) return '那就让彗星值夜班，把晚安送成早安。';
+  if (tot >= 1440) return '……也要记得睡一会儿。';
+  if (tot < 30) return '只够问一句“在吗”，再答一句“在”。';
+  if (tot < 60) return '够说一声早安，再说一声晚安。';
+  if (tot < 120) return '够打一通电话，把今天从头讲一遍。';
+  if (tot < 180) return '够一起看完一部电影，再争一争结局。';
+  if (tot < 300) return '够陪你吃顿饭，再走一段回家的路。';
+  if (tot < 480) return '够把今天的小事，一件一件讲给你听。';
+  if (tot < 720) return '够说很多很多废话，我们最擅长的那种。';
+  return '快赶上住在同一个时区了。';
+}
+/* 大字那一行始终一行：放不下就略微缩小字号，实在太窄才允许换行 */
+function fitBig(){
+  var big = $('#big');
+  big.classList.remove('wrapok'); big.style.fontSize = ''; big.style.lineHeight = '';
+  var cw = big.clientWidth, sw = big.scrollWidth;
+  if (!cw || sw <= cw + 1) return;
+  var cs = getComputedStyle(big), fs = parseFloat(cs.fontSize), nf = Math.floor(fs*cw/sw*10)/10;
+  if (nf >= 15){ big.style.lineHeight = cs.lineHeight; big.style.fontSize = nf + 'px'; }
+  else big.classList.add('wrapok');
+}
+function refine(){
+  var de = document.documentElement;
+  fitBig();
+  de.classList.remove('lvc');
+  if ([].some.call(document.querySelectorAll('.lv .sA'), function(el){ return el.getClientRects().length > 1; })) de.classList.add('lvc');
+  de.classList.remove('nar');
+  var lis = document.querySelectorAll('#wins li');
+  if ($('.panel').clientWidth < 372 || [].some.call(lis, function(li){ return li.scrollWidth > li.clientWidth + 1; })) de.classList.add('nar');
+}
+function updateText(){
+  var M = Mdl;
+  ['sh','cle'].forEach(function(k){
+    var c = M.c[k], n = c.nowMin, sp = sunPhrase(c), nm = CITY[k].name, cls = k === 'sh' ? 's' : 'c';
+    $('#t' + (k === 'sh' ? 'Sh' : 'Cle')).textContent = hm(n);
+    $('#d' + (k === 'sh' ? 'Sh' : 'Cle')).textContent = c.wd + ' · ' + part(n);
+    $('#lv' + (k === 'sh' ? 'Sh' : 'Cle')).innerHTML =
+      '<span class="long"><b class="'+cls+'">'+nm+'</b>那边，现在是'+c.wd+part(n)+' '+hs(n)+'。<br><span class="sunl">'+sp[0]+'</span></span>' +
+      '<span class="short"><span class="sA"><b class="'+cls+'">'+nm+'</b> '+c.wd+part(n)+'，'+sp[1]+'（日出 '+hs(c.rise)+'，日落 '+hs(c.set)+'）</span>' +
+      '<span class="sB"><b class="'+cls+'">'+nm+'</b> '+c.wd+part(n)+'，'+sp[1]+'（'+(n < c.rise ? '日出 ' + hs(c.rise) : '日落 ' + hs(c.set))+'）</span></span>';
+  });
+  var ps = M.c.sh.p, pc = M.c.cle.p;
+  $('#dateline').textContent = (ps.d !== pc.d) ? ('上海已经翻到 ' + ps.m + ' 月 ' + ps.d + ' 日，克利夫兰还在 ' + pc.m + ' 月 ' + pc.d + ' 日。') : ('两边今天都是 ' + ps.m + ' 月 ' + ps.d + ' 日。');
+  var big = $('#big'), nl = $('#nowline');
+  if (M.tot === 0) big.innerHTML = '这样的话，我们醒着的时间刚好错开。';
+  else if (M.tot >= 1440) big.innerHTML = '每天 <em>24 小时</em>，我们都同时醒着。';
+  else big.innerHTML = '每天有 <em>' + dur(M.tot) + '</em>，我们同时醒着。';
+  $('#tender').textContent = tenderLine(M.tot);
+  var nowI = Math.floor(M.c.sh.nowMin) % 1440, k2;
+  var aS = M.mS[nowI], aC = M.mC[nowI];
+  var who = (!aS && !aC) ? '两边这会儿都该睡着了，晚安。' : (!aS ? '上海那边这会儿该睡着了，小声点。' : (!aC ? '克利夫兰那边这会儿该睡着了，小声点。' : ''));
+  if (M.tot >= 1440) nl.textContent = '此刻我们都醒着。';
+  else if (M.tot === 0) nl.textContent = who;
+  else if (M.both[nowI]){
+    for (k2 = 0; k2 < 1440 && M.both[(nowI + k2) % 1440]; k2++);
+    nl.innerHTML = '此刻我们都醒着，正好说说话。<span class="nb">这一段还有 ' + dur(k2) + '。</span>';
+  } else {
+    for (k2 = 0; k2 < 1440 && !M.both[(nowI + k2) % 1440]; k2++);
+    nl.innerHTML = who + '<span class="nb">下一段同时醒着，' + dur(k2) + '后开始。</span>';
+  }
+  var wl = $('#wins'), html = '';
+  if (M.tot > 0 && M.tot < 1440){
+    var runs = M.runs.slice().sort(function(a, b){ return a[0] - b[0]; });
+    runs.forEach(function(r){
+      html += '<li><span class="s"><span class="wc">上海 </span>' + hm(r[0]) + '–' + hmEnd(r[0] + r[1]) + '</span><i>＝</i><span class="c"><span class="wc">克利夫兰 </span>' + hm(r[0] - M.diff) + '–' + hmEnd(r[0] + r[1] - M.diff) + '</span><i>·</i>' + dur(r[1]) + '</li>';
+    });
+  }
+  wl.innerHTML = html;
+  refine();
+  var dh = M.diff/60;
+  $('#note').textContent = '圆点可以拖，换成我们真实的作息。日出日落用 NOAA 的太阳位置算法，按两地经纬度和当天日期算出；时间跟着两地真实时区走。此刻两地相差 ' + dh + ' 小时' +
+    (dh === 13 ? '，克利夫兰过夏令时的那几个月是 12 小时。' : '，等克利夫兰回到冬令时会变成 13 小时。');
+}
+
+/* ---------- 滑块 ---------- */
+var sliders = {}, dragging = 0;
+function makeSlider(k){
+  var root = $('#sl-' + k), track = $('.slTrack', root), fill = $('.slFill', root), val = $('.slVal', root);
+  var tw = $('[data-k="w"]', root), ts = $('[data-k="s"]', root), st = sched[k], PAD = 14, HIT = 22, SLOP = 6;
+  [480, 960, 1440].forEach(function(v){ var t = document.createElement('div'); t.className = 'slTick'; t.dataset.v = v; track.insertBefore(t, fill); });
+  function W(){ return track.clientWidth - 2*PAD; }
+  function v2x(v){ return PAD + (v - MINV)/(MAXV - MINV)*W(); }
+  function raw(cx){ var r = track.getBoundingClientRect(); return MINV + (cx - r.left - PAD)/(r.width - 2*PAD)*(MAXV - MINV); }
+  function x2v(cx){ return Math.max(MINV, Math.min(MAXV, raw(cx))); }
+  function snap(v){ return Math.round(v/STEP)*STEP; }
+  function set(which, v){ v = snap(v); if (which === 'w') st.w = Math.max(MINV, Math.min(v, st.s - GAPMIN)); else st.s = Math.min(MAXV, Math.max(v, st.w + GAPMIN)); }
+  function render(){
+    var xw = v2x(st.w), xs = v2x(st.s);
+    tw.style.left = xw + 'px'; ts.style.left = xs + 'px';
+    fill.style.left = xw + 'px'; fill.style.width = Math.max(0, xs - xw) + 'px';
+    Array.prototype.forEach.call(track.querySelectorAll('.slTick'), function(t){ t.style.left = v2x(+t.dataset.v) + 'px'; });
+    val.textContent = schedText(st);
+    tw.setAttribute('aria-valuemin', MINV); tw.setAttribute('aria-valuemax', MAXV); tw.setAttribute('aria-valuenow', st.w); tw.setAttribute('aria-valuetext', '起床 ' + hm(st.w));
+    ts.setAttribute('aria-valuemin', MINV); ts.setAttribute('aria-valuemax', MAXV); ts.setAttribute('aria-valuenow', st.s); ts.setAttribute('aria-valuetext', '睡觉 ' + (st.s <= 1440 ? hmEnd(st.s) : '次日 ' + hm(st.s - 1440)));
+  }
+  function changed(){ render(); rebuildAwake(); updateText(); }
+  function thumb(m){ return m === 'w' ? tw : ts; }
+  function nearest(cx){ var L = track.getBoundingClientRect().left, dw = Math.abs(cx - L - v2x(st.w)), ds = Math.abs(cx - L - v2x(st.s));
+    return (dw < ds || (dw === ds && cx < L + v2x(st.w))) ? 'w' : 's'; }
+  function zone(cx){ var L = track.getBoundingClientRect().left, xw = L + v2x(st.w), xs = L + v2x(st.s);
+    if (Math.min(Math.abs(cx - xw), Math.abs(cx - xs)) <= HIT) return nearest(cx);
+    return (cx > xw && cx < xs) ? 'shift' : nearest(cx); }
+  /* drag.on=false：手指刚按在轨道上，还没判断是要拖滑块还是要翻页 */
+  var drag = null;
+  function start(cx, jump){
+    drag.on = true; dragging++;
+    if (jump && drag.mode !== 'shift') set(drag.mode, x2v(cx));
+    drag.r0 = raw(cx); drag.w0 = st.w; drag.s0 = st.s;
+    root.classList.add('drag');
+    if (drag.mode !== 'shift'){ var th = thumb(drag.mode); th.classList.add('on'); th.focus({preventScroll:true}); }
+    changed();
+  }
+  function move(cx){
+    var dv = raw(cx) - drag.r0;
+    if (drag.mode === 'shift'){ var len = drag.s0 - drag.w0, w = snap(drag.w0 + dv); w = Math.max(MINV, Math.min(MAXV - len, w)); st.w = w; st.s = w + len; }
+    else set(drag.mode, (drag.mode === 'w' ? drag.w0 : drag.s0) + dv);
+    changed();
+  }
+  track.addEventListener('pointerdown', function(e){
+    if (e.button > 0 || drag) return;
+    var th = e.target.closest ? e.target.closest('.slThumb') : null;
+    drag = {id:e.pointerId, x0:e.clientX, y0:e.clientY, mode:th ? th.dataset.k : zone(e.clientX), on:false, touch:e.pointerType === 'touch'};
+    try { track.setPointerCapture(e.pointerId); } catch(err){}
+    if (!drag.touch || th) start(e.clientX, !th);    /* 鼠标立即响应；手指按住圆点也立即响应 */
+    if (!drag.touch) e.preventDefault();
+  });
+  track.addEventListener('pointermove', function(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.on){
+      var dx = Math.abs(e.clientX - drag.x0), dy = Math.abs(e.clientY - drag.y0);
+      if (dx >= SLOP || dy >= SLOP) drag.moved = true;  /* 动过了就不再算“轻点” */
+      if (dx < SLOP || dx <= dy) return;             /* 竖着划交给页面滚动 */
+      start(drag.x0, true);
+    }
+    move(e.clientX);
+  });
+  function end(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null;
+    root.classList.remove('drag'); tw.classList.remove('on'); ts.classList.remove('on');
+    if (e.type === 'pointerup' && ((!d.on && !d.moved) || (d.on && d.mode === 'shift' && Math.abs(e.clientX - d.x0) < 3 && Math.abs(e.clientY - d.y0) < 3))){
+      var m = nearest(d.x0); set(m, x2v(d.x0)); thumb(m).focus({preventScroll:true}); changed();   /* 轻点轨道：最近的圆点跳过去 */
+    }
+    if (d.on){ dragging = Math.max(0, dragging - 1); settle(); }
+  }
+  track.addEventListener('pointerup', end); track.addEventListener('pointercancel', end); track.addEventListener('lostpointercapture', end);
+  /* iOS 兜底：拖动中、或明显在横着拖时，拦住这次触摸带来的滚动 */
+  track.addEventListener('touchmove', function(e){
+    if (!drag || !e.cancelable) return;
+    var t = e.touches[0];
+    if (drag.on || (t && Math.abs(t.clientX - drag.x0) > Math.abs(t.clientY - drag.y0))) e.preventDefault();
+  }, {passive:false});
+  [tw, ts].forEach(function(th){
+    th.addEventListener('keydown', function(e){
+      var which = th.dataset.k, v;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') v = st[which] + STEP; else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') v = st[which] - STEP;
+      else if (e.key === 'PageUp') v = st[which] + 60; else if (e.key === 'PageDown') v = st[which] - 60;
+      else if (e.key === 'Home') v = MINV; else if (e.key === 'End') v = MAXV; else return;
+      set(which, v); changed(); e.preventDefault();
+    });
+    th.addEventListener('blur', settle);
+  });
+  return {render:render};
+}
+
+/* ---------- 星空与彗星 ---------- */
+var DPR = Math.min(2, window.devicePixelRatio || 1);
+var sky = $('#sky'), sctx = sky.getContext('2d'), cv = $('#comet'), cctx = cv.getContext('2d');
+var seed = 7;
+function rnd(){ seed = (seed*16807) % 2147483647; return (seed - 1)/2147483646; }
+var stars = [];
+function initSky(){
+  var w = window.innerWidth, h = window.innerHeight;
+  sky.width = Math.round(w*DPR); sky.height = Math.round(h*DPR);
+  seed = 11; stars = [];
+  var n = Math.round(w*h/2300);
+  for (var i = 0; i < n; i++){
+    var big = rnd() < 0.08;
+    stars.push({x:rnd()*w, y:rnd()*h, r:big ? 0.9 + rnd()*0.6 : 0.35 + rnd()*0.55, a:0.25 + rnd()*0.55, tw:rnd() < 0.35 ? 0.4 + rnd()*1.2 : 0, ph:rnd()*6.28, warm:rnd() < 0.18});
+  }
+}
+function drawSky(t){
+  var w = window.innerWidth, h = window.innerHeight;
+  sctx.setTransform(DPR, 0, 0, DPR, 0, 0); sctx.clearRect(0, 0, w, h);
+  for (var i = 0; i < stars.length; i++){
+    var s = stars[i], a = s.a*(s.tw ? 0.6 + 0.4*Math.sin(t/1000*s.tw + s.ph) : 1);
+    sctx.fillStyle = s.warm ? 'rgba(255,242,201,' + a.toFixed(3) + ')' : 'rgba(246,241,255,' + a.toFixed(3) + ')';
+    sctx.beginPath(); sctx.arc(s.x, s.y, s.r, 0, 6.2832); sctx.fill();
+  }
+}
+var parts_ = [];
+function nowAngle(){ var shMin = ((Date.now()/60000 + Mdl.shOff) % 1440 + 1440) % 1440; return A(shMin); }
+function cometXY(r, a){ var t = rad(a); return [S/2 + r*Math.sin(t), S/2 - r*Math.cos(t)]; }
+function tail(g, a, span, rc, w0, w1, al, steps){
+  var o = [], inn = [];
+  for (var i = 0; i <= steps; i++){
+    var t = i/steps, ang = a - span*t, w = w0 + (w1 - w0)*t;
+    o.push(cometXY(rc + w, ang)); inn.push(cometXY(rc - w, ang));
+  }
+  var hd = cometXY(rc, a), en = cometXY(rc, a - span);
+  var gr = g.createLinearGradient(hd[0], hd[1], en[0], en[1]);
+  gr.addColorStop(0, 'rgba(223,249,255,' + al + ')');
+  gr.addColorStop(0.35, 'rgba(223,249,255,' + (al*0.45).toFixed(3) + ')');
+  gr.addColorStop(1, 'rgba(223,249,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(o[0][0], o[0][1]);
+  for (i = 1; i < o.length; i++) g.lineTo(o[i][0], o[i][1]);
+  for (i = inn.length - 1; i >= 0; i--) g.lineTo(inn[i][0], inn[i][1]);
+  g.closePath(); g.fill();
+}
+function drawComet(t, still){
+  var g = cctx, a = nowAngle(), rc = G.rc, gw = G.gw;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, S, S);
+  /* 指向“此刻”的细线，穿过两圈 */
+  var p1 = cometXY(G.i1 - 2, a), p2 = cometXY(G.o2 + 2, a);
+  var lg = g.createLinearGradient(p1[0], p1[1], p2[0], p2[1]);
+  lg.addColorStop(0, 'rgba(223,249,255,0.15)'); lg.addColorStop(0.5, 'rgba(223,249,255,0.75)'); lg.addColorStop(1, 'rgba(223,249,255,0.15)');
+  g.strokeStyle = lg; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke();
+  var span = 44, pulse = still ? 1 : 1 + 0.05*Math.sin(t/700);
+  g.globalCompositeOperation = 'lighter';
+  tail(g, a, span, rc, gw*0.2, gw*0.36, 0.22, 48);
+  tail(g, a, span*0.8, rc, gw*0.1, gw*0.16, 0.32, 40);
+  tail(g, a, span*0.55, rc, gw*0.035, gw*0.02, 0.75, 32);
+  /* 粒子 */
+  if (still){
+    seed = 99;
+    for (var i = 0; i < 70; i++){ var u = Math.pow(rnd(), 1.6), da = 1 + u*span*0.75, dr = (rnd() - 0.5)*gw*(0.12 + 0.5*u), q = cometXY(rc + dr, a - da), al = 0.8*(1 - u);
+      g.fillStyle = 'rgba(223,249,255,' + al.toFixed(3) + ')'; g.beginPath(); g.arc(q[0], q[1], (0.5 + rnd()*1.1)*(1 - 0.4*u), 0, 6.2832); g.fill(); }
+  } else {
+    for (var j = 0; j < 2; j++) parts_.push({da:rnd()*2, dr:(rnd() - 0.5)*gw*0.25, v:0.004 + rnd()*0.01, vr:(rnd() - 0.5)*0.012*gw/40, born:t, life:1300 + rnd()*1500, sz:0.6 + rnd()*1.2});
+    parts_ = parts_.filter(function(p){ return t - p.born < p.life; });
+    parts_.forEach(function(p){
+      var age = t - p.born, u = age/p.life, q = cometXY(rc + p.dr + p.vr*age, a - p.da - p.v*age*span/44);
+      g.fillStyle = 'rgba(223,249,255,' + (0.75*(1 - u)).toFixed(3) + ')';
+      g.beginPath(); g.arc(q[0], q[1], p.sz*(1 - u*0.5), 0, 6.2832); g.fill();
+    });
+  }
+  /* 彗头 */
+  var h = cometXY(rc, a), R = gw*0.62*pulse;
+  var rg = g.createRadialGradient(h[0], h[1], 0, h[0], h[1], R);
+  rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.16, 'rgba(236,252,255,0.95)');
+  rg.addColorStop(0.42, 'rgba(223,249,255,0.28)'); rg.addColorStop(1, 'rgba(223,249,255,0)');
+  g.fillStyle = rg; g.beginPath(); g.arc(h[0], h[1], R, 0, 6.2832); g.fill();
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(h[0], h[1], Math.max(2.2, gw*0.085), 0, 6.2832); g.fill();
+}
+
+/* ---------- 布局 ---------- */
+var TALLQ = window.matchMedia('(max-aspect-ratio:1/1),(max-width:540px)');
+var FIT = { wide:['c-note','c-sub','c-live','c-wins','c-tight','c-nolive','c-nolegend'], tall:['c-tight','c-nolive','c-nolegend'] };
+var ALLFIT = FIT.wide.concat(['c-tight']);
+function fits(){
+  var wrap = $('.wrap'), cs = getComputedStyle(wrap);
+  if (TALLQ.matches){
+    var cell = $('#dialCell'), ch = cell.clientHeight, cw = cell.clientWidth;
+    return ch >= Math.min(cw*0.84, 330);
+  }
+  var head = $('.head'), panel = $('.panel');
+  var avail = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  return head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom) + panel.offsetHeight <= avail + 0.5;
+}
+function fit(){
+  var de = document.documentElement, list = TALLQ.matches ? FIT.tall : FIT.wide, lvl = 0;
+  ALLFIT.forEach(function(c){ de.classList.remove(c); });
+  refine();
+  while (lvl < list.length && !fits()){ de.classList.add(list[lvl]); lvl++; refine(); }
+  de.setAttribute('data-fit', (TALLQ.matches ? 't' : 'w') + lvl);
+}
+function sizeDial(){
+  var cell = $('#dialCell'), w = cell.clientWidth, h = cell.clientHeight;
+  S = Math.max(150, Math.floor(Math.min(w, h)));
+  var dial = $('#dial'); dial.style.width = S + 'px'; dial.style.height = S + 'px';
+  var R = S/2 - 1; dial.style.setProperty('--R', R + 'px');
+  dial.classList.toggle('md', R < 215 && R >= 180);
+  dial.classList.toggle('sm', R < 180);
+  dial.classList.toggle('xs', R < 150);
+  G = {cx:S/2, cy:S/2, R:R};
+  G.fs = Math.max(13, Math.min(16, R*0.05));
+  G.lo = R - G.fs*0.85;                 /* 外圈刻度（上海） */
+  G.o2 = G.lo - G.fs*0.95; G.o1 = G.o2 - Math.max(10, R*0.085);
+  G.i2 = G.o1 - Math.max(18, R*0.165); G.i1 = G.i2 - Math.max(10, R*0.085);
+  G.li = G.i1 - G.fs*0.95;              /* 内圈刻度（克利夫兰） */
+  G.rc = (G.o1 + G.i2)/2; G.gw = G.o1 - G.i2;
+  G.aw = Math.max(2.2, R*0.011); G.dot = Math.max(1.2, R*0.006);
+  var cw = Math.round(S*DPR); cv.width = cw; cv.height = cw;
+  dial.querySelector('.center').style.width = Math.round((G.li - G.fs*0.9)*2) + 'px';
+}
+function layout(){
+  overlap(); updateText(); fit(); sizeDial();
+  initSky();
+  buildDial(); updateText();
+  sliders.sh && sliders.sh.render(); sliders.cle && sliders.cle.render();
+  drawSky(performance.now()); drawComet(performance.now(), reduced());
+}
+/* 拖完以后：若内容变长放不下，再重新排一次 */
+function settle(){ if (!dragging && !fits()) layout(); }
+
+/* ---------- 启动 ---------- */
+compute();
+sliders.sh = makeSlider('sh'); sliders.cle = makeSlider('cle');
+layout();
+var lastMin = -1;
+setInterval(function(){
+  var m = Math.floor(Date.now()/60000);
+  if (m !== lastMin){ lastMin = m; compute(); if (dragging){ buildDial(); updateText(); } else layout(); if (reduced()){ drawComet(0, true); } }
+}, 1000);
+lastMin = Math.floor(Date.now()/60000);
+var lastSky = 0;
+function frame(t){
+  if (!reduced()){
+    drawComet(t, false);
+    if (t - lastSky > 66){ drawSky(t); lastSky = t; }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+if (RMQ && RMQ.addEventListener) RMQ.addEventListener('change', function(){ drawSky(0); drawComet(0, reduced()); });
+var rzT = 0, lastWH = '';
+function onResize(){ clearTimeout(rzT); rzT = setTimeout(function(){ var wh = innerWidth + 'x' + innerHeight; if (wh !== lastWH || !fits()){ lastWH = wh; layout(); } }, 60); }
+window.addEventListener('resize', onResize);
+if (window.ResizeObserver) new ResizeObserver(onResize).observe(document.documentElement);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+})();
+</script>
+</body>
+</html>

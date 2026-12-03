@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>十二月，一起看同一场流星雨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{--night:#120b26;--night2:#1d1240;--ink:#f6f1ff;--muted:#b9aed6;--comet:#dff9ff;--sh:#ff7a59;--cle:#5aa9e6;--star:#fff2c9}
+html,body{height:100%;margin:0;overflow:hidden}
+*{box-sizing:border-box}
+body{background:var(--night);color:var(--ink);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block}
+.wrap{position:relative;height:100%;overflow-y:auto;overflow-x:hidden;padding:30px 44px 20px;display:grid;grid-template-columns:minmax(360px,480px) 1fr;grid-template-rows:auto 1fr auto auto;gap:0 40px}
+header{grid-column:1;grid-row:1;text-shadow:0 0 16px rgba(18,11,38,.9)}
+.kicker{font-size:13px;letter-spacing:.18em;color:var(--muted);margin:0 0 6px}
+h1{font-family:"Noto Serif SC",serif;font-weight:700;font-size:40px;line-height:1.22;margin:0 0 12px;letter-spacing:.02em}
+h1 .br{display:block}
+.lead{margin:0;opacity:.92;font-size:16px;max-width:29em}
+#radiantAnchor{grid-column:2;grid-row:1 / span 2;position:relative;min-height:40px}
+#radiantAnchor i{position:absolute;left:52%;top:26%;width:2px;height:2px}
+.facts{grid-column:1 / span 2;grid-row:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 24px;margin:10px 4px 14px;text-shadow:0 0 12px rgba(18,11,38,.9)}
+.f .k{display:block;font-size:13px;letter-spacing:.12em;color:var(--muted)}
+.f .v{display:block;font-size:15px;line-height:1.5}
+.f .v2{display:block;font-size:13px;color:var(--muted);line-height:1.5}
+.sh{color:var(--sh)}.cle{color:var(--cle)}.nw{white-space:nowrap}
+.panel{grid-column:1 / span 2;grid-row:4;background:rgba(18,11,38,.84);border:1px solid rgba(185,174,214,.16);border-radius:14px;padding:12px 18px 12px}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:4px}
+.ptitle{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:600;margin:0}
+.ptitle small{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;font-weight:400;color:var(--muted);margin-left:12px}
+.chips{display:flex;gap:6px}
+.chips button{font:inherit;font-size:13px;color:var(--muted);background:transparent;border:1px solid rgba(185,174,214,.32);border-radius:999px;padding:3px 14px;cursor:pointer;min-height:34px;touch-action:manipulation;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.chips button:hover{color:var(--ink);border-color:rgba(246,241,255,.6)}
+.chips button[aria-pressed="true"]{color:var(--night);background:var(--comet);border-color:var(--comet)}
+.chips button:focus-visible{outline:2px solid var(--comet);outline-offset:2px}
+#chart{width:100%;height:188px;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+#chart text{paint-order:stroke fill;stroke:rgba(18,11,38,.88);stroke-width:3px;stroke-linejoin:round}
+#chart:focus{outline:none}
+#chart:focus-visible{outline:2px solid rgba(223,249,255,.55);outline-offset:3px;border-radius:6px}
+.r1{margin:6px 0 0;font-size:15px;line-height:1.55}
+.r1 b{font-weight:600;color:var(--comet);margin-right:6px}
+.r2{margin:2px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}
+.r2 .sh,.r2 .cle{opacity:.95}
+.r2 .mo{color:var(--star)}
+@media (max-width:759px){
+  .wrap{display:flex;flex-direction:column;padding:14px 14px 12px}
+  .kicker{margin-bottom:2px}
+  h1{font-size:25px;margin-bottom:6px}
+  h1 .br{display:inline}
+  .lead{font-size:15px;line-height:1.55}
+  #radiantAnchor{flex:1 0 64px;min-height:64px}
+  #radiantAnchor i{left:62%;top:34%}
+  .facts{display:block;margin:0 0 10px}
+  .f{display:grid;grid-template-columns:44px 1fr;gap:0 8px;margin-bottom:3px}
+  .f .k{padding-top:1px}
+  .f .v{font-size:14px}
+  .f .v2{display:inline;font-size:13px}
+  .f .v2::before{content:" · "}
+  .f .ut{display:none}
+  .panel{padding:8px 10px 10px;border-radius:12px}
+  .ptitle{display:none}
+  .chips{width:100%;justify-content:space-between}
+  .chips button{flex:1;padding:3px 6px;min-height:44px;font-size:14px}
+  #chart{height:180px}
+  .r1{font-size:14px;margin-top:4px}
+  .r2{font-size:13px;line-height:1.55}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap" id="wrap">
+  <header>
+    <p class="kicker">双子座流星雨 · 2026</p>
+    <h1>十二月，<span class="br">一起看同一场流星雨</span></h1>
+    <p class="lead">每年十二月，地球准时穿过同一条尘埃带。两座城隔着十三个小时，挑对时间，就能在同一刻抬头。</p>
+  </header>
+  <div id="radiantAnchor" aria-hidden="true"><i></i></div>
+  <div class="facts" id="facts">
+    <div class="f"><span class="k">极大</span><span class="v"><span id="fPeakUT">12 月 14 日<span class="ut"> 14:00 世界时</span></span><span class="v2 blk" id="fPeakLocal"></span></span></div>
+    <div class="f"><span class="k">流量</span><span class="v">ZHR 约 150<span class="v2">理想条件下每小时的颗数</span></span></div>
+    <div class="f"><span class="k">辐射点</span><span class="v">双子座 北河二旁<span class="v2">赤经 7h28m · 赤纬 +33°</span></span></div>
+    <div class="f"><span class="k">月亮</span><span class="v" id="fMoon">四分之一亮的蛾眉月<span class="v2">傍晚挂在西南，前半夜就落</span></span></div>
+    <div class="f"><span class="k">母体</span><span class="v">小行星 3200 法厄同<span class="v2">也许是一颗睡着了的彗星</span></span></div>
+  </div>
+  <section class="panel" aria-label="两座城的辐射点高度">
+    <div class="ptop">
+      <h2 class="ptitle">各自的夜里，辐射点有多高<small>轻触或拖动曲线，看任意时刻</small></h2>
+      <div class="chips" id="chips" role="group" aria-label="选择日期"></div>
+    </div>
+    <svg id="chart" tabindex="0" role="img" aria-label="辐射点高度随时间变化：上排按上海时间，下排按克利夫兰时间；可用左右方向键逐 10 分钟查看"></svg>
+    <p class="r1" id="r1"></p>
+    <p class="r2" id="r2"></p>
+  </section>
+</div>
+<script>
+(function(){
+"use strict";
+var RAD=Math.PI/180;
+var CITY={
+  sh:{lat:31.2304,lon:121.4737,tz:"Asia/Shanghai",name:"上海",color:"#ff7a59"},
+  cle:{lat:41.4993,lon:-81.6944,tz:"America/New_York",name:"克利夫兰",color:"#5aa9e6"}
+};
+// IMO 2026 Meteor Shower Calendar: Geminids max 2026 Dec 14, 14h UT; radiant alpha 112 deg, delta +33 deg
+var RADIANT={ra:112*RAD,dec:33*RAD};
+var PEAK=Date.UTC(2026,11,14,14,0);
+var HOUR=3600000,MIN=60000,NIGHT=-0.833,DARK=-18;
+
+function jd(t){return t/86400000+2440587.5;}
+function sunEq(t){
+  var n=jd(t)-2451545,L=(280.460+0.9856474*n)%360,g=((357.528+0.9856003*n)%360)*RAD;
+  var lam=(L+1.915*Math.sin(g)+0.020*Math.sin(2*g))*RAD,eps=(23.439-4e-7*n)*RAD;
+  return {ra:Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam)),dec:Math.asin(Math.sin(eps)*Math.sin(lam))};
+}
+function lst(t,lon){var d=jd(t)-2451545,g=(280.46061837+360.98564736629*d+lon)%360;if(g<0)g+=360;return g*RAD;}
+function alt(eq,t,c){var H=lst(t,c.lon)-eq.ra,p=c.lat*RAD;return Math.asin(Math.sin(p)*Math.sin(eq.dec)+Math.cos(p)*Math.cos(eq.dec)*Math.cos(H))/RAD;}
+function sunAlt(t,c){return alt(sunEq(t),t,c);}
+function radAlt(t,c){return alt(RADIANT,t,c);}
+function azOf(eq,t,c){var H=lst(t,c.lon)-eq.ra,p=c.lat*RAD,a=Math.atan2(-Math.cos(eq.dec)*Math.sin(H),Math.sin(eq.dec)*Math.cos(p)-Math.cos(eq.dec)*Math.sin(p)*Math.cos(H))/RAD;return (a+360)%360;}
+var DIRS=["北","东北","东","东南","南","西南","西","西北"];
+function dirName(az){return DIRS[Math.round(az/45)%8];}
+// Moon: Schlyter's method with the main perturbation terms (same algorithm as skies.html) + topocentric parallax.
+function n360(x){return ((x%360)+360)%360;}
+function moonGeo(t){
+  var d=jd(t)+69.2/86400-2451543.5,S=function(x){return Math.sin(x*RAD);},Co=function(x){return Math.cos(x*RAD);};
+  var Nm=n360(125.1228-0.0529538083*d),wm=n360(318.0634+0.1643573223*d),Mm=n360(115.3654+13.0649929509*d),
+    a=60.2666,e=0.0549,inc=5.1454*RAD,N=Nm*RAD,w=wm*RAD,M=Mm*RAD,E=M+e*Math.sin(M)*(1+e*Math.cos(M));
+  for(var k=0;k<6;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  var xv=a*(Math.cos(E)-e),yv=a*Math.sqrt(1-e*e)*Math.sin(E),v=Math.atan2(yv,xv),r=Math.sqrt(xv*xv+yv*yv),
+    xh=r*(Math.cos(N)*Math.cos(v+w)-Math.sin(N)*Math.sin(v+w)*Math.cos(inc)),
+    yh=r*(Math.sin(N)*Math.cos(v+w)+Math.cos(N)*Math.sin(v+w)*Math.cos(inc)),zh=r*Math.sin(v+w)*Math.sin(inc),
+    lon=Math.atan2(yh,xh)/RAD,lat=Math.atan2(zh,Math.sqrt(xh*xh+yh*yh))/RAD,
+    Ms=n360(356.0470+0.9856002585*d),Ls=Ms+282.9404+4.70935e-5*d,Lm=Mm+wm+Nm,D=Lm-Ls,F=Lm-Nm;
+  lon+=-1.274*S(Mm-2*D)+0.658*S(2*D)-0.186*S(Ms)-0.059*S(2*Mm-2*D)-0.057*S(Mm-2*D+Ms)+0.053*S(Mm+2*D)
+    +0.046*S(2*D-Ms)+0.041*S(Mm-Ms)-0.035*S(D)-0.031*S(Mm+Ms)-0.015*S(2*F-2*D)+0.011*S(Mm-4*D);
+  lat+=-0.173*S(F-2*D)-0.055*S(Mm-F-2*D)-0.046*S(Mm+F-2*D)+0.033*S(F+2*D)+0.017*S(2*Mm+F);
+  r+=-0.58*Co(Mm-2*D)-0.46*Co(2*D);
+  var ecl=(23.4393-3.563e-7*d)*RAD,L=lon*RAD,B=lat*RAD,x=Math.cos(B)*Math.cos(L),y=Math.cos(B)*Math.sin(L),z=Math.sin(B),
+    ye=y*Math.cos(ecl)-z*Math.sin(ecl),zq=y*Math.sin(ecl)+z*Math.cos(ecl);
+  return {ra:Math.atan2(ye,x),dec:Math.atan2(zq,Math.sqrt(x*x+ye*ye)),r:r};
+}
+function moonTopo(t,c){
+  var m=moonGeo(t),L=lst(t,c.lon),f=c.lat*RAD,g=(c.lat-0.1924*Math.sin(2*f))*RAD,rho=0.99833+0.00167*Math.cos(2*f),
+    x=m.r*Math.cos(m.dec)*Math.cos(m.ra)-rho*Math.cos(g)*Math.cos(L),
+    y=m.r*Math.cos(m.dec)*Math.sin(m.ra)-rho*Math.cos(g)*Math.sin(L),
+    z=m.r*Math.sin(m.dec)-rho*Math.sin(g);
+  return {ra:Math.atan2(y,x),dec:Math.atan2(z,Math.sqrt(x*x+y*y))};
+}
+var MOON_H=-0.825; // upper limb on the horizon: refraction 34' + semidiameter about 15.5'
+function moonAlt(t,c){return alt(moonTopo(t,c),t,c);}
+function moonAz(t,c){return azOf(moonTopo(t,c),t,c);}
+function moonLit(t){var m=moonGeo(t),s=sunEq(t),cp=Math.sin(s.dec)*Math.sin(m.dec)+Math.cos(s.dec)*Math.cos(m.dec)*Math.cos(s.ra-m.ra),
+  psi=Math.acos(Math.max(-1,Math.min(1,cp))),i=Math.atan2(23455*Math.sin(psi),m.r-23455*Math.cos(psi));return (1+Math.cos(i))/2;}
+function moonSets(c,T0,T1){
+  var out=[],step=10*MIN,prev=moonAlt(T0,c)-MOON_H;
+  for(var t=T0+step;t<=T1;t+=step){
+    var cur=moonAlt(t,c)-MOON_H;
+    if(prev>0&&cur<=0){var a=t-step,b=t;for(var i=0;i<14;i++){var m=(a+b)/2;if(moonAlt(m,c)-MOON_H>0)a=m;else b=m;}out.push(Math.round((a+b)/2/MIN)*MIN);}
+    prev=cur;
+  }
+  return out;
+}
+function intervals(t0,t1,step,pred){
+  var out=[],s=null,t;
+  for(t=t0;t<=t1;t+=step){var ok=pred(t);if(ok&&s===null)s=t;if(!ok&&s!==null){out.push([s,t-step]);s=null;}}
+  if(s!==null)out.push([s,t1]);
+  return out;
+}
+var F={};
+function fmt(tz,opt){var k=tz+JSON.stringify(opt);return F[k]||(F[k]=new Intl.DateTimeFormat("en-GB",Object.assign({timeZone:tz},opt)));}
+function hm(t,tz){return fmt(tz,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(t);}
+function parts(t,tz){var o={};fmt(tz,{year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(t).forEach(function(p){o[p.type]=+p.value;});return o;}
+function md(t,tz){var p=parts(t,tz);return p.month+" 月 "+p.day+" 日";}
+function dur(ms){var m=Math.round(ms/MIN),h=Math.floor(m/60);m=m%60;return (h?h+" 小时":"")+(m?" "+m+" 分":"");}
+function span(k,t0,t1,label){return "<span class=\"nw "+k+"\">"+(label?CITY[k].name+" ":"")+hm(t0,CITY[k].tz)+"–"+hm(t1,CITY[k].tz)+"</span>";}
+
+document.getElementById("fPeakUT").innerHTML=md(PEAK,"UTC")+"<span class=\"ut\"> "+hm(PEAK,"UTC")+" 世界时</span>";
+document.getElementById("fPeakLocal").innerHTML="<span class=\"nw\">上海 "+hm(PEAK,CITY.sh.tz)+"</span> · <span class=\"nw\">克利夫兰 "+hm(PEAK,CITY.cle.tz)+"</span>";
+
+// ---------- data ----------
+var DAYS=[13,14,15],day=14,S={};
+function compute(){
+  var T0=Date.UTC(2026,11,day-1,21,0),T1=Date.UTC(2026,11,day,23,0);
+  S={T0:T0,T1:T1};
+  S.both=intervals(T0,T1,MIN,function(t){return sunAlt(t,CITY.sh)<NIGHT&&sunAlt(t,CITY.cle)<NIGHT&&radAlt(t,CITY.sh)>0&&radAlt(t,CITY.cle)>0;});
+  S.dark=intervals(T0,T1,MIN,function(t){return sunAlt(t,CITY.sh)<DARK&&sunAlt(t,CITY.cle)<DARK&&radAlt(t,CITY.sh)>0&&radAlt(t,CITY.cle)>0;});
+  ["sh","cle"].forEach(function(k){
+    var c=CITY[k],best=intervals(T0,T1,MIN,function(t){return sunAlt(t,c)<DARK&&radAlt(t,c)>=30;});
+    best.sort(function(a,b){return (b[1]-b[0])-(a[1]-a[0]);});
+    var bi=best[0]||null;S[k+"Best"]=bi;S[k+"Top"]=null;
+    if(bi){var mx=-99,top=0;for(var t=bi[0];t<=bi[1];t+=MIN){var a=radAlt(t,c);if(a>mx){mx=a;top=t;}}S[k+"Top"]=[top,mx];}
+    S[k+"Set"]=moonSets(c,T0,T1);
+  });
+}
+function renderText(mobile){
+  var r1=document.getElementById("r1"),r2=document.getElementById("r2");
+  if(!S.both.length){r1.innerHTML="<b>一起看</b>这一天找不到两边同时是夜里、辐射点又都在地平线上的时刻。";r2.textContent="";return;}
+  var w=S.both.reduce(function(a,b){return (b[1]-b[0])>(a[1]-a[0])?b:a;});
+  var a0=Math.round(radAlt(w[0],CITY.sh)),a1=Math.round(radAlt(w[1],CITY.sh)),b0=Math.round(radAlt(w[0],CITY.cle)),b1=Math.round(radAlt(w[1],CITY.cle));
+  var d=S.dark[0],mid=(w[0]+w[1])/2,dS=dirName(azOf(RADIANT,mid,CITY.sh)),dC=dirName(azOf(RADIANT,mid,CITY.cle));
+  var face=dS===dC?"两边都朝"+dS:"一个朝"+dS+"、一个朝"+dC;
+  function ms(k){var t=S[k+"Set"][0];return t?"<span class=\"nw\">"+CITY[k].name+" "+hm(t,CITY[k].tz)+"</span>":"";}
+  var mlist=[ms("sh"),ms("cle")].filter(Boolean).join("，");
+  // the moon during the shared window: where it hangs, and whether turning your back on it faces the radiant
+  var mnote="";
+  ["sh","cle"].forEach(function(k){
+    var c=CITY[k];if(mnote||moonAlt(w[0],c)<=MOON_H)return;
+    var set=S[k+"Set"].filter(function(t){return t>w[0];})[0],maz=moonAz(w[0],c),raz=azOf(RADIANT,mid,c),diff=Math.abs(((maz-raz)%360+540)%360-180);
+    mnote=c.name+"那边"+dirName(maz)+"还挂着细月牙"+(set?"，"+hm(set,c.tz)+(set>w[1]?" 才落":" 落下"):"")+(diff>130?"，背过身去正好对着辐射点":"")+"。";
+  });
+  if(mobile){
+    r1.innerHTML="<b>一起看</b>"+md(w[0],CITY.sh.tz)+" · 共 "+dur(w[1]-w[0])+"<br>"+span("sh",w[0],w[1],1)+" ｜ "+span("cle",w[0],w[1],1);
+    r2.innerHTML="上海朝"+dS+"、克利夫兰朝"+dC+"，望着的是同一个辐射点。"+(mlist?"图上的<span class=\"mo\">月牙</span>是月落："+mlist+"。":"");
+  }else{
+    r1.innerHTML="<b>一起看</b>"+md(w[0],CITY.sh.tz)+"，"+span("sh",w[0],w[1],1)+" ｜ "+span("cle",w[0],w[1],1)+"，共 "+dur(w[1]-w[0])+"：两边都是夜里，辐射点也都在地平线上。";
+    r2.innerHTML=(d?"天都全黑的是 "+span("sh",d[0],d[1])+" ｜ "+span("cle",d[0],d[1])+"。":"")+"上海的辐射点刚升起（"+a0+"°→"+a1+"°），克利夫兰的正往下落（"+b0+"°→"+b1+"°），流星会少一点；可"+face+"，望着的是同一个点。"+mnote+"粗线是各自的最佳时段：天全黑、辐射点高于 30°；<span class=\"mo\">月牙</span>是月落。";
+  }
+}
+
+// ---------- chart ----------
+var chips=document.getElementById("chips");
+DAYS.forEach(function(d){
+  var b=document.createElement("button");b.type="button";b.textContent="12 月 "+d+" 日"+(d===14?" · 极大":"");
+  b.setAttribute("aria-pressed",d===day?"true":"false");
+  b.addEventListener("click",function(){day=d;Array.prototype.forEach.call(chips.children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});compute();drawChart();refreshSky();});
+  chips.appendChild(b);
+});
+var svg=document.getElementById("chart"),G={};
+function el(n,a,txt){var e=document.createElementNS("http://www.w3.org/2000/svg",n);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+function drawChart(){
+  var W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  var mobile=W<560,padL=mobile?60:100,padR=mobile?4:12,tickH=20,gap=24;
+  renderText(mobile);
+  var laneH=(H-2*tickH-gap)/2;
+  var lanes={sh:{y0:tickH,y1:tickH+laneH},cle:{y0:tickH+laneH+gap,y1:tickH+2*laneH+gap}};
+  var T0=S.T0,T1=S.T1,pw=W-padL-padR;
+  function X(t){return padL+(t-T0)/(T1-T0)*pw;}
+  G={X:X,padL:padL,padR:padR,W:W,H:H,lanes:lanes,pw:pw,mobile:mobile};
+  var OP=[0.13,0.085,0.05,0.025,0],MOONS=[];
+  ["sh","cle"].forEach(function(k){
+    var c=CITY[k],L=lanes[k],obs=[];
+    function Y(a){return L.y1-(a/90)*(laneH-4);}
+    var g=el("g",{});svg.appendChild(g);
+    var step=10*MIN,prev=null,sx=null;
+    function cls(t){var s=sunAlt(t,c);return s>NIGHT?0:s>-6?1:s>-12?2:s>DARK?3:4;}
+    for(var t=T0;t<=T1+step;t+=step){
+      var cl=t<=T1?cls(t):-1;
+      if(cl!==prev){
+        var xe=X(Math.min(t,T1));
+        if(prev!==null&&OP[prev]>0)g.appendChild(el("rect",{x:X(sx),y:L.y0,width:Math.max(0,xe-X(sx)),height:laneH,fill:"rgba(185,174,214,"+OP[prev]+")"}));
+        if(prev===0&&xe-X(sx)>48)obs.push(g.appendChild(el("text",{x:(X(sx)+xe)/2,y:L.y0+laneH/2+5,"text-anchor":"middle","font-size":13,fill:"rgba(185,174,214,.8)"},"白天")));
+        prev=cl;sx=t;
+      }
+    }
+    g.appendChild(el("line",{x1:padL,x2:W-padR,y1:L.y1,y2:L.y1,stroke:"rgba(185,174,214,.45)"}));
+    g.appendChild(el("line",{x1:padL,x2:W-padR,y1:Y(45),y2:Y(45),stroke:"rgba(185,174,214,.2)","stroke-dasharray":"2 5"}));
+    if(!mobile)g.appendChild(el("text",{x:padL-6,y:Y(45)+4,"text-anchor":"end","font-size":13,fill:"rgba(185,174,214,.6)"},"45°"));
+    function path(pred){var d="",on=false;for(var t=T0;t<=T1;t+=5*MIN){var a=radAlt(t,c);if(a>=0&&pred(t)){d+=(on?"L":"M")+X(t).toFixed(1)+" "+Y(a).toFixed(1);on=true;}else on=false;}return d;}
+    g.appendChild(el("path",{d:path(function(){return true;}),fill:"none",stroke:c.color,"stroke-opacity":.38,"stroke-width":1.4,"stroke-dasharray":"3 4"}));
+    g.appendChild(el("path",{d:path(function(t){return sunAlt(t,c)<NIGHT;}),fill:"none",stroke:c.color,"stroke-opacity":.8,"stroke-width":1.8}));
+    var bi=S[k+"Best"],tp=S[k+"Top"];
+    if(bi){
+      g.appendChild(el("path",{d:path(function(t){return t>=bi[0]&&t<=bi[1];}),fill:"none",stroke:c.color,"stroke-width":4,"stroke-linecap":"round"}));
+      var bx=(X(bi[0])+X(bi[1]))/2,lab="最佳 "+hm(bi[0],c.tz)+"–"+hm(bi[1],c.tz)+(mobile||!tp?"":" · "+hm(tp[0],c.tz)+" 最高 "+Math.round(tp[1])+"°");
+      obs.push(g.appendChild(el("text",{x:bx,y:L.y1-7,"text-anchor":"middle","font-size":13,fill:c.color},lab)));
+    }
+    if(tp){obs.push(g.appendChild(el("circle",{cx:X(tp[0]),cy:Y(tp[1]),r:3.5,fill:"#120b26",stroke:c.color,"stroke-width":2})));}
+    // on phones the lane label sits low, leaving the top-left corner free for an early moonset tag
+    obs.push(g.appendChild(el("text",{x:0,y:L.y0+laneH/2+(mobile?7:-4),"font-size":mobile?14:16,fill:c.color,"font-weight":600},c.name)));
+    obs.push(g.appendChild(el("text",{x:0,y:L.y0+laneH/2+(mobile?23:15),"font-size":13,fill:"rgba(185,174,214,.9)"},mobile?"辐射点":"辐射点高度")));
+    (S[k+"Set"]||[]).forEach(function(t){MOONS.push({t:t,c:c,L:L,Y:Y,obs:obs.map(function(e){return e.getBBox();})});});
+    var every=mobile?6:3,tyl=k==="sh"?tickH-6:L.y1+15;
+    for(var h=Math.ceil(T0/HOUR)*HOUR;h<=T1;h+=HOUR){
+      var p=parts(h,c.tz);if(p.hour%every)continue;var x=X(h);
+      g.appendChild(el("line",{x1:x,x2:x,y1:k==="sh"?L.y0:L.y1-4,y2:k==="sh"?L.y0+4:L.y1,stroke:c.color,"stroke-opacity":.7}));
+      if(x<padL+18||x>W-padR-18)continue;
+      g.appendChild(el("text",{x:x,y:tyl,"text-anchor":"middle","font-size":13,fill:c.color,"fill-opacity":p.hour===0?1:.85,"font-weight":p.hour===0?600:400},p.hour===0?(p.month+"/"+p.day):((p.hour<10?"0":"")+p.hour+":00")));
+    }
+  });
+  var top=lanes.sh.y0,bot=lanes.cle.y1,mid=lanes.sh.y1+gap/2+5;
+  S.both.forEach(function(w){
+    var x0=X(w[0]),x1=X(w[1]);
+    svg.appendChild(el("rect",{x:x0,y:top,width:Math.max(1,x1-x0),height:bot-top,fill:"rgba(223,249,255,.09)"}));
+    svg.appendChild(el("line",{x1:x0,x2:x0,y1:top,y2:bot,stroke:"#dff9ff","stroke-opacity":.6}));
+    svg.appendChild(el("line",{x1:x1,x2:x1,y1:top,y2:bot,stroke:"#dff9ff","stroke-opacity":.6}));
+  });
+  S.dark.forEach(function(w){var x0=X(w[0]),x1=X(w[1]);svg.appendChild(el("rect",{x:x0,y:top,width:Math.max(1,x1-x0),height:bot-top,fill:"rgba(223,249,255,.12)"}));});
+  if(mobile)svg.appendChild(el("text",{x:padL+2,y:mid,"font-size":13,fill:"rgba(185,174,214,.85)"},"轻触曲线看任意时刻"));
+  if(S.both.length){var w=S.both[0];svg.appendChild(el("text",{x:(X(w[0])+X(w[1]))/2,y:mid,"text-anchor":"middle","font-size":13,fill:"#dff9ff","font-weight":600},"一起看"));}
+  if(PEAK>=T0&&PEAK<=T1){var px=X(PEAK);
+    svg.appendChild(el("line",{x1:px,x2:px,y1:top,y2:bot,stroke:"#fff2c9","stroke-opacity":.75,"stroke-dasharray":"4 4"}));
+    svg.appendChild(el("text",{x:px+5,y:mid,"font-size":13,fill:"#fff2c9"},"极大"));}
+  G.moons=[];MOONS.forEach(moonMark);
+  G.cur=el("line",{x1:0,x2:0,y1:top,y2:bot,stroke:"#f6f1ff","stroke-opacity":0});svg.appendChild(G.cur);
+  G.rd={};
+  ["sh","cle"].forEach(function(k){
+    var gg=el("g",{opacity:0,"pointer-events":"none"}),dot=el("circle",{r:4,fill:CITY[k].color}),r=el("rect",{rx:4,height:20,fill:"rgba(18,11,38,.92)",stroke:CITY[k].color,"stroke-opacity":.55}),t=el("text",{"font-size":13,fill:CITY[k].color});
+    gg.appendChild(dot);gg.appendChild(r);gg.appendChild(t);svg.appendChild(gg);G.rd[k]={g:gg,dot:dot,r:r,t:t};
+  });
+}
+// moonset: a small crescent at the top of the lane, a dotted drop to the horizon line, and a label wherever it
+// does not cross the curve or the other labels (full text, then time only, then the crescent alone)
+function crescent(cx,cy,r){return "M"+cx+" "+(cy-r)+"A"+r+" "+r+" 0 1 1 "+cx+" "+(cy+r)+"A"+(r*.5)+" "+r+" 0 1 0 "+cx+" "+(cy-r)+"Z";}
+function moonMark(m){
+  var x=G.X(m.t),L=m.L,c=m.c,h=18,yT=L.y0+2,cy=yT+h/2,tm=hm(m.t,c.tz);
+  var probe=el("text",{"font-size":13,x:-999,y:-999});svg.appendChild(probe);
+  function tw(s){probe.textContent=s;return probe.getComputedTextLength();}
+  function clear(x0,x1,y0,y1){
+    if(x0<2||x1>G.W-G.padR-1)return false;
+    for(var xx=x0;xx<=x1;xx+=2){var a=radAlt(S.T0+(xx-G.padL)/G.pw*(S.T1-S.T0),c);if(a>=0){var yy=m.Y(a);if(yy>y0-3&&yy<y1+3)return false;}}
+    for(var i=0;i<m.obs.length;i++){var b=m.obs[i];if(x1>b.x-3&&x0<b.x+b.width+3&&y1>b.y-2&&y0<b.y+b.height+2)return false;}
+    return true;
+  }
+  var pick=null;
+  [["月落 "+tm,-1],["月落 "+tm,1],[tm,-1],[tm,1]].some(function(o){
+    var w=tw(o[0]),x0=o[1]<0?x-14-w:x-10,x1=o[1]<0?x+10:x+14+w;
+    if(clear(x0,x1,yT,yT+h)){pick={s:o[0],side:o[1],x0:x0,x1:x1};return true;}return false;
+  });
+  svg.removeChild(probe);
+  var yb=L.y1;m.obs.forEach(function(b){if(x>b.x-2&&x<b.x+b.width+2&&b.y>yT+h)yb=Math.min(yb,b.y-2);});
+  var g=el("g",{"class":"moon","pointer-events":"none"});svg.appendChild(g);
+  g.appendChild(el("line",{x1:x,x2:x,y1:yT+h-2,y2:yb,stroke:"#fff2c9","stroke-opacity":.5,"stroke-dasharray":"1.5 3"}));
+  g.appendChild(el("rect",pick?{x:pick.x0,y:yT,width:pick.x1-pick.x0,height:h,rx:h/2,fill:"rgba(18,11,38,.88)",stroke:"rgba(255,242,201,.3)"}:{x:x-8,y:cy-8,width:16,height:16,rx:8,fill:"rgba(18,11,38,.88)"}));
+  g.appendChild(el("path",{d:crescent(x,cy,5),fill:"#fff2c9"}));
+  if(pick)g.appendChild(el("text",{x:pick.side<0?x-9:x+9,y:cy+4.5,"text-anchor":pick.side<0?"end":"start","font-size":13,fill:"#fff2c9"},pick.s));
+  G.moons.push({g:g,x0:pick?pick.x0:x-8,x1:pick?pick.x1:x+8,y0:yT,y1:yT+h});
+}
+function stateOf(t,c){var s=sunAlt(t,c);return s>NIGHT?"白天":s>DARK?(sunAlt(t+10*MIN,c)>s?"天快亮":"天刚黑"):"夜里";}
+function scrubT(t){
+  if(!G.rd)return;
+  t=Math.max(S.T0,Math.min(S.T1,Math.round(t/MIN)*MIN));G.t=t;
+  var x=G.X(t);
+  G.cur.setAttribute("x1",x);G.cur.setAttribute("x2",x);G.cur.setAttribute("stroke-opacity",.65);
+  ["sh","cle"].forEach(function(k){
+    var c=CITY[k],L=G.lanes[k],a=radAlt(t,c),R=G.rd[k],state=stateOf(t,c);
+    var moon=!G.mobile&&state!=="白天"&&moonAlt(t,c)>MOON_H?" · 月牙在"+dirName(moonAz(t,c)):"";
+    var where=a>=0?"辐射点 "+Math.round(a)+"°"+(G.mobile?" ":"，在")+dirName(azOf(RADIANT,t,c)):(radAlt(t+10*MIN,c)>a?"辐射点未升起":"辐射点已落下");
+    R.t.textContent=hm(t,c.tz)+" "+state+" · "+where+moon;
+    var ya=a>=0?L.y1-(a/90)*(L.y1-L.y0-4):L.y1;
+    R.dot.setAttribute("cx",x);R.dot.setAttribute("cy",ya);R.dot.setAttribute("opacity",a>=0?1:0);
+    var tw=R.t.getComputedTextLength()+12,lo=2,hi=G.W-2;
+    var lx=x<G.padL+G.pw/2?x+12:x-12-tw;
+    if(lx<lo||lx+tw>hi)lx=(lx<lo)?x+12:x-12-tw;
+    lx=Math.max(lo,Math.min(hi-tw,lx));
+    // keep the readout off the dot: top of the lane unless the dot is up there
+    var ly=(k==="sh"?(ya>L.y0+30||a<0):(ya>L.y1-30&&a>=0))?L.y0+2:L.y1-22;
+    R.r.setAttribute("x",lx);R.r.setAttribute("y",ly);R.r.setAttribute("width",tw);
+    R.t.setAttribute("x",lx+6);R.t.setAttribute("y",ly+15);
+    R.g.setAttribute("opacity",1);R.box=[lx,ly,lx+tw,ly+20];
+  });
+  G.moons.forEach(function(m){var hit=["sh","cle"].some(function(k){var b=G.rd[k].box;return b[0]<m.x1&&b[2]>m.x0&&b[1]<m.y1&&b[3]>m.y0;});m.g.setAttribute("opacity",hit?.15:1);});
+}
+function scrub(ev){
+  if(!G.rd)return;
+  var rc=svg.getBoundingClientRect(),x=ev.clientX-rc.left;
+  if(x<G.padL||x>G.W-G.padR){if(ev.pointerType==="mouse")unscrub();return;}
+  scrubT(S.T0+(x-G.padL)/G.pw*(S.T1-S.T0));
+}
+function unscrub(){if(!G.rd)return;G.t=null;G.cur.setAttribute("stroke-opacity",0);G.rd.sh.g.setAttribute("opacity",0);G.rd.cle.g.setAttribute("opacity",0);G.moons.forEach(function(m){m.g.setAttribute("opacity",1);});}
+svg.addEventListener("pointermove",scrub);
+svg.addEventListener("pointerdown",scrub);
+svg.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")unscrub();});
+svg.addEventListener("pointercancel",unscrub);
+svg.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){unscrub();return;}
+  var base=G.t!=null?G.t:(S.both[0]?S.both[0][0]:(S.T0+S.T1)/2),st=e.shiftKey?HOUR:10*MIN,t;
+  if(e.key==="ArrowRight"||e.key==="ArrowUp")t=base+(G.t!=null?st:0);
+  else if(e.key==="ArrowLeft"||e.key==="ArrowDown")t=base-(G.t!=null?st:0);
+  else if(e.key==="Home")t=S.T0;else if(e.key==="End")t=S.T1;else return;
+  e.preventDefault();scrubT(t);
+});
+svg.addEventListener("blur",function(){if(G.t!=null&&!svg.matches(":hover"))unscrub();});
+
+// ---------- sky ----------
+var cv=document.getElementById("sky"),ctx=cv.getContext("2d");
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var W=0,H=0,DPR=1,stars=[],rad={x:0,y:0},sc=10,meteors=[],nextAt=0;
+// Gemini, J2000 RA/Dec in degrees (stick figure only)
+var GEM={a:[113.65,31.89],b:[116.33,28.03],g:[99.43,16.40],e:[100.98,25.13],m:[95.74,22.51],n:[93.72,22.51],d:[110.03,21.98],z:[106.03,20.57],k:[116.11,24.40],i:[111.43,27.80],t:[107.78,30.25],th:[103.20,33.96],u:[113.98,26.90],l:[109.52,16.54]};
+var LINES=[["a","t"],["t","th"],["t","e"],["e","m"],["m","n"],["t","i"],["i","u"],["u","b"],["u","d"],["d","z"],["z","g"],["d","l"],["b","k"]];
+function proj(p){return {x:rad.x-(p[0]-112)*Math.cos(33*RAD)*sc,y:rad.y+(33-p[1])*sc};}
+function anchor(){var a=document.querySelector("#radiantAnchor i").getBoundingClientRect();rad.x=a.left;rad.y=a.top;}
+function layout(){
+  DPR=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);
+  sc=W<760?4.4:8.4;anchor();
+  var n=Math.round(W*H/2400);stars=[];
+  for(var i=0;i<n;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()<.07?1.25:.45+Math.random()*.6,a:.2+Math.random()*.6,p:Math.random()*6.28,s:.4+Math.random()*1.4});
+}
+function bg(){var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#120b26");g.addColorStop(.7,"#1a1039");g.addColorStop(1,"#1d1240");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+function drawStars(now){for(var i=0;i<stars.length;i++){var s=stars[i],a=reduce?s.a:s.a*(.72+.28*Math.sin(now/1000*s.s+s.p));ctx.fillStyle="rgba(255,242,201,"+a.toFixed(3)+")";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();}}
+function drawGem(){
+  ctx.strokeStyle="rgba(185,174,214,.22)";ctx.lineWidth=1;ctx.beginPath();
+  LINES.forEach(function(l){var p=proj(GEM[l[0]]),q=proj(GEM[l[1]]);ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);});ctx.stroke();
+  for(var k in GEM){var p=proj(GEM[k]),big=(k==="a"||k==="b");ctx.fillStyle=big?"rgba(255,242,201,.95)":"rgba(255,242,201,.55)";ctx.beginPath();ctx.arc(p.x,p.y,big?2:1.1,0,6.283);ctx.fill();}
+  ctx.font="13px system-ui,\"PingFang SC\",\"Microsoft YaHei\",sans-serif";ctx.fillStyle="rgba(185,174,214,.85)";ctx.textAlign="left";
+  var A=proj(GEM.a),B=proj(GEM.b);ctx.fillText("北河二",A.x+7,A.y+5);ctx.fillText("北河三",B.x+7,B.y+5);
+  ctx.strokeStyle="rgba(255,242,201,.55)";ctx.beginPath();ctx.arc(rad.x,rad.y,6,0,6.283);ctx.stroke();
+  ctx.fillStyle="rgba(255,242,201,.92)";ctx.textAlign="right";ctx.fillText("辐射点",rad.x-11,rad.y-7);ctx.textAlign="left";
+  var wA=ctx.measureText("北河二").width,wB=ctx.measureText("北河三").width,wR=ctx.measureText("辐射点").width;
+  return [[A.x-4,A.y-10,A.x+11+wA,A.y+9],[B.x-4,B.y-10,B.x+11+wB,B.y+9],[rad.x-15-wR,rad.y-22,rad.x+9,rad.y+9]];
+}
+function spawn(now){
+  var m={dur:420+Math.random()*650,t0:now,w:Math.random()<.12?2.1:1+Math.random()*.7};
+  if(RUNS.length){
+    var c=RUNS[Math.floor(Math.random()*RUNS.length)];
+    m.ang=c.ang+(Math.random()-.5)*.016;m.d0=c.a+Math.random()*(c.b-c.a)*.5;m.len=Math.min(250,c.b-m.d0,24+m.d0*.8);
+    if(m.len<20)return;
+  }else{
+    m.ang=Math.random()*6.283;m.d0=16+Math.pow(Math.random(),.85)*Math.max(W,H)*.62;m.len=Math.min(250,m.d0*(.35+Math.random()*.45));
+  }
+  meteors.push(m);
+}
+function drawMeteor(m,p){
+  var head=m.d0+m.len*p,tail=Math.max(m.d0,head-m.len*.6),a=p<.15?p/.15:p>.7?(1-p)/.3:1;
+  var cx=Math.cos(m.ang),cy=Math.sin(m.ang),hx=rad.x+cx*head,hy=rad.y+cy*head,tx=rad.x+cx*tail,ty=rad.y+cy*tail;
+  var g=ctx.createLinearGradient(tx,ty,hx,hy);g.addColorStop(0,"rgba(255,242,201,0)");g.addColorStop(1,"rgba(255,250,236,"+(a*.95).toFixed(3)+")");
+  ctx.strokeStyle=g;ctx.lineWidth=m.w;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);ctx.stroke();
+}
+function frame(now){
+  bg();drawStars(now);drawGem();
+  if(now>=nextAt){spawn(now);if(Math.random()<.2)spawn(now+70);nextAt=now+(-Math.log(1-Math.random())*330);}
+  meteors=meteors.filter(function(m){var p=(now-m.t0)/m.dur;if(p<0)return true;if(p>=1)return false;drawMeteor(m,p);return true;});
+  requestAnimationFrame(frame);
+}
+// Free sky: every ray from the radiant is walked outward, and the stretches that stay clear of the words are kept
+// (the real line boxes of the title block, the whole facts block, the chart panel, the star labels). Meteors, moving
+// or still, are laid only inside these stretches, so they never streak across text.
+var RUNS=[],dirty=false;
+function rng(s){return function(){s=(s+0x6D2B79F5)|0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function textBoxes(root,px,py){
+  var out=[],tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,r=document.createRange();
+  while((n=tw.nextNode())){if(!/\S/.test(n.nodeValue))continue;r.selectNodeContents(n);
+    var rs=r.getClientRects();for(var i=0;i<rs.length;i++){var b=rs[i];if(b.width&&b.height)out.push([b.left-px,b.top-py,b.right+px,b.bottom+py]);}}
+  return out;
+}
+function rectBox(q,px,py){var r=document.querySelector(q).getBoundingClientRect();return [r.left-px,r.top-py,r.right+px,r.bottom+py];}
+function computeRuns(){
+  var mob=W<760,minL=mob?30:46,lab=drawGem();
+  var box=textBoxes(document.querySelector("header"),12,7).concat([rectBox("#facts",12,9),rectBox(".panel",12,14)],lab);
+  function free(x,y){for(var j=0;j<box.length;j++){var b=box[j];if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])return false;}return true;}
+  var dmax=Math.sqrt(W*W+H*H)+Math.max(0,-rad.y,rad.y-H,-rad.x,rad.x-W)+20;RUNS=[];
+  for(var i=0;i<360;i++){
+    var ang=(i+.5)/360*6.2832,cx=Math.cos(ang),cy=Math.sin(ang),run=null;
+    for(var d=16;d<dmax;d+=3){
+      var x=rad.x+cx*d,y=rad.y+cy*d,ok=x>8&&y>8&&x<W-8&&y<H-8&&free(x,y);
+      if(ok){if(!run)run=[d,d];else run[1]=d;}
+      else if(run){if(run[1]-run[0]>=minL)RUNS.push({ang:ang,a:run[0],b:run[1]});run=null;}
+    }
+    if(run&&run[1]-run[0]>=minL)RUNS.push({ang:ang,a:run[0],b:run[1]});
+  }
+}
+// Still frame (reduced motion): a seeded fan of meteors, longest free stretches first, no two in the same direction.
+function still(){
+  bg();drawStars(0);drawGem();
+  var R=rng(20261214),mob=W<760,minL=mob?30:46,maxL=mob?130:230,pick=[],sep=mob?.2:.24,N=mob?12:15;
+  var cands=RUNS.map(function(c){return {ang:c.ang,a:c.a,b:c.b,s:Math.min(c.b-c.a,maxL)*(.5+R())*(c.a<(mob?170:430)?1:.55)};});
+  cands.sort(function(p,q){return q.s-p.s;});
+  for(var k=0;k<cands.length&&pick.length<N;k++){
+    var c=cands[k];
+    if(!pick.every(function(p){var d=Math.abs(p.ang-c.ang);return Math.min(d,6.2832-d)>sep;}))continue;
+    // near the radiant meteors look short (they come almost toward us); farther out they stretch
+    var t0=c.a+R()*(c.b-c.a)*.3,len=Math.min(c.b-t0,maxL,22+t0*.85);
+    if(len<minL){t0=c.a;len=Math.min(c.b-t0,maxL,22+t0*.85);}
+    if(len<minL)continue;
+    c.t0=t0;c.t1=t0+len;pick.push(c);
+  }
+  pick.forEach(function(c,i){
+    var cx=Math.cos(c.ang),cy=Math.sin(c.ang),tx=rad.x+cx*c.t0,ty=rad.y+cy*c.t0,hx=rad.x+cx*c.t1,hy=rad.y+cy*c.t1;
+    var g=ctx.createLinearGradient(tx,ty,hx,hy);g.addColorStop(0,"rgba(255,242,201,0)");g.addColorStop(.7,"rgba(255,248,230,.55)");g.addColorStop(1,"rgba(255,250,236,.95)");
+    ctx.strokeStyle=g;ctx.lineWidth=i<2?2:1.1+R()*.6;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);ctx.stroke();
+  });
+  cv.setAttribute("data-still",pick.length);
+}
+function refreshSky(){anchor();computeRuns();if(reduce)still();}
+function onResize(){layout();drawChart();refreshSky();}
+window.addEventListener("resize",onResize);
+document.getElementById("wrap").addEventListener("scroll",function(){if(dirty)return;dirty=true;requestAnimationFrame(function(){dirty=false;refreshSky();});},{passive:true});
+compute();layout();drawChart();refreshSky();
+if(!reduce)requestAnimationFrame(frame);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){drawChart();refreshSky();});
+})();
+</script>
+</body>
+</html>

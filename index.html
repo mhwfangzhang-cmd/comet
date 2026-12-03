@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>彗星往返</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&display=swap" media="print" onload="this.media='all'">
+<style>
+/* VOICE occasion, tender: a gift between two people; few hues, fine detail, air
+   IDEA an airmail letter that a comet carries between two cities; coral and lake-blue are the airmail stripes
+   PICTURE night sky over the Shanghai and Cleveland skylines, the comet flying back and forth between them
+   COLOUR one fixed night palette: plum-black ground, comet ice-white, Shanghai coral, Lake Erie blue, letter paper
+   TYPE Noto Serif SC for titles, system Chinese sans for text
+   LAYOUT full-bleed sky with the title in its upper-left; chapters stack below, each a framed module, gallery or letter */
+:root{color-scheme:dark;--night:#120b26;--night2:#1d1240;--ink:#f6f1ff;--muted:#b9aed6;--comet:#dff9ff;--sh:#ff7a59;--cle:#5aa9e6;--star:#fff2c9;--paper:#fbf6ec;--pink:#2a1d3a;--rule:rgba(246,241,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:60px;background:var(--night)}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3,.serif{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-weight:900;line-height:1.12;letter-spacing:-.01em;text-wrap:balance;margin:0}
+a{color:var(--comet)}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(44px,6vw,92px) max(4vw,16px)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;height:min(94svh,880px);min-height:540px;overflow:hidden;background:linear-gradient(180deg,#0b0620 0%,#160c33 45%,#2a1650 78%,#3a1f5e 100%)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .city{position:absolute;left:0;right:0;bottom:0;width:100%;height:72%}
+.hero .ground{position:absolute;left:0;right:0;bottom:0;height:10px;background:#0d0720}
+.ttl{position:absolute;left:max(5vw,18px);top:clamp(28px,9vh,96px);max-width:min(640px,88vw)}
+.ttl h1{font-size:clamp(52px,9vw,112px);line-height:1;letter-spacing:-.02em}
+.ttl .sub{margin:14px 0 0;font-size:clamp(18px,2.2vw,24px);font-weight:600;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ttl .sub i{font-style:normal;color:var(--sh)}.ttl .sub u{text-decoration:none;color:var(--cle)}
+.ttl .lede{margin:14px 0 0;color:var(--muted);font-size:17px;max-width:30em}
+.toc{position:sticky;top:0;z-index:5;display:flex;gap:4px;padding:8px max(4vw,12px);background:rgba(18,11,38,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);white-space:nowrap}
+.toc a{flex:none;color:var(--muted);text-decoration:none;font-size:15px;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.toc a:hover,.toc a:focus-visible{color:var(--ink);background:rgba(255,255,255,.08);outline:none}
+@media(max-width:600px){.hero{height:88svh}.hero .city{height:46%}}
+</style>
+<header class="hero" id="top">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <svg class="city" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="0.0" y="760.7" width="38.4" height="139.3" fill="#22143f"/><rect x="37.4" y="808.5" width="46.9" height="91.5" fill="#22143f"/><rect x="83.3" y="797.3" width="24.1" height="102.7" fill="#22143f"/><rect x="106.4" y="759.4" width="36.7" height="140.6" fill="#22143f"/><rect x="142.1" y="799.1" width="31.8" height="100.9" fill="#22143f"/><rect x="172.8" y="793.3" width="34.1" height="106.7" fill="#22143f"/><rect x="205.9" y="794.1" width="38.2" height="105.9" fill="#22143f"/><rect x="243.1" y="842.4" width="20.4" height="57.6" fill="#22143f"/><rect x="262.4" y="798.4" width="50.1" height="101.6" fill="#22143f"/><rect x="311.5" y="842.8" width="30.3" height="57.2" fill="#22143f"/><rect x="340.8" y="819.2" width="21.7" height="80.8" fill="#22143f"/><rect x="361.5" y="776.2" width="30.0" height="123.8" fill="#22143f"/><rect x="390.5" y="748.5" width="23.8" height="151.5" fill="#22143f"/><rect x="413.3" y="759.1" width="29.9" height="140.9" fill="#22143f"/><rect x="442.2" y="742.9" width="33.2" height="157.1" fill="#22143f"/><rect x="474.3" y="835.0" width="23.8" height="65.0" fill="#22143f"/><rect x="497.2" y="842.3" width="32.0" height="57.7" fill="#22143f"/><rect x="528.2" y="825.5" width="35.6" height="74.5" fill="#22143f"/><rect x="562.8" y="811.1" width="34.3" height="88.9" fill="#22143f"/><rect x="596.1" y="743.4" width="41.1" height="156.6" fill="#22143f"/><rect x="636.1" y="763.2" width="19.3" height="136.8" fill="#22143f"/><rect x="654.5" y="799.5" width="21.7" height="100.5" fill="#22143f"/><rect x="675.2" y="808.4" width="22.4" height="91.6" fill="#22143f"/><rect x="696.6" y="772.7" width="27.3" height="127.3" fill="#22143f"/><rect x="723.0" y="850.2" width="52.9" height="49.8" fill="#22143f"/><rect x="774.9" y="827.6" width="29.0" height="72.4" fill="#22143f"/><rect x="802.8" y="824.3" width="21.3" height="75.7" fill="#22143f"/><rect x="823.2" y="837.4" width="42.0" height="62.6" fill="#22143f"/><rect x="864.2" y="830.5" width="34.6" height="69.5" fill="#22143f"/><rect x="897.8" y="843.8" width="50.2" height="56.2" fill="#22143f"/><rect x="947.0" y="765.4" width="51.2" height="134.6" fill="#22143f"/><rect x="997.2" y="837.9" width="28.6" height="62.1" fill="#22143f"/><rect x="1024.8" y="753.0" width="23.1" height="147.0" fill="#22143f"/><rect x="1046.9" y="787.8" width="49.2" height="112.2" fill="#22143f"/><rect x="1095.1" y="741.9" width="48.4" height="158.1" fill="#22143f"/><rect x="1142.5" y="855.0" width="22.1" height="45.0" fill="#22143f"/><rect x="1163.6" y="776.4" width="39.5" height="123.6" fill="#22143f"/><rect x="1202.1" y="843.0" width="35.4" height="57.0" fill="#22143f"/><rect x="1236.5" y="768.7" width="48.4" height="131.3" fill="#22143f"/><rect x="1283.9" y="779.2" width="20.8" height="120.8" fill="#22143f"/><rect x="1303.7" y="821.1" width="31.5" height="78.9" fill="#22143f"/><rect x="1334.2" y="786.3" width="43.4" height="113.7" fill="#22143f"/><rect x="1376.5" y="741.5" width="32.3" height="158.5" fill="#22143f"/><rect x="1407.8" y="768.9" width="30.5" height="131.1" fill="#22143f"/><rect x="1437.3" y="859.9" width="52.2" height="40.1" fill="#22143f"/><rect x="1488.5" y="763.6" width="45.2" height="136.4" fill="#22143f"/><rect x="1532.7" y="778.9" width="25.7" height="121.1" fill="#22143f"/><rect x="1557.4" y="845.2" width="28.9" height="54.8" fill="#22143f"/><rect x="1585.3" y="752.9" width="23.9" height="147.1" fill="#22143f"/><g fill="#170d31" stroke="#170d31">
+    <line x1="232" y1="900" x2="254" y2="824" stroke-width="7"/><line x1="268" y1="900" x2="246" y2="824" stroke-width="7"/><line x1="250" y1="900" x2="250" y2="824" stroke-width="9"/>
+    <circle cx="250" cy="818" r="23"/><rect x="245" y="640" width="10" height="180"/><circle cx="250" cy="667" r="20"/>
+    <rect x="247" y="590" width="6" height="80"/><circle cx="250" cy="596" r="7"/><rect x="249" y="485" width="2" height="110"/>
+    <path d="M396 900 L444 900 L440 640 L436 620 L432 600 L428 575 L425 548 L421 532 L419 527 L417 532 L414 548 L411 575 L407 600 L403 620 L400 640 Z"/>
+    <path fill-rule="evenodd" d="M465 900 L516 900 L506 470 L475 470 Z M482 488 L499 488 L503 506 L478 506 Z"/>
+    <path d="M532 900 L606 900 C601 760 590 560 575 352 L566 340 C552 560 540 760 532 900 Z"/>
+  </g><g fill="#170d31">
+    <rect x="1090" y="800" width="120" height="100"/><rect x="1120" y="640" width="60" height="160"/><rect x="1128" y="600" width="44" height="40"/>
+    <rect x="1136" y="580" width="28" height="20"/><path d="M1140 580 Q1150 556 1160 580 Z"/><rect x="1149" y="532" width="2" height="34"/>
+    <rect x="1295" y="520" width="70" height="380"/><rect x="1302" y="500" width="56" height="20"/><path d="M1305 500 L1330 455 L1355 500 Z"/><rect x="1329" y="410" width="2" height="48"/>
+    <rect x="1425" y="600" width="75" height="300"/><rect x="1432" y="590" width="61" height="10"/>
+  </g><rect x="437.0" y="768.3" width="2.2" height="3.2" fill="var(--sh)" opacity="0.96"/><rect x="431.6" y="613.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.90"/><rect x="426.4" y="615.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.63"/><rect x="433.1" y="799.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.94"/><rect x="411.8" y="660.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.96"/><rect x="437.2" y="671.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.74"/><rect x="408.3" y="768.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.86"/><rect x="409.2" y="785.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.56"/><rect x="421.0" y="860.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.99"/><rect x="434.6" y="750.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.73"/><rect x="429.2" y="563.4" width="2.2" height="3.2" fill="var(--sh)" opacity="0.93"/><rect x="416.2" y="612.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.97"/><rect x="401.3" y="812.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.73"/><rect x="405.2" y="682.4" width="2.2" height="3.2" fill="var(--sh)" opacity="0.50"/><rect x="413.6" y="619.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.90"/><rect x="435.0" y="620.4" width="2.2" height="3.2" fill="var(--sh)" opacity="0.98"/><rect x="407.1" y="838.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.62"/><rect x="418.1" y="804.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.86"/><rect x="429.8" y="615.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.70"/><rect x="404.8" y="815.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.59"/><rect x="407.6" y="887.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.55"/><rect x="419.1" y="699.7" width="2.2" height="3.2" fill="var(--sh)" opacity="0.61"/><rect x="412.4" y="824.9" width="2.2" height="3.2" fill="var(--sh)" opacity="0.82"/><rect x="438.5" y="887.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.84"/><rect x="418.7" y="703.3" width="2.2" height="3.2" fill="var(--sh)" opacity="0.80"/><rect x="431.5" y="665.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.57"/><rect x="495.0" y="645.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.63"/><rect x="481.7" y="760.3" width="2.2" height="3.2" fill="var(--sh)" opacity="0.75"/><rect x="489.7" y="577.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.45"/><rect x="477.1" y="859.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.91"/><rect x="487.2" y="849.4" width="2.2" height="3.2" fill="var(--sh)" opacity="0.84"/><rect x="498.6" y="673.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.54"/><rect x="478.6" y="653.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.47"/><rect x="478.8" y="819.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.54"/><rect x="474.3" y="689.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.65"/><rect x="472.0" y="726.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.63"/><rect x="469.9" y="594.4" width="2.2" height="3.2" fill="var(--sh)" opacity="0.90"/><rect x="474.4" y="857.9" width="2.2" height="3.2" fill="var(--sh)" opacity="0.99"/><rect x="494.6" y="849.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.48"/><rect x="495.3" y="553.7" width="2.2" height="3.2" fill="var(--sh)" opacity="0.82"/><rect x="484.3" y="545.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.63"/><rect x="485.3" y="879.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.61"/><rect x="488.4" y="744.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.49"/><rect x="497.5" y="608.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.69"/><rect x="491.4" y="572.4" width="2.2" height="3.2" fill="var(--sh)" opacity="0.49"/><rect x="473.7" y="826.4" width="2.2" height="3.2" fill="var(--sh)" opacity="0.70"/><rect x="478.7" y="590.7" width="2.2" height="3.2" fill="var(--sh)" opacity="0.73"/><rect x="500.8" y="852.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.94"/><rect x="482.6" y="787.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.77"/><rect x="491.5" y="648.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.75"/><rect x="504.2" y="844.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.60"/><rect x="494.2" y="590.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.94"/><rect x="594.2" y="423.3" width="2.2" height="3.2" fill="var(--sh)" opacity="0.55"/><rect x="569.5" y="712.4" width="2.2" height="3.2" fill="var(--sh)" opacity="0.99"/><rect x="563.4" y="440.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.72"/><rect x="556.7" y="621.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.88"/><rect x="561.5" y="446.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.60"/><rect x="572.4" y="574.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.92"/><rect x="577.7" y="673.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.56"/><rect x="571.6" y="475.0" width="2.2" height="3.2" fill="var(--sh)" opacity="1.00"/><rect x="545.8" y="736.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.64"/><rect x="560.8" y="754.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.50"/><rect x="577.5" y="789.7" width="2.2" height="3.2" fill="var(--sh)" opacity="0.56"/><rect x="546.7" y="794.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.48"/><rect x="543.0" y="632.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.52"/><rect x="559.2" y="735.3" width="2.2" height="3.2" fill="var(--sh)" opacity="0.75"/><rect x="576.9" y="838.9" width="2.2" height="3.2" fill="var(--sh)" opacity="0.61"/><rect x="569.9" y="866.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.75"/><rect x="577.7" y="854.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.85"/><rect x="581.9" y="669.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.64"/><rect x="578.9" y="694.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.56"/><rect x="569.7" y="524.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.85"/><rect x="576.3" y="504.9" width="2.2" height="3.2" fill="var(--sh)" opacity="0.48"/><rect x="568.7" y="844.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.69"/><rect x="581.5" y="808.7" width="2.2" height="3.2" fill="var(--sh)" opacity="0.62"/><rect x="589.3" y="652.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.86"/><rect x="553.0" y="852.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.85"/><rect x="573.9" y="728.3" width="2.2" height="3.2" fill="var(--sh)" opacity="0.85"/><rect x="566.0" y="690.5" width="2.2" height="3.2" fill="var(--sh)" opacity="1.00"/><rect x="541.2" y="489.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.86"/><rect x="592.2" y="838.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.49"/><rect x="571.4" y="498.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.98"/><rect x="545.4" y="764.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.61"/><rect x="589.5" y="543.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.59"/><rect x="554.3" y="877.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.49"/><rect x="599.0" y="833.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.52"/><rect x="582.8" y="586.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.83"/><rect x="551.1" y="786.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.73"/><rect x="541.8" y="764.7" width="2.2" height="3.2" fill="var(--sh)" opacity="0.74"/><rect x="597.4" y="711.4" width="2.2" height="3.2" fill="var(--sh)" opacity="0.47"/><rect x="559.5" y="549.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.66"/><rect x="577.5" y="869.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.63"/><rect x="122.0" y="831.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.65"/><rect x="100.1" y="832.7" width="2.2" height="3.2" fill="var(--sh)" opacity="0.89"/><rect x="20.9" y="837.9" width="2.2" height="3.2" fill="var(--sh)" opacity="0.54"/><rect x="52.9" y="782.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.78"/><rect x="197.3" y="804.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.65"/><rect x="247.1" y="782.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.88"/><rect x="84.4" y="810.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.55"/><rect x="217.7" y="855.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.79"/><rect x="89.4" y="803.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.89"/><rect x="182.3" y="814.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.67"/><rect x="277.5" y="864.9" width="2.2" height="3.2" fill="var(--sh)" opacity="0.58"/><rect x="249.5" y="834.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.90"/><rect x="13.2" y="873.7" width="2.2" height="3.2" fill="var(--sh)" opacity="0.84"/><rect x="320.8" y="843.6" width="2.2" height="3.2" fill="var(--sh)" opacity="0.89"/><rect x="173.5" y="825.9" width="2.2" height="3.2" fill="var(--sh)" opacity="0.93"/><rect x="101.1" y="828.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.60"/><rect x="373.0" y="810.7" width="2.2" height="3.2" fill="var(--sh)" opacity="0.97"/><rect x="187.0" y="860.3" width="2.2" height="3.2" fill="var(--sh)" opacity="0.98"/><rect x="216.1" y="861.7" width="2.2" height="3.2" fill="var(--sh)" opacity="0.73"/><rect x="379.9" y="795.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.77"/><rect x="266.1" y="806.9" width="2.2" height="3.2" fill="var(--sh)" opacity="0.71"/><rect x="128.1" y="823.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.76"/><rect x="125.3" y="866.4" width="2.2" height="3.2" fill="var(--sh)" opacity="0.77"/><rect x="330.7" y="851.9" width="2.2" height="3.2" fill="var(--sh)" opacity="0.47"/><rect x="96.7" y="795.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.66"/><rect x="313.3" y="811.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.66"/><rect x="37.8" y="781.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.69"/><rect x="170.7" y="819.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.52"/><rect x="273.1" y="813.0" width="2.2" height="3.2" fill="var(--sh)" opacity="0.89"/><rect x="242.6" y="788.3" width="2.2" height="3.2" fill="var(--sh)" opacity="0.67"/><rect x="373.1" y="834.3" width="2.2" height="3.2" fill="var(--sh)" opacity="0.64"/><rect x="228.9" y="847.9" width="2.2" height="3.2" fill="var(--sh)" opacity="0.68"/><rect x="308.9" y="802.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.64"/><rect x="64.7" y="849.5" width="2.2" height="3.2" fill="var(--sh)" opacity="0.67"/><rect x="285.7" y="834.9" width="2.2" height="3.2" fill="var(--sh)" opacity="0.64"/><rect x="320.0" y="882.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.46"/><rect x="253.7" y="791.1" width="2.2" height="3.2" fill="var(--sh)" opacity="0.84"/><rect x="354.8" y="781.8" width="2.2" height="3.2" fill="var(--sh)" opacity="0.86"/><rect x="99.7" y="784.2" width="2.2" height="3.2" fill="var(--sh)" opacity="0.70"/><rect x="31.1" y="852.3" width="2.2" height="3.2" fill="var(--sh)" opacity="0.86"/><rect x="1133.6" y="820.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.87"/><rect x="1150.8" y="723.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.56"/><rect x="1126.9" y="865.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.81"/><rect x="1170.1" y="781.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.72"/><rect x="1166.3" y="688.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.67"/><rect x="1171.7" y="710.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.81"/><rect x="1158.0" y="824.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.89"/><rect x="1153.1" y="665.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.86"/><rect x="1162.1" y="880.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.91"/><rect x="1140.5" y="688.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.78"/><rect x="1170.2" y="780.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.82"/><rect x="1150.5" y="784.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.70"/><rect x="1173.1" y="779.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.79"/><rect x="1132.2" y="659.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.57"/><rect x="1172.7" y="684.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.91"/><rect x="1147.2" y="651.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.65"/><rect x="1126.9" y="731.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.99"/><rect x="1173.6" y="743.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.89"/><rect x="1143.1" y="745.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.75"/><rect x="1154.5" y="709.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.97"/><rect x="1136.2" y="854.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.86"/><rect x="1129.9" y="834.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.62"/><rect x="1149.9" y="798.7" width="2.2" height="3.2" fill="var(--cle)" opacity="1.00"/><rect x="1132.3" y="677.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.84"/><rect x="1158.5" y="773.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.95"/><rect x="1131.2" y="803.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.84"/><rect x="1129.0" y="695.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.60"/><rect x="1165.8" y="692.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.85"/><rect x="1175.3" y="886.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.61"/><rect x="1142.0" y="697.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.49"/><rect x="1315.8" y="624.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.48"/><rect x="1309.0" y="861.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.62"/><rect x="1308.8" y="613.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.72"/><rect x="1349.6" y="642.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.91"/><rect x="1325.1" y="886.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.97"/><rect x="1357.0" y="695.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.96"/><rect x="1335.0" y="534.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.46"/><rect x="1353.3" y="712.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.99"/><rect x="1351.3" y="679.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.55"/><rect x="1316.5" y="662.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.84"/><rect x="1360.3" y="634.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.75"/><rect x="1361.0" y="687.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.61"/><rect x="1327.7" y="555.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.89"/><rect x="1323.1" y="729.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.99"/><rect x="1341.9" y="756.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.59"/><rect x="1323.9" y="665.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.55"/><rect x="1359.6" y="647.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.99"/><rect x="1345.7" y="820.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.92"/><rect x="1358.8" y="599.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.76"/><rect x="1322.0" y="543.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.68"/><rect x="1315.1" y="542.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.67"/><rect x="1312.8" y="542.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.81"/><rect x="1344.1" y="589.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.56"/><rect x="1322.3" y="882.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.76"/><rect x="1336.3" y="542.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.79"/><rect x="1358.8" y="548.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.74"/><rect x="1311.0" y="736.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.59"/><rect x="1352.2" y="538.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.72"/><rect x="1347.9" y="780.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.70"/><rect x="1331.4" y="887.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.89"/><rect x="1344.8" y="801.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.68"/><rect x="1313.5" y="838.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.83"/><rect x="1341.1" y="564.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.60"/><rect x="1351.3" y="531.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.52"/><rect x="1350.8" y="667.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.67"/><rect x="1359.6" y="887.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.75"/><rect x="1341.5" y="623.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.58"/><rect x="1318.7" y="800.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.50"/><rect x="1331.0" y="623.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.92"/><rect x="1320.5" y="535.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.59"/><rect x="1308.5" y="764.2" width="2.2" height="3.2" fill="var(--cle)" opacity="0.51"/><rect x="1313.8" y="797.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.87"/><rect x="1340.0" y="827.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.80"/><rect x="1348.5" y="731.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.58"/><rect x="1484.1" y="618.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.65"/><rect x="1442.1" y="772.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.73"/><rect x="1478.4" y="784.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.56"/><rect x="1451.9" y="874.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.91"/><rect x="1484.5" y="871.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.57"/><rect x="1450.0" y="857.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.73"/><rect x="1454.7" y="870.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.60"/><rect x="1447.2" y="743.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.55"/><rect x="1447.0" y="881.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.91"/><rect x="1470.2" y="843.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.53"/><rect x="1479.0" y="880.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.75"/><rect x="1447.9" y="617.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.50"/><rect x="1436.3" y="825.2" width="2.2" height="3.2" fill="var(--cle)" opacity="0.63"/><rect x="1471.4" y="876.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.93"/><rect x="1438.0" y="677.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.99"/><rect x="1488.9" y="654.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.64"/><rect x="1444.3" y="668.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.78"/><rect x="1477.7" y="782.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.50"/><rect x="1445.1" y="732.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.99"/><rect x="1449.4" y="834.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.97"/><rect x="1466.8" y="657.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.58"/><rect x="1491.1" y="749.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.86"/><rect x="1493.5" y="805.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.97"/><rect x="1431.5" y="722.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.76"/><rect x="1455.8" y="634.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.94"/><rect x="1476.0" y="744.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.80"/><rect x="1433.9" y="829.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.77"/><rect x="1451.4" y="613.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.61"/><rect x="1450.5" y="619.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.85"/><rect x="1443.3" y="860.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.76"/><rect x="1468.7" y="646.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.79"/><rect x="1491.9" y="785.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.97"/><rect x="1485.9" y="639.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.85"/><rect x="1457.7" y="617.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.93"/><rect x="1333.3" y="850.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.75"/><rect x="1466.7" y="821.2" width="2.2" height="3.2" fill="var(--cle)" opacity="0.93"/><rect x="1274.4" y="856.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.72"/><rect x="1468.5" y="860.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.46"/><rect x="1244.5" y="807.2" width="2.2" height="3.2" fill="var(--cle)" opacity="0.89"/><rect x="1299.7" y="802.2" width="2.2" height="3.2" fill="var(--cle)" opacity="0.79"/><rect x="1323.3" y="874.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.64"/><rect x="1364.1" y="888.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.59"/><rect x="1231.2" y="870.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.84"/><rect x="1246.0" y="883.2" width="2.2" height="3.2" fill="var(--cle)" opacity="0.55"/><rect x="1550.8" y="862.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.50"/><rect x="1553.0" y="858.5" width="2.2" height="3.2" fill="var(--cle)" opacity="0.46"/><rect x="1577.9" y="829.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.48"/><rect x="1498.3" y="803.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.79"/><rect x="1238.8" y="871.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.80"/><rect x="1377.9" y="833.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.50"/><rect x="1419.7" y="808.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.99"/><rect x="1343.4" y="848.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.88"/><rect x="1541.0" y="876.2" width="2.2" height="3.2" fill="var(--cle)" opacity="0.50"/><rect x="1249.7" y="790.8" width="2.2" height="3.2" fill="var(--cle)" opacity="0.90"/><rect x="1277.8" y="799.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.62"/><rect x="1401.6" y="880.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.54"/><rect x="1502.0" y="874.3" width="2.2" height="3.2" fill="var(--cle)" opacity="0.97"/><rect x="1449.4" y="790.2" width="2.2" height="3.2" fill="var(--cle)" opacity="0.80"/><rect x="1351.3" y="889.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.66"/><rect x="1510.2" y="818.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.76"/><rect x="1334.6" y="856.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.85"/><rect x="1377.4" y="888.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.99"/><rect x="1595.0" y="864.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.81"/><rect x="1412.4" y="818.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.98"/><rect x="1429.6" y="815.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.78"/><rect x="1253.8" y="830.1" width="2.2" height="3.2" fill="var(--cle)" opacity="0.46"/><rect x="1397.4" y="847.7" width="2.2" height="3.2" fill="var(--cle)" opacity="0.47"/><rect x="1340.7" y="827.4" width="2.2" height="3.2" fill="var(--cle)" opacity="0.46"/><rect x="1571.3" y="811.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.86"/><rect x="1409.9" y="874.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.53"/><rect x="1574.0" y="831.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.96"/><rect x="1475.5" y="886.9" width="2.2" height="3.2" fill="var(--cle)" opacity="0.56"/><rect x="1413.7" y="811.6" width="2.2" height="3.2" fill="var(--cle)" opacity="0.71"/><rect x="1444.9" y="798.0" width="2.2" height="3.2" fill="var(--cle)" opacity="0.95"/><rect x="0" y="892" width="1600" height="8" fill="#0d0720"/></svg>
+  <div class="ground"></div>
+  <div class="ttl">
+    <h1>彗星往返</h1>
+    <p class="sub"><i>上海</i><span aria-hidden="true">⇄</span><u>克利夫兰</u></p>
+    <p class="lede">一个在上海，一个在克利夫兰。中间隔着太平洋、一条国际日期变更线，还有半个昼夜。好在有一颗彗星，一直替我们来回飞。</p>
+  </div>
+</header>
+<nav class="toc scroll" aria-label="章节"><a href="#intro">序章</a><a href="#globe">航线</a><a href="#clock">时差</a><a href="#skies">星空</a><a href="#orbit">轨道</a><a href="#meteor">流星雨</a><a href="#postcards">明信片</a><a href="#timeline">编年史</a><a href="#game">快递</a><a href="#wishes">许愿</a><a href="#music">摇篮曲</a><a href="#letters">来信</a><a href="#cards">小事</a><a href="#end">最后</a></nav>
+
+<style>
+.ch+.ch{border-top:1px solid var(--rule)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:end;margin-bottom:22px}
+.head h2{font-size:clamp(30px,4vw,46px);grid-column:1}
+.head p{grid-column:1;margin:0;color:var(--muted);font-size:17px;max-width:40em}
+.head .full{grid-column:2;grid-row:1/3;align-self:end;font-size:14px;color:var(--muted);text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.head .full:hover{color:var(--ink);border-color:var(--muted)}
+.frame{position:relative;border-radius:18px;overflow:hidden;background:#0d0820;border:1px solid var(--rule);box-shadow:0 0 0 6px rgba(255,255,255,.02)}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.frame.wide{aspect-ratio:16/9;max-height:82vh}
+.frame.tall{aspect-ratio:16/10;max-height:86vh;min-height:560px}
+@media(max-width:700px){.frame.wide,.frame.tall{aspect-ratio:auto;height:min(86svh,760px);min-height:560px}.head{grid-template-columns:minmax(0,1fr)}.head .full{grid-column:1;grid-row:auto;justify-self:start}}
+</style>
+<section class="band ch" id="intro"><div class="wrap">
+  <div class="head"><h2>一颗彗星出发了</h2><p>先看它完整地飞一趟。</p><a class="full" href="intro.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame wide"><iframe src="intro.html" title="一颗彗星出发了" loading="lazy" allow="autoplay; fullscreen"></iframe></div>
+</div></section>
+<section class="band ch" id="globe"><div class="wrap">
+  <div class="head"><h2>11,586 公里</h2><p>拖动地球。那条弧线是两座城之间最短的路，彗星天天替我们来回飞。</p><a class="full" href="globe.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame tall"><iframe src="globe.html" title="11,586 公里" loading="lazy" allow="autoplay; fullscreen"></iframe></div>
+</div></section>
+<section class="band ch" id="clock"><div class="wrap">
+  <div class="head"><h2>我们的二十四小时</h2><p>一天里总有一段时间，我们同时醒着。</p><a class="full" href="clock.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame tall"><iframe src="clock.html" title="我们的二十四小时" loading="lazy" allow="autoplay; fullscreen"></iframe></div>
+</div></section>
+<section class="band ch" id="skies"><div class="wrap">
+  <div class="head"><h2>此刻头顶的星空</h2><p>同一片天，从两个地方抬头看。</p><a class="full" href="skies.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame tall"><iframe src="skies.html" title="此刻头顶的星空" loading="lazy" allow="autoplay; fullscreen"></iframe></div>
+</div></section>
+<section class="band ch" id="orbit"><div class="wrap">
+  <div class="head"><h2>彗星为什么总会回来</h2><p>走得再远，轨道也会把它带回来。</p><a class="full" href="orbit.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame wide"><iframe src="orbit.html" title="彗星为什么总会回来" loading="lazy" allow="autoplay; fullscreen"></iframe></div>
+</div></section>
+<section class="band ch" id="meteor"><div class="wrap">
+  <div class="head"><h2>十二月的流星雨</h2><p>同一场流星雨，两座城可以一起看。</p><a class="full" href="meteor.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame tall"><iframe src="meteor.html" title="十二月的流星雨" loading="lazy" allow="autoplay; fullscreen"></iframe></div>
+</div></section>
+
+<style>
+.pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
+@media(max-width:760px){.pcs{grid-template-columns:minmax(0,1fr)}}
+.pc{margin:0;background:var(--paper);color:var(--pink);border-radius:6px;padding:12px 12px 16px;box-shadow:0 18px 40px -24px rgba(0,0,0,.8);transform:rotate(-.6deg)}
+.pc:nth-child(2n){transform:rotate(.7deg)}
+.pcimg{border-radius:3px;overflow:hidden;background:#1d1240;aspect-ratio:3/2}
+.pcimg img{display:block;width:100%;height:100%;object-fit:cover}
+.pc figcaption{padding:12px 6px 0}
+.pcrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pcrow b{font-family:"Noto Serif SC",serif;font-size:20px}
+.mark{font-size:13px;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.mark.sh{color:#c8482a}.mark.cle{color:#2c78b5}
+.pc p{margin:8px 0 0;font-size:15px;line-height:1.7}
+@media (prefers-reduced-motion:reduce){.pc,.pc:nth-child(2n){transform:none}}
+</style>
+<section class="band ch" id="postcards"><div class="wrap">
+  <div class="head"><h2>寄给你的明信片</h2><p>一半来自上海，一半来自克利夫兰。每一张的天上，都有它。</p></div>
+  <div class="pcs">
+    <figure class="pc"><div class="pcimg"><img src="postcards/pc-bund.svg" alt="江对岸的灯" loading="lazy" width="1200" height="800"></div>
+      <figcaption><div class="pcrow"><b>江对岸的灯</b><span class="mark sh">上海·外滩</span></div><p>江风有点凉，对岸的楼都还醒着。“开瓶器”顶上留着个口，彗星本想从那儿钻过去，又怕把信挤皱了，还是绕着最高那栋的楼顶走了。</p></figcaption></figure>
+    <figure class="pc"><div class="pcimg"><img src="postcards/pc-wukang.svg" alt="船头上的彗星" loading="lazy" width="1200" height="800"></div>
+      <figcaption><div class="pcrow"><b>船头上的彗星</b><span class="mark sh">上海·武康路</span></div><p>梧桐叶落了一地，路灯把每一片都照成了小信封。彗星绕着八楼那圈长阳台兜了一圈，从船头一样的楼角探下身，挑走最暖的一封，又上路了。</p></figcaption></figure>
+    <figure class="pc"><div class="pcimg"><img src="postcards/pc-yuyuan.svg" alt="彗星来看灯" loading="lazy" width="1200" height="800"></div>
+      <figcaption><div class="pcrow"><b>彗星来看灯</b><span class="mark sh">上海·豫园</span></div><p>元宵夜，九曲桥上的灯一盏接一盏，像怕谁走丢。彗星在湖心亭的飞檐上方停了停，等湖面也把它映一遍。愿望写短一点，它还要赶路。</p></figcaption></figure>
+    <figure class="pc"><div class="pcimg"><img src="postcards/pc-shikumen.svg" alt="一线天里的来信" loading="lazy" width="1200" height="800"></div>
+      <figcaption><div class="pcrow"><b>一线天里的来信</b><span class="mark sh">上海·石库门弄堂</span></div><p>弄堂上头的天，窄得只够晾一排衣裳。彗星偏偏挑这一条走，尾巴擦过晾衣竿，在门环上轻轻敲了两下。弄堂尽头那盏灯还留着，等晚归的人。</p></figcaption></figure>
+    <figure class="pc"><div class="pcimg"><img src="postcards/pc-erie.svg" alt="一湖信纸" loading="lazy" width="1200" height="800"></div>
+      <figcaption><div class="pcrow"><b>一湖信纸</b><span class="mark cle">克利夫兰·伊利湖畔</span></div><p>伊利湖是五大湖里最浅的，冬天的冰也结得最满。冰面裂成一块一块，像摊了一湖的信纸。彗星从湖上经过，一页一页收好带走。岸边长椅积了雪，先替两个人占着座。</p></figcaption></figure>
+    <figure class="pc"><div class="pcimg"><img src="postcards/pc-flats.svg" alt="铁桥抬起来了" loading="lazy" width="1200" height="800"></div>
+      <figcaption><div class="pcrow"><b>铁桥抬起来了</b><span class="mark cle">克利夫兰·凯霍加河</span></div><p>凯霍加河上的升降桥把整段桥身直直地升到塔顶，桥底正中亮起两盏绿灯：可以过了。彗星从桁架的三角格里钻过去，河面接住它的光，一路晃到岸边。信送到了，桥才慢慢放下来。</p></figcaption></figure>
+    <figure class="pc"><div class="pcimg"><img src="postcards/pc-westside.svg" alt="彗星来对表" loading="lazy" width="1200" height="800"></div>
+      <figcaption><div class="pcrow"><b>彗星来对表</b><span class="mark cle">克利夫兰·西区市场</span></div><p>街灯在雪地上各自圈出一小片暖黄，雪把来过的脚印轻轻收好。彗星在钟楼顶上停了停，对了对表，又往另一座城去了。回来的路它认得，也不会迟到。</p></figcaption></figure>
+    <figure class="pc"><div class="pcimg"><img src="postcards/pc-wade.svg" alt="彗星在湖里照镜子" loading="lazy" width="1200" height="800"></div>
+      <figcaption><div class="pcrow"><b>彗星在湖里照镜子</b><span class="mark cle">克利夫兰·艺术博物馆</span></div><p>湖边结了一圈薄冰，水面还醒着，替天空接住了这颗彗星。对岸那座一九一六年的白色大理石老楼，四根柱子倒过来也站得笔直，像在排队等信。彗星照完镜子就出发，信不会迟到。</p></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band ch" id="timeline"><div class="wrap">
+  <div class="head"><h2>彗星编年史</h2><p>两千多年来，人们一直在等它们回来。</p><a class="full" href="timeline.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame wide"><iframe src="timeline.html" title="彗星编年史" loading="lazy" allow="autoplay; fullscreen"></iframe></div>
+</div></section>
+<section class="band ch" id="game"><div class="wrap">
+  <div class="head"><h2>彗星快递</h2><p>亲手把一封信送过去。</p><a class="full" href="game.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame wide"><iframe src="game.html" title="彗星快递" loading="lazy" allow="autoplay; fullscreen"></iframe></div>
+</div></section>
+<section class="band ch" id="wishes"><div class="wrap">
+  <div class="head"><h2>许个愿，让彗星带过去</h2><p>写一句，寄出去，它会在那边的天上留下来。</p><a class="full" href="wishes.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame wide"><iframe src="wishes.html" title="许个愿，让彗星带过去" loading="lazy" allow="autoplay; fullscreen"></iframe></div>
+</div></section>
+<section class="band ch" id="music"><div class="wrap">
+  <div class="head"><h2>彗星摇篮曲</h2><p>戴上耳机，点播放。</p><a class="full" href="music.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame wide"><iframe src="music.html" title="彗星摇篮曲" loading="lazy" allow="autoplay; fullscreen"></iframe></div>
+</div></section>
+
+<style>
+#letters .wrap{max-width:900px}
+.months{display:flex;gap:6px;padding-bottom:12px}
+.mo{flex:none;min-height:44px;min-width:56px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--muted);font:inherit;font-size:15px;cursor:pointer;padding:0 14px}
+.mo[aria-selected=true]{background:var(--ink);color:var(--night);border-color:var(--ink)}
+.mo:focus-visible,.card:focus-visible{outline:3px solid var(--comet);outline-offset:2px}
+.airmail{padding:10px;border-radius:8px;background:repeating-linear-gradient(135deg,var(--sh) 0 14px,var(--paper) 14px 22px,var(--cle) 22px 36px,var(--paper) 36px 44px)}
+.letter{position:relative;background:var(--paper);color:var(--pink);border-radius:4px;padding:clamp(22px,4vw,48px) clamp(20px,5vw,64px);min-height:340px}
+.letter h3{font-size:clamp(24px,3vw,32px);padding-right:100px}
+.letter .sky{margin:10px 0 18px;font-size:14px;color:#6b5a7e;padding-right:100px}
+.letter p{max-width:36em;font-size:17px;line-height:1.9;margin:0 0 14px}
+.stamp{position:absolute;top:22px;right:22px;width:84px;height:84px;border-radius:50%;border:2px dashed #9a3f2a;color:#9a3f2a;display:grid;place-content:center;text-align:center;line-height:1.15;transform:rotate(-12deg);font-size:12px}
+.stamp b{font-size:20px;font-family:"Noto Serif SC",serif}
+</style>
+<section class="band ch" id="letters"><div class="wrap">
+  <div class="head"><h2>十二封彗星来信</h2><p>2027 年，每个月一封。彗星是邮差。</p></div>
+  <div class="months scroll" role="tablist" aria-label="月份"><button class="mo" role="tab" id="mo0" aria-selected="true" aria-controls="lt0" data-i="0">1月</button><button class="mo" role="tab" id="mo1" aria-selected="false" aria-controls="lt1" data-i="1">2月</button><button class="mo" role="tab" id="mo2" aria-selected="false" aria-controls="lt2" data-i="2">3月</button><button class="mo" role="tab" id="mo3" aria-selected="false" aria-controls="lt3" data-i="3">4月</button><button class="mo" role="tab" id="mo4" aria-selected="false" aria-controls="lt4" data-i="4">5月</button><button class="mo" role="tab" id="mo5" aria-selected="false" aria-controls="lt5" data-i="5">6月</button><button class="mo" role="tab" id="mo6" aria-selected="false" aria-controls="lt6" data-i="6">7月</button><button class="mo" role="tab" id="mo7" aria-selected="false" aria-controls="lt7" data-i="7">8月</button><button class="mo" role="tab" id="mo8" aria-selected="false" aria-controls="lt8" data-i="8">9月</button><button class="mo" role="tab" id="mo9" aria-selected="false" aria-controls="lt9" data-i="9">10月</button><button class="mo" role="tab" id="mo10" aria-selected="false" aria-controls="lt10" data-i="10">11月</button><button class="mo" role="tab" id="mo11" aria-selected="false" aria-controls="lt11" data-i="11">12月</button></div>
+  <div class="airmail"><article class="letter" role="tabpanel" id="lt0" aria-labelledby="mo0">
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>1月</b></div>
+      <h3>邮差上岗</h3><p class="sky">象限仪座流星雨预计在世界时1月4日03:25达到极大（北京时间4日11:25，克利夫兰3日22:25），离新月只差几天，今年没有月光打扰。</p><p>从这个月起，我们有了一位邮差：一颗彗星。它每个月在上海和克利夫兰之间跑一趟，不收邮费，就是脾气有点大，你签收的时候客气一点。</p><p>它上岗那几天正赶上象限仪座流星雨，1月3日到4日那一夜前后最多。好笑的是，“象限仪座”这个星座早就从星图上撤掉了，现在通用的八十八个星座里没有它。</p><p>名字都没了，流星雨还是每年一月准时来。</p><p>我觉得这是个好兆头：有些东西不用谁提醒，也会按时回来。比如这位邮差，比如我的信。</p></article><article class="letter" role="tabpanel" id="lt1" aria-labelledby="mo1" hidden>
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>2月</b></div>
+      <h3>第二盏灯</h3><p class="sky">火星2月19日冲日，整夜可见、一年里最亮；2月20日元宵节，月亮与火星最近时相距约5°（世界时19:44），满月在世界时20日23:23（北京时间21日07:23）。</p><p>元宵节是2月20日，月亮正圆。今年天上还多挂了一盏灯：火星前一天刚好冲日，太阳、地球、火星排成一条线，它天一黑就从东边升起来，整夜都在，是一年里最亮的时候。</p><p>找它不难。吃完汤圆往东边看，最亮最圆的是月亮，旁边那颗不怎么闪、颜色发红的就是火星。星星会一闪一闪，行星基本不闪，这是窍门。</p><p>邮差听说以后有点酸，说它拖着那么长的尾巴，也没人叫它灯笼。</p><p>我安慰它：灯笼只挂一晚上，你每个月都来。它这才肯出发。</p></article><article class="letter" role="tabpanel" id="lt2" aria-labelledby="mo2" hidden>
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>3月</b></div>
+      <h3>钟面上的距离</h3><p class="sky">3月14日美国开始夏令时，两城时差由13小时变为12小时；春分在世界时3月20日20:25（北京时间21日04:25，克利夫兰20日16:25），这天两城白天都是12小时8分左右。</p><p>3月14日起，克利夫兰把钟往前拨了一小时，两座城的时差从十三个小时变成十二个。</p><p>路一米没少，钟面上的距离少了一格。邮差很得意，以为是自己跑快了。我没拆穿它。</p><p>过一个星期是春分。那天两座城的白天都是十二个小时零八分左右，几乎一样长。</p><p>时差十二小时，白天也差不多十二小时。我把这两个数并排写在纸上，越看越像暗号。我猜它的意思是：一年里总有几天，我们过的是一样长的白天。</p></article><article class="letter" role="tabpanel" id="lt3" aria-labelledby="mo3" hidden>
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>4月</b></div>
+      <h3>六个字</h3><p class="sky">天琴座流星雨预计在世界时4月23日01:40达到极大；满月（世界时4月20日22:27）刚过两天，月光很亮，今年条件不好。</p><p>天琴座流星雨，大概是最早被人写下来的流星雨。两千七百多年前，有人在史书里记了一句“夜中星陨如雨”，一共六个字。</p><p>我想象过当时的情形：没有相机，没有望远镜，人看呆了，回过神来只剩这几个字。</p><p>这场流星雨来自一颗绕太阳一圈要四百多年的彗星，它上次回来是1861年。彗星本身不在，它掉下的碎屑每年四月照样等在地球的路上。今年最多的时候在22号夜里到23号凌晨，可月亮才圆过两天，夜里大半时候都亮堂堂的，能看到的不会多。</p><p>我也学他写六个字。我数过了：今天也想你了。</p></article><article class="letter" role="tabpanel" id="lt4" aria-labelledby="mo4" hidden>
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>5月</b></div>
+      <h3>2061年</h3><p class="sky">宝瓶座η流星雨预计在世界时5月6日09时前后达到极大，当天10:58正好新月，没有月光打扰。</p><p>这个月的流星雨，是那颗七十六年回来一次的彗星留下的碎屑。它本尊上一次经过是1986年，下一次要等到2061年。</p><p>5月6日正好是新月，天特别黑。这场流星雨在北半球看到的不算多，天亮前一两个钟头最好。每一颗都是从那颗老彗星身上掉下来的：人没到，礼先到。</p><p>我们的邮差听了有点紧张，问它是不是也该掉点什么。我说你千万别掉，你身上带的全是信。</p><p>2061年那一页日历，我已经提前折了个角。到时候我们一起看本尊。</p></article><article class="letter" role="tabpanel" id="lt5" aria-labelledby="mo5" hidden>
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>6月</b></div>
+      <h3>最短的一班</h3><p class="sky">夏至在世界时6月21日14:11（北京时间21日22:11，克利夫兰21日10:11），北半球白天最长、夜最短；上海白天约14小时10分，克利夫兰约15小时11分。</p><p>6月21日夏至，白天最长，夜最短。</p><p>邮差只在天黑以后上班，所以这是它一年里最短的一班。它提前打了招呼：夜太短，信写短点，它怕跑不完。</p><p>那就只说三件事。</p><p>一，夏至前两三天是满月。这个季节的满月挂得特别低，不用怎么抬头就能看见。</p><p>二，这一天两座城的白天都超过十四个小时，你醒着的大部分时候，天都是亮的。</p><p>三，没有第三件。我就是想多写一行，让它再等我一会儿。</p></article><article class="letter" role="tabpanel" id="lt6" aria-labelledby="mo6" hidden>
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>7月</b></div>
+      <h3>最远的一天</h3><p class="sky">地球在世界时7月5日05:05前后过远日点，距太阳约1.521亿公里，比1月3日前后的近日点远约500万公里。</p><p>7月5日，地球走到一年里离太阳最远的地方，比一月初远了差不多五百万公里。</p><p>按理说该凉快一点，可这几天正赶上两座城最热的季节，出门走三分钟，人就化了一半。</p><p>原因不在远近，在角度。夏天太阳照得正，白天又长，那五百万公里根本不算什么。</p><p>这个道理我抄下来了，留着以后用。下次再有人说我们离得太远，我就告诉他：地球每年七月都离太阳最远，也没见它冷下来。</p></article><article class="letter" role="tabpanel" id="lt7" aria-labelledby="mo7" hidden>
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>8月</b></div>
+      <h3>迟到说明</h3><p class="sky">8月2日日全食，世界时10:07前后达到食甚，最长全食6分23秒，出现在埃及卢克索东南约60公里处。</p><p>这封信晚到了，先替邮差道个歉。</p><p>8月2日有一场日全食，月亮的影子从大西洋上过来，扫过西班牙南端和北非，在埃及卢克索附近最长，有六分二十三秒。比它更长、又落在陆地上的，要等到2114年。邮差说这种事一辈子碰不上几回，就绕过去看了。</p><p>它回来讲了一路：太阳被盖住那几分钟，气温往下掉，鸟不叫了，四周的天边一圈都像傍晚。</p><p>我没怪它。换成我，路上碰见这么好看的东西，也会停下来，晚一点再走。</p><p>另外，七夕是8月8日。那天喜鹊上班，邮差说它不抢活。</p></article><article class="letter" role="tabpanel" id="lt8" aria-labelledby="mo8" hidden>
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>9月</b></div>
+      <h3>超重的月饼</h3><p class="sky">9月15日中秋节；满月在世界时15日23:03，也就是克利夫兰15日晚上7:03、北京时间16日早上7:03。</p><p>中秋节是9月15日。我想让邮差捎一块月饼，它掂了掂，说超重，还说它浑身是冰，月饼带过去会受潮。</p><p>那就说点不占分量的。</p><p>“十五的月亮十六圆”，今年只在上海算数。月亮最圆的那一刻，在克利夫兰是15号晚上七点，中秋当晚；在上海已经是16号早上七点了。同一个瞬间，一边是十五，一边是十六。</p><p>所以15号和16号两个晚上，月亮看起来都是圆的，哪天看都不算错过。月饼我先替你记着，等邮差哪天不嫌重了再寄。</p></article><article class="letter" role="tabpanel" id="lt9" aria-labelledby="mo9" hidden>
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>10月</b></div>
+      <h3>月亮占座</h3><p class="sky">天龙座流星雨预计在世界时10月9日07时达到极大（北京时间9日15时，克利夫兰9日03时）；它的辐射点傍晚最高，但10月7日上弦，前半夜月光明亮，今年条件不好。</p><p>大部分流星雨都要熬到后半夜，天龙座流星雨是个例外。它的辐射点天一黑就挂得最高，本来是专门给早睡的人准备的。</p><p>可今年10月7日是上弦，它最多的那两晚，前半夜的座位被月亮占了，天照得发白。等月亮过了半夜落下去，辐射点也快沉到地平线了。</p><p>先说好，它本来就不大，一个钟头也就几颗，隔好些年才爆发一回。</p><p>所以你要是早睡，就接着睡。我替你看，看到一颗记一颗。</p></article><article class="letter" role="tabpanel" id="lt10" aria-labelledby="mo10" hidden>
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>11月</b></div>
+      <h3>还回来的一小时</h3><p class="sky">11月7日美国夏令时结束，当地凌晨2点拨回1点，上海和克利夫兰的时差由12小时变回13小时。</p><p>三月借走的那一个小时，11月7日还回来了。那天凌晨两点，克利夫兰的钟退回一点，时差也跟着从十二个小时变回十三个。</p><p>我们之间又宽了一个小时。我想好了怎么把它填满：十分钟，把这封信再读一遍；二十分钟，算你那边现在几点、在干什么，算错了再算一遍；剩下半个小时什么也不干，就等邮差回来。</p><p>邮差嫌这个计划太没出息。它不懂，十一月的晚上，什么也不干地等一个人，其实挺好的。</p></article><article class="letter" role="tabpanel" id="lt11" aria-labelledby="mo11" hidden>
+      <div class="stamp" aria-hidden="true"><span>2027</span><b>12月</b></div>
+      <h3>年终盘账</h3><p class="sky">冬至在世界时12月22日02:42（北京时间22日10:42，克利夫兰21日21:42）；小熊座流星雨预计在世界时12月23日04时达到极大，只有一弯残月后半夜才升起，影响不大。</p><p>年底了，替邮差盘一下账：今年跑了十二趟，一封没丢，晚到一封。八月那次，它坚持说看日全食不算旷工。</p><p>最短的一班在六月，最长的一班就在这个月。冬至夜最长，它说正好，慢慢走，不赶。</p><p>冬至过后那一夜还有一场小熊座流星雨。它不大，一个钟头十来颗，月亮只剩细细一弯，后半夜才露面，不怎么捣乱。带来它的彗星，十三年多才回来一次。</p><p>明年一月，邮差还走这条路来。下一封信，我已经开始写了。</p></article></div>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{display:grid;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;perspective:900px}
+.face{grid-area:1/1;position:relative;min-height:210px;border-radius:14px;padding:20px;display:flex;flex-direction:column;justify-content:center;gap:10px;font-size:15px;line-height:1.7;backface-visibility:hidden;transition:transform .5s}
+.front{background:var(--night2);border:1px solid var(--rule)}
+.back{background:var(--paper);color:var(--pink);transform:rotateY(180deg);font-family:"Noto Serif SC",serif;font-size:17px}
+.card[aria-pressed=true] .front{transform:rotateY(-180deg)}.card[aria-pressed=true] .back{transform:rotateY(0)}
+.ix{font-family:"Noto Serif SC",serif;font-size:26px;color:var(--comet);line-height:1}
+.back small{font-family:system-ui,sans-serif;font-size:12px;color:#7c6a8f}
+</style>
+<section class="band ch" id="cards"><div class="wrap">
+  <div class="head"><h2>关于彗星的20件小事</h2><p>正面是真的天文知识，点一下翻到背面。</p></div>
+  <div class="cards">
+    <button class="card" aria-pressed="false" data-i="0"><span class="face front"><span class="ix">1</span>彗星靠近太阳时，是脑袋在前面开路；离开太阳时，却换成尾巴在前。这是太阳风吹的。</span>
+      <span class="face back">以后每次说再见，我也学它：人往外走，脸还朝着你。<small>来源：starchild.gsfc.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="1"><span class="face front"><span class="ix">2</span>彗星其实有两条尾巴：一条是尘埃尾，白色，弯成一道宽宽的弧；另一条是离子尾，由带电的气体组成，颜色偏蓝，笔直。</span>
+      <span class="face back">一条绕弯，一条直来直去。我发消息也长着这两条尾巴：先绕个弯问“吃了没”，再直说“想你”。<small>来源：spaceplace.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="2"><span class="face front"><span class="ix">3</span>彗星有个外号叫“脏雪球”：冰块、冻住的气体，里面嵌着一点尘埃。它们是大约 46 亿年前太阳系刚形成时剩下的边角料。</span>
+      <span class="face back">四十六亿年前的边角料，后来成了天上最会送信的那个。等电梯的一分钟、睡前的十分钟，是我们的边角料，也够送好多封信。<small>来源：science.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="3"><span class="face front"><span class="ix">4</span>冻着的时候，一颗彗星大约只有一座小镇那么大；靠近太阳受热后，它喷出的尘埃和气体会形成一个发光的“头”，比大多数行星还大。</span>
+      <span class="face back">从小镇大小涨到行星级别，只因为离太阳近了一点。见面那天，我的开心大概也是这个涨法。<small>来源：science.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="4"><span class="face front"><span class="ix">5</span>很多长周期彗星来自“奥尔特云”，那里离太阳大约 10 万个天文单位，也就是日地距离的 10 万倍。从那儿来的彗星，绕太阳一圈最长要 3000 万年。</span>
+      <span class="face back">十万个天文单位、三千万年一圈，太阳都没松手。我们这一万多公里，一张机票的事。<small>来源：science.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="5"><span class="face front"><span class="ix">6</span>罗塞塔号带着菲莱号在太阳系里飞了十年，才追上 67P 彗星。2014 年 11 月 12 日，菲莱成为第一个降落在彗星上的探测器；鱼叉没打出去，它前后碰了四次地面才停下。</span>
+      <span class="face back">飞了十年，落地还磕碰了四次。见面这件事，笨一点、慢一点都没关系，到了就行。<small>来源：esa.int</small></span></button>
+    <button class="card" aria-pressed="false" data-i="6"><span class="face front"><span class="ix">7</span>罗塞塔号上的仪器分析过 67P 彗星周围的气体，换成气味大概是：臭鸡蛋（硫化氢）、马厩（氨），再混一点苦杏仁味和酒精味。</span>
+      <span class="face back">远看是诗，近闻是臭鸡蛋。罗塞塔号闻过了，还是陪它到了最后一天。凑近才发现的小毛病，我也这么处理。<small>来源：blogs.esa.int</small></span></button>
+    <button class="card" aria-pressed="false" data-i="7"><span class="face front"><span class="ix">8</span>67P 彗星长得像一只橡皮鸭。研究发现，“鸭头”和“鸭身”原本是两颗各自形成的彗星，后来以很低的速度撞在一起，连成了一个。</span>
+      <span class="face back">两个各转各的，慢慢靠近，轻轻一碰，拼成了一只橡皮鸭。我们凑在一起，大概也是这种傻气。<small>来源：sci.esa.int</small></span></button>
+    <button class="card" aria-pressed="false" data-i="8"><span class="face front"><span class="ix">9</span>2009 年，科学家在星尘号带回的彗星样本里找到了甘氨酸，它是生物用来制造蛋白质的一种氨基酸。</span>
+      <span class="face back">生命的零件都能搭彗星的顺风车，捎几句晚安，应该不算超重。<small>来源：jpl.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="9"><span class="face front"><span class="ix">10</span>2006 年 1 月 15 日，星尘号的返回舱落在美国犹他州的沙漠里，带回了彗星尘埃。这是人类第一次拿到从地月系统之外的天体上采集的样本。</span>
+      <span class="face back">将近七年、四十多亿公里，这件快递总算签收了。我们的消息不用等七年，最多等对方睡醒。<small>来源：jpl.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="10"><span class="face front"><span class="ix">11</span>2007 年 4 月 20 日，太阳抛出的一团日冕物质扫过恩克彗星，把它的尾巴整条扯了下来，这一幕被探测器拍到了。别担心，彗尾会再长出来。</span>
+      <span class="face back">断了会再长。断掉的视频、断掉的网，还有偶尔断掉的耐心，也都是。<small>来源：apod.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="11"><span class="face front"><span class="ix">12</span>2019 年 8 月，人类发现了第一颗被确认来自太阳系之外的彗星。它跑得太快，太阳的引力留不住它，最终会回到星际空间，再也不回来。</span>
+      <span class="face back">有的彗星路过一次就走，连声再见都来不及说。我们这颗是回头客，认得回来的路。<small>来源：science.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="12"><span class="face front"><span class="ix">13</span>每年 8 月中旬前后，地球都会穿过一颗彗星留下的碎屑带，迎来英仙座流星雨的高峰。那颗彗星绕太阳一圈要 133 年。</span>
+      <span class="face back">它一百三十多年才回来一次，地球年年八月都去它走过的路上转一圈。你随口提过一次的小事，我也是这么记的。<small>来源：science.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="13"><span class="face front"><span class="ix">14</span>哈雷彗星平均每 76 年绕太阳一圈，是历史上第一颗被认出会定期回来的彗星。它上一次出现在地球的天空，是 1986 年。</span>
+      <span class="face back">它七十六年守一次约。我们可没它那么沉得住气，天天都要见，屏幕里的也算。<small>来源：science.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="14"><span class="face front"><span class="ix">15</span>2023 年 12 月 9 日，哈雷彗星走到了离太阳最远的地方，然后开始往回走。它下一次离太阳最近，是 2061 年 7 月 28 日。</span>
+      <span class="face back">它在最远的地方掉了个头，从那天起每一步都在往回走。我们也是，分开那天一过，就开始倒数下一次。<small>来源：earthsky.org</small></span></button>
+    <button class="card" aria-pressed="false" data-i="15"><span class="face front"><span class="ix">16</span>2014 年 10 月 19 日，赛丁泉彗星从火星身边约 14 万公里处掠过，还不到地月距离的一半，而且这是它第一次闯进内太阳系。为了躲开它的尘埃，NASA 的三颗火星轨道器提前调整位置，躲到了火星背后。</span>
+      <span class="face back">它一来，火星身边的探测器齐刷刷躲到了背后。你要是来，我不躲，我去到达口等。<small>来源：jpl.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="16"><span class="face front"><span class="ix">17</span>哈雷彗星是“倒着走”的：它绕太阳的方向和地球相反，轨道面还斜了 18 度。这在短周期彗星里不太常见。</span>
+      <span class="face back">我们也反着转：一个吃早饭的时候，另一个差不多在吃晚饭。不耽误想你。<small>来源：science.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="17"><span class="face front"><span class="ix">18</span>SOHO 本来是 ESA 和 NASA 派去盯着太阳的探测器，却成了史上发现彗星最多的“彗星猎手”。2024 年 3 月 25 日，一位志愿者在它拍的图像里找到一颗彗星，后来确认是它的第 5000 颗；这 5000 颗里，大多数是靠志愿者帮忙找到的。</span>
+      <span class="face back">五千颗彗星，大多是有人对着照片一张张翻出来的。我翻我们的聊天记录，也是这个耐心。<small>来源：science.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="18"><span class="face front"><span class="ix">19</span>北极星离地平线的高度角，约等于当地的纬度：在上海看，它大约高 31 度；在克利夫兰看，大约高 41 度半。</span>
+      <span class="face back">我们俩总有一个要把头多抬高十度，看见的还是同一颗星。<small>来源：pwg.gsfc.nasa.gov</small></span></button>
+    <button class="card" aria-pressed="false" data-i="19"><span class="face front"><span class="ix">20</span>1994 年 7 月 16 日到 22 日，一颗早已碎成 20 多块的彗星，一块接一块撞上了木星。这是历史上第一次，NASA 有航天器在合适的位置，看着太阳系里两个天体相撞。</span>
+      <span class="face back">碎成二十多块，也要一块接一块地扑过去。我们见面不用这么拼，人完整到就行，航班晚点也不要紧。<small>来源：science.nasa.gov</small></span></button>
+  </div>
+</div></section>
+
+<style>
+.fin{text-align:left;background:radial-gradient(120% 80% at 80% 0%,#2a1650 0%,var(--night) 60%)}
+.fin .big{font-size:clamp(34px,6vw,72px);line-height:1.15;margin:14px 0 18px}
+.fin p{color:var(--muted);font-size:18px;max-width:32em;margin:0}
+.fin .again{display:inline-flex;align-items:center;min-height:48px;margin-top:28px;padding:0 22px;border-radius:999px;background:var(--comet);color:var(--night);text-decoration:none;font-weight:700}
+</style>
+<section class="band ch fin" id="end"><div class="wrap">
+  <p>最后一站</p>
+  <h2 class="big">彗星走得再远，<br>也会回来。<br>我也是。</h2>
+  <p>一个在上海，一个在克利夫兰。这颗彗星会一直飞，飞到不用再飞的那一天。</p>
+  <a class="again" href="#top">再看一遍</a>
+</div></section>
+
+<script>
+{
+  const cv = document.getElementById('sky');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, stars = [];
+  let s = 7;
+  const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const size = () => {
+    const b = cv.getBoundingClientRect();
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = b.width; H = b.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    s = 7; stars = [];
+    const n = Math.round(W * H / 2600);
+    for (let i = 0; i < n; i++) stars.push({ x: r() * W, y: r() * H * 0.8, r: r() < 0.08 ? 1.6 : 0.4 + r() * 0.9, p: r() * 6.28, a: 0.35 + r() * 0.65 });
+  };
+  // comet path: quadratic arc between the two skylines
+  const pt = t => {
+    const narrow = W < 700;
+    const x0 = W * (narrow ? 0.12 : 0.22), y0 = H * (narrow ? 0.74 : 0.62), x1 = W * (narrow ? 0.88 : 0.86), y1 = H * (narrow ? 0.72 : 0.58);
+    const cx = W * (narrow ? 0.5 : 0.64), cy = H * (narrow ? 0.36 : 0.02);
+    const u = 1 - t;
+    return { x: u * u * x0 + 2 * u * t * cx + t * t * x1, y: u * u * y0 + 2 * u * t * cy + t * t * y1 };
+  };
+  const draw = (ms) => {
+    ctx.clearRect(0, 0, W, H);
+    for (const st of stars) {
+      const tw = reduce ? 1 : 0.6 + 0.4 * Math.sin(ms / 900 + st.p);
+      ctx.globalAlpha = st.a * tw; ctx.fillStyle = '#fff2c9';
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // faint full route
+    ctx.setLineDash([2, 7]); ctx.strokeStyle = 'rgba(223,249,255,.22)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); for (let i = 0; i <= 60; i++) { const p = pt(i / 60); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } ctx.stroke(); ctx.setLineDash([]);
+    // back and forth: 0 -> 1 -> 0, eased
+    const period = 16000, ph = reduce ? 0.62 : (ms % period) / period;
+    const dir = ph < 0.5 ? 1 : -1;
+    const lin = ph < 0.5 ? ph * 2 : 2 - ph * 2;
+    const t = lin * lin * (3 - 2 * lin);
+    const head = pt(t);
+    for (let k = 28; k >= 1; k--) {
+      const tt = t - dir * k * 0.0065;
+      if (tt < 0 || tt > 1) continue;
+      const p = pt(tt), f = 1 - k / 28;
+      ctx.globalAlpha = 0.5 * f * f; ctx.fillStyle = '#dff9ff';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 1 + 6 * f, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    const g = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, 22);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(223,249,255,.9)'); g.addColorStop(1, 'rgba(223,249,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(head.x, head.y, 22, 0, 6.2832); ctx.fill();
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  size();
+  const ro = new ResizeObserver(() => { size(); if (reduce) draw(0); });
+  ro.observe(cv);
+  requestAnimationFrame(draw);
+
+  // letters: month tabs
+  const tabs = [...document.querySelectorAll('.mo')];
+  const show = i => {
+    tabs.forEach((b, j) => { b.setAttribute('aria-selected', String(i === j)); const p = document.getElementById('lt' + j); if (p) p.hidden = i !== j; });
+  };
+  tabs.forEach(b => b.addEventListener('click', () => show(+b.dataset.i)));
+  const tl = document.querySelector('.months');
+  if (tl) tl.addEventListener('keydown', e => {
+    const i = tabs.findIndex(b => b.getAttribute('aria-selected') === 'true');
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length; show(n); tabs[n].focus(); e.preventDefault(); }
+  });
+
+  // cards: flip
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true')));
+}
+</script>
+</body>
+</html>
