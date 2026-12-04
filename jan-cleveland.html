@@ -27,6 +27,12 @@ var HX=450,HY=232;      // comet head, base position: on the central axis above 
 var TVX=0,TVY=-372;     // tail vector: straight up
 var TL=Math.hypot(TVX,TVY),TUX=TVX/TL,TUY=TVY/TL;
 var MAMP=14;            // glide amplitude of the head (world units)
+/* the comet's travel: each loop the head sinks straight down the axis (its direction of motion, opposite the tail) by CDIST,
+   fading in high in the sky and fading out just above the museum's attic; its mirror image rises to meet it.
+   The phase is chosen so that the reduced-motion still keeps the head exactly where the picture was composed. */
+var CDIST=215,CTOP=130,CFADE=1/T;
+var CUS=((T*.36)%T)/T,CMS=MAMP*(.5-.5*Math.cos(TAU*CUS)),CPH=(HY+CMS-CTOP)/CDIST;
+function cometAt(u){var a=u-CUS+CPH;a-=Math.floor(a);var f=Math.min(a/CFADE,(1-a)/CFADE,1);f=f*f*(3-2*f);return {m:CMS+CDIST*(a-CPH),a:f}}
 var SAFE={x0:122,x1:778,y0:182,y1:922};
 var cv=document.getElementById('c'),ctx=cv.getContext('2d');
 var gv=document.getElementById('g'),vv=document.getElementById('v');
@@ -619,22 +625,23 @@ function drawIce(){
    g.fillStyle='rgba(206,210,240,.7)';g.beginPath();g.moveTo(x-w*.7+tl,y-h);g.lineTo(x+w*.6+tl,y-h*.9);g.lineTo(x+w*.4+tl,y-h*.6);g.lineTo(x-w*.6+tl,y-h*.7);g.closePath();g.fill()}}}
  ridge([[214,962],[262,950],[318,944],[372,926]],41);
  ridge([[590,968],[640,958],[700,946],[742,930]],43);
- // diffuse glow of the comet on the snow around the pool
+ // diffuse glow of the comet on the snow around its reflection: it moves with the comet, so it is drawn each frame (cometGlow)
  g.globalCompositeOperation='lighter';
- erad(g,470,890,300,120,0,[[0,'rgba(170,200,255,.06)'],[.6,'rgba(170,200,255,.02)'],[1,'rgba(170,200,255,0)']]);
  erad(g,450,800,420,40,0,[[0,'rgba(255,214,186,.04)'],[1,'rgba(255,214,186,0)']]);
  g.globalCompositeOperation='source-over';
  // the ice nearest the lens falls into shadow and frames the picture
  g.fillStyle=lin(g,0,940,0,Y1,[[0,'rgba(8,5,24,0)'],[1,'rgba(8,5,24,.34)']]);g.fillRect(X0,940,XW,Math.max(0,Y1-940));
  g.restore();
  // edges: where the water lies nearer the camera the ice shows its broken face (thicker sheet = taller face); a bright lip on top, a dark line in the water
- ICEPOLYS.forEach(function(P,pi){var N=waterNormals(P),thick=pi===0?1:[.55,.8,.5,.6,.9,.45][pi-1];
+ var NRM=ICEPOLYS.map(function(P){return waterNormals(P)});
+ function edges(g){ICEPOLYS.forEach(function(P,pi){var N=NRM[pi],thick=pi===0?1:[.55,.8,.5,.6,.9,.45][pi-1];
   for(var j=0;j<P.length;j++){var a=P[j],b=P[(j+1)%P.length],na=N[j];if(a[1]>Y1+20||!inView(a[0],20))continue;var dd=dpers(a[1]),th=(.5+1.5*dd)*thick*(.75+.5*Math.abs(Math.sin(j*.37)));
    if(na[1]>.25){g.fillStyle='rgba(132,142,200,.62)';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(b[0],b[1]+th);g.lineTo(a[0],a[1]+th);g.closePath();g.fill();
     g.fillStyle='rgba(40,40,96,.5)';g.fillRect(Math.min(a[0],b[0]),Math.max(a[1],b[1])+th*.55,Math.abs(b[0]-a[0])+.3,th*.45);
     g.fillStyle='rgba(6,4,22,.4)';g.fillRect(Math.min(a[0],b[0]),Math.max(a[1],b[1])+th,Math.abs(b[0]-a[0])+.3,.4+.5*dd)}}
   for(j=0;j<P.length;j++){var q0=P[j],q1=P[(j+1)%P.length];if(q0[1]>Y1+20||!inView(q0[0],20))continue;var al=N[j][1]>.25?.62:N[j][1]>-.2?.32:.14;g.strokeStyle='rgba(236,240,255,'+al+')';g.lineWidth=.65;g.beginPath();g.moveTo(q0[0],q0[1]);g.lineTo(q1[0],q1[1]);g.stroke()}
-  g.strokeStyle='rgba(6,4,22,.3)';g.lineWidth=1.1;g.beginPath();P.forEach(function(q,j){var dd=dpers(q[1]);var x2=q[0]+N[j][0]*1.4*dd,y2=q[1]+N[j][1]*1.4*dd;j?g.lineTo(x2,y2):g.moveTo(x2,y2)});g.closePath();g.stroke()});
+  g.strokeStyle='rgba(6,4,22,.3)';g.lineWidth=1.1;g.beginPath();P.forEach(function(q,j){var dd=dpers(q[1]);var x2=q[0]+N[j][0]*1.4*dd,y2=q[1]+N[j][1]*1.4*dd;j?g.lineTo(x2,y2):g.moveTo(x2,y2)});g.closePath();g.stroke()})}
+ edges(g);
  // thin skins of new ice on the water: grey, translucent, crazed with fine cracks
  THIN.forEach(function(T,ti){var P=roughen(T,900+ti*7,1.2);g.save();g.beginPath();P.forEach(function(q,j){j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();
   g.fillStyle='rgba(112,118,170,.26)';g.fill();g.clip();
@@ -648,16 +655,20 @@ function drawIce(){
   for(k=0;k<nk;k++){var aa=k/nk*TAU+(rf()-.5)*.3,rr2=.8+rf()*.28,px=fx+Math.cos(aa)*fw*rr2,py=fy+Math.sin(aa)*fh*rr2;if(isIce(px,py))ok=false;poly.push([px,py])}
   if(!ok)continue;for(k=0;k<floes.length;k++){var o2=floes[k];if(Math.abs(o2.x-fx)<(o2.w+fw)*.9&&Math.abs(o2.y-fy)<(o2.h+fh)*1.2){ok=false;break}}if(!ok)continue;
   floes.push({x:fx,y:fy,w:fw,h:fh,poly:poly,d:d})}
- floes.sort(function(a,b){return a.y-b.y}).forEach(function(f){var th=(.4+1.1*f.d)*(.6+f.w/(16*f.d+1)),P=f.poly;
+ floes.sort(function(a,b){return a.y-b.y});
+ function drawFloes(g){floes.forEach(function(f){var th=(.4+1.1*f.d)*(.6+f.w/(16*f.d+1)),P=f.poly;
   erad(g,f.x,f.y+th+f.h*.4,f.w*1.2,f.h*.6+.6,0,[[0,'rgba(4,3,18,.45)'],[1,'rgba(4,3,18,0)']]);
   g.fillStyle='rgba(104,112,170,.95)';g.beginPath();P.forEach(function(q,j){j?g.lineTo(q[0],q[1]+th):g.moveTo(q[0],q[1]+th)});g.closePath();g.fill();
   g.fillStyle='rgba(40,42,96,.9)';g.fillRect(f.x-f.w*.9,f.y+f.h*.5+th*.6,f.w*1.8,th*.5);
   g.fillStyle='rgba(168,170,214,.9)';g.beginPath();P.forEach(function(q,j){j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill();
   g.fillStyle='rgba(108,112,168,.55)';g.beginPath();g.ellipse(f.x+f.w*.06,f.y+f.h*.08,f.w*.62,f.h*.5,0,0,TAU);g.fill();
   erad(g,f.x-f.w*.2,f.y-f.h*.3,f.w*.5,f.h*.4,0,[[0,'rgba(226,230,252,.35)'],[1,'rgba(226,230,252,0)']]);
-  g.strokeStyle='rgba(236,240,255,.5)';g.lineWidth=.3+.25*f.d;g.beginPath();g.moveTo(P[P.length-1][0],P[P.length-1][1]);for(k=0;k<Math.ceil(P.length/2);k++)g.lineTo(P[k][0],P[k][1]);g.stroke()});
+  g.strokeStyle='rgba(236,240,255,.5)';g.lineWidth=.3+.25*f.d;g.beginPath();g.moveTo(P[P.length-1][0],P[P.length-1][1]);for(k=0;k<Math.ceil(P.length/2);k++)g.lineTo(P[k][0],P[k][1]);g.stroke()})}
+ drawFloes(g);
  g.fillStyle=lin(g,0,W0,0,W0+40,[[0,'rgba(176,156,214,.16)'],[1,'rgba(176,156,214,0)']]);g.fillRect(vx0-40,W0,vx1-vx0+80,40);
  Lice=I;
+ buildGlow(function(g){edges(g);THIN.forEach(function(T,ti){var P=roughen(T,900+ti*7,1.2),p=new Path2D();P.forEach(function(q,j){j?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1])});p.closePath();
+  g.fillStyle='rgba(112,118,170,.26)';g.fill(p);g.strokeStyle='rgba(210,218,255,.28)';g.lineWidth=.5;g.stroke(p)});drawFloes(g)});
  // small chips bobbing along the water's edge (animated)
  shards=[];var rs=mulberry(4545);
  for(i=0;i<400&&shards.length<34;i++){y=lerp(ICETOP,Y1,Math.pow(rs(),1.1));x=X0+rs()*XW;d=dpers(y);if(isIce(x,y)||iceDist(x,y)>10*d+3)continue;if(Math.hypot(x-450,(y-866)*2.2)<30)continue;
@@ -713,6 +724,29 @@ function buildComet(){
  COMR=m;
  return {c:c,bx0:bx0,by0:by0,by1:by1}
 }
+/* the comet's diffuse glow on the snow: a mask of the ice over the glow's reach along the whole path, dimmed by whatever drawIce lays over the glow
+   (the near-lens shadow, the edge lips and faces, the thin skins, the floes, replayed with destination-out), and a scratch canvas for one frame of it */
+var GLO=null;
+function buildGlow(over){
+ var lo=890-CDIST*(1-CPH)-122,hi=890+CDIST*CPH+122;
+ var x0=Math.floor((Math.max(168,vx0-2)-ox)*P),x1=Math.ceil((Math.min(772,vx1+2)-ox)*P),y0=Math.floor((Math.max(lo,W0)-oy)*P),y1=Math.ceil((Math.min(hi,vy1+12)-oy)*P);
+ GLO=null;if(x1<=x0||y1<=y0)return;
+ var mc=document.createElement('canvas');mc.width=x1-x0;mc.height=y1-y0;var g=mc.getContext('2d');g.setTransform(P,0,0,P,-ox*P-x0,-oy*P-y0);
+ g.fillStyle='#fff';g.fill(ICEPATH,'evenodd');
+ g.globalCompositeOperation='destination-out';g.fillStyle=lin(g,0,940,0,vy1+12,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.34)']]);g.fillRect(vx0-60,940,vx1-vx0+120,Math.max(0,vy1+12-940));
+ over(g);
+ var sc=document.createElement('canvas');sc.width=mc.width;sc.height=Math.min(mc.height,Math.ceil(244*P)+2);
+ GLO={m:mc,s:sc,x0:x0,y0:y0}}
+function cometGlow(m,ca){if(!GLO||ca<=0)return;
+ // the glow is so soft (about 0.1 colour level per world unit) that it steps in whole world units and 1/64 alpha steps, recomposed only when one of them changes
+ var q=Math.round(m-CMS),aq=Math.round(ca*64)/64,S=GLO.s,key=q+'|'+aq;
+ if(GLO.k!==key){GLO.k=key;
+  var gy=890-q,g=S.getContext('2d'),sy=Math.max(GLO.y0,Math.min(GLO.y0+GLO.m.height-S.height,Math.floor((gy-122-oy)*P)));GLO.sy=sy;
+  g.globalCompositeOperation='source-over';g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S.width,S.height);
+  g.setTransform(P,0,0,P,-ox*P-GLO.x0,-oy*P-sy);
+  erad(g,470,gy,300,120,0,[[0,'rgba(170,200,255,'+(.06*aq).toFixed(4)+')'],[.6,'rgba(170,200,255,'+(.02*aq).toFixed(4)+')'],[1,'rgba(170,200,255,0)']]);
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(GLO.m,0,sy-GLO.y0,S.width,S.height,0,0,S.width,S.height)}
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.drawImage(S,GLO.x0,GLO.sy);ctx.globalCompositeOperation='source-over'}
 function buildFlake(){var R=6*P,c=document.createElement('canvas');c.width=c.height=Math.ceil(R*2);var g=c.getContext('2d');
  var gr=g.createRadialGradient(R,R,0,R,R,R);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(240,242,255,.6)');gr.addColorStop(1,'rgba(230,232,255,0)');g.fillStyle=gr;g.fillRect(0,0,R*2,R*2);return c}
 function buildFlakes(){flakes=[];var r=mulberry(1313),vw=vx1-vx0,vh=vy1-vy0;
@@ -738,7 +772,7 @@ function build(){
 /* ===== per-frame ===== */
 function frame(t){
  var u=(t%T)/T,i,k,x,y,d;
- var m=MAMP*(.5-.5*Math.cos(TAU*u)),cdx=-TUX*m,cdy=-TUY*m;
+ var cm=cometAt(u),m=cm.m,ca=cm.a,cdx=-TUX*m,cdy=-TUY*m;
  var env=.5-.5*Math.cos(TAU*u);
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.drawImage(Lsky.c,0,Lsky.py);
@@ -748,10 +782,10 @@ function frame(t){
   if(st.r>1.25){ctx.fillStyle=rgba(st.c,a*.35);ctx.fillRect(st.x-st.r*3.2,st.y-.18,st.r*6.4,.36);ctx.fillRect(st.x-.18,st.y-st.r*3.2,.36,st.r*6.4)}}
  // comet
  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';
- ctx.drawImage(COM.c,(COM.bx0+cdx-ox)*P,(COM.by0+cdy-oy)*P);
+ if(ca>0){ctx.globalAlpha=ca;ctx.drawImage(COM.c,(COM.bx0+cdx-ox)*P,(COM.by0+cdy-oy)*P);ctx.globalAlpha=1}
  toWorld(ctx);
  var hx0=HX+cdx,hy0=HY+cdy;
- for(k=0;k<3;k++){var uu=(u*2+k/3)%1;var p0=TL*(.04+.9*uu),al=.22*Math.sin(Math.PI*uu);var lo=(k-1)*3.2;
+ for(k=0;k<3&&ca>0;k++){var uu=(u*2+k/3)%1;var p0=TL*(.04+.9*uu),al=.22*Math.sin(Math.PI*uu)*ca;var lo=(k-1)*3.2;
   var sx=hx0+TUX*p0-TUY*lo,sy=hy0+TUY*p0+TUX*lo;var gr=ctx.createLinearGradient(sx-TUX*28,sy-TUY*28,sx+TUX*28,sy+TUY*28);
   gr.addColorStop(0,'rgba(210,244,255,0)');gr.addColorStop(.5,'rgba(210,244,255,'+al.toFixed(3)+')');gr.addColorStop(1,'rgba(210,244,255,0)');
   ctx.strokeStyle=gr;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(sx-TUX*28,sy-TUY*28);ctx.lineTo(sx+TUX*28,sy+TUY*28);ctx.stroke()}
@@ -775,16 +809,16 @@ function frame(t){
    if(env>.08&&(i%3===1)){toWorld(ctx);ctx.fillStyle='rgba(8,6,26,'+(.5*env*(.4+hsh*.6)).toFixed(3)+')';var sl=tw*(.16+.28*hsh);ctx.beginPath();ctx.ellipse(xe+sd*(4+hsh*10+sl),y+2.8,sl,.3+.3*d,0,0,TAU);ctx.fill();ctx.setTransform(1,0,0,1,0,0)}}}
  // the comet's mirror image in the still water, broken by the same ripples
  var hx=HX+cdx,hy=HY+cdy,RT=2*W0-COM.by1-cdy,RH=COM.by1-COM.by0;
- ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6;
- for(y=Math.max(W0+1,RT);y<Math.min(Y1,RT+RH);y+=hs){hs=2;spy=(y-oy)*P;if(spy+hs*P<0||spy>PH)continue;
+ ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6*ca;
+ for(y=Math.max(W0+1,RT);ca>0&&y<Math.min(Y1,RT+RH);y+=hs){hs=2;spy=(y-oy)*P;if(spy+hs*P<0||spy>PH)continue;
   var r0=Math.round(spy),r1=Math.round((y+hs-oy)*P),sy=r0-Math.round((RT-oy)*P),brk=env*env*(.5+Math.min(1,dpers(y)))*(1.1*Math.sin(y*.45+TAU*u*4)+.35*Math.sin(y*1.3-TAU*u*6));if(r1>r0&&sy>=0)ctx.drawImage(COMR,0,sy,COMR.width,r1-r0,Math.round((COM.bx0-ox+rip(y)+brk)*P),r0,COMR.width,r1-r0)}
  ctx.globalAlpha=1;
  toWorld(ctx);
  var rx=hx,ryy=2*W0-hy;
  ctx.save();ctx.beginPath();ctx.rect(vx0-10,W0+1,vx1-vx0+20,Y1-W0-1);ctx.clip();
- for(k=1;k<22;k++){var tx=rx+TUX*k*8.5,ty=ryy-TUY*k*8.5;if(ty>Y1-1)break;var fa=(1-k/22);var wv2=(2.4+3*Math.abs(Math.sin(k*1.9+TAU*u*2)))*fa+1;
-  ctx.fillStyle='rgba(205,238,255,'+(.10*fa*(.55+.45*Math.sin(TAU*u*3+k*1.3))).toFixed(3)+')';ctx.beginPath();ctx.ellipse(tx+Math.sin(k+TAU*u)*1.2,ty,wv2,.45,0,0,TAU);ctx.fill()}
- for(k=1;k<7;k++){y=ryy+k*4.1;if(y>Y1-2)continue;var f=1-Math.abs(k-2)/6;var wv=(5+9*Math.abs(Math.sin(k*1.7+TAU*u*3)))*f;var aa=(.06+.12*Math.abs(Math.sin(k*2.3-TAU*u*2)))*f;
+ for(k=1;k<22&&ca>0;k++){var tx=rx+TUX*k*8.5,ty=ryy-TUY*k*8.5;if(ty>Y1-1)break;var fa=(1-k/22);var wv2=(2.4+3*Math.abs(Math.sin(k*1.9+TAU*u*2)))*fa+1;
+  ctx.fillStyle='rgba(205,238,255,'+(.10*fa*(.55+.45*Math.sin(TAU*u*3+k*1.3))*ca).toFixed(3)+')';ctx.beginPath();ctx.ellipse(tx+Math.sin(k+TAU*u)*1.2,ty,wv2,.45,0,0,TAU);ctx.fill()}
+ for(k=1;k<7&&ca>0;k++){y=ryy+k*4.1;if(y>Y1-2)continue;var f=1-Math.abs(k-2)/6;var wv=(5+9*Math.abs(Math.sin(k*1.7+TAU*u*3)))*f;var aa=(.06+.12*Math.abs(Math.sin(k*2.3-TAU*u*2)))*f*ca;
   ctx.fillStyle='rgba(225,248,255,'+aa.toFixed(3)+')';ctx.beginPath();ctx.ellipse(rx+Math.sin(k+TAU*u*2)*1.5,y,wv/2,.55,0,0,TAU);ctx.fill()}
  ctx.restore();
  // lamp glints
@@ -794,6 +828,7 @@ function frame(t){
  ctx.globalCompositeOperation='source-over';
  ctx.setTransform(1,0,0,1,0,0);
  ctx.drawImage(Lice.c,0,Lice.py);
+ cometGlow(m,ca);
  // floating shards
  toWorld(ctx);
  for(i=0;i<shards.length;i++){var sh=shards[i];var bx=sh.x+(.4+2.2*env)*sh.d*Math.sin(TAU*u*sh.k+sh.ph)-sh.sd*env*2.2*sh.d,by=sh.y+.25*Math.sin(TAU*u*2+sh.ph);

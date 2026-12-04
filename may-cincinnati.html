@@ -183,21 +183,22 @@ function buildComet(){
   g.fillStyle='#fff';g.beginPath();g.arc(0,0,3.2,0,TAU);g.fill();
   return{c,x0,y0,k};
 }
-const CP0=[240,352],CP1=[186,318],CLIFE=1.12;
+/* the head travels along its own axis, away from the tail (down-left), at constant speed;
+   it passes the approved still position exactly at STILL_T, fades in at the start of the loop
+   and fades out (slipping behind the left tree) at the end */
+const C_Q0=STILL_T/T/1.12,CP_STILL=[lerp(240,186,C_Q0),lerp(352,318,C_Q0)];
+const C_DIR=[-Math.cos(COMET_ANG),-Math.sin(COMET_ANG)],C_SPEED=16,C_FADE=1.2;
 function drawComet(g,t){
-  const p=(t%T)/T;
-  for(const u of[p,p+1]){
-    if(u>CLIFE)continue;
-    const a=sstep(0,.13,u)*(1-sstep(1,CLIFE,u));if(a<=0.002)continue;
-    const q=u/CLIFE;const x=lerp(CP0[0],CP1[0],q),y=lerp(CP0[1],CP1[1],q);
-    const sp=L.comet;
-    g.save();g.translate(x,y);g.rotate(COMET_ANG);g.globalAlpha=a;
-    g.drawImage(sp.c,sp.x0,sp.y0,sp.c.width/sp.k,sp.c.height/sp.k);
-    // living core shimmer
-    const sh=.85+.15*Math.sin(TAU*(t/T)*7+u*3);
-    g.globalCompositeOperation='lighter';radial(g,0,0,16,[230,250,255],.35*sh);
-    g.restore();
-  }
+  const tt=t%T,u=tt/T;
+  const a=sstep(0,C_FADE,tt)*(1-sstep(T-C_FADE,T,tt));if(a<=0.002)return;
+  const d=(tt-STILL_T)*C_SPEED;const x=CP_STILL[0]+C_DIR[0]*d,y=CP_STILL[1]+C_DIR[1]*d;
+  const sp=L.comet;
+  g.save();g.translate(x,y);g.rotate(COMET_ANG);g.globalAlpha=a;
+  g.drawImage(sp.c,sp.x0,sp.y0,sp.c.width/sp.k,sp.c.height/sp.k);
+  // living core shimmer
+  const sh=.85+.15*Math.sin(TAU*(t/T)*7+u*3);
+  g.globalCompositeOperation='lighter';radial(g,0,0,16,[230,250,255],.35*sh);
+  g.restore();
 }
 
 /* =====================================================================

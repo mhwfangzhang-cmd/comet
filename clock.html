@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>我们的二十四小时</title>
+<title>两地的二十四小时</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+SC:wght@500;700&display=swap" media="print" onload="this.media='all'">
@@ -221,8 +221,8 @@ p,li{text-wrap:pretty}
   </div>
 
   <header class="head">
-    <h1>我们的二十四小时</h1>
-    <p class="sub">外圈是<span class="s">上海</span>，内圈是<span class="c">克利夫兰</span>，亮的一段是白天。两圈中间亮起来的地方，是我们都醒着的时候；彗星指着此刻。</p>
+    <h1>两地的二十四小时</h1>
+    <p class="sub">外圈是<span class="s">上海</span>，内圈是<span class="c">克利夫兰</span>，亮的一段是白天。两圈中间亮起来的部分，是两地都醒着的时段；彗星指着此刻。</p>
     <p class="legendM">外圈<span class="s">上海</span> · 内圈<span class="c">克利夫兰</span> · 彗星指着此刻</p>
   </header>
 
@@ -233,7 +233,6 @@ p,li{text-wrap:pretty}
       <p class="dateline" id="dateline"></p>
     </div>
     <h2 class="big" id="big"></h2>
-    <p class="tender" id="tender"></p>
     <p class="nowline" id="nowline"></p>
     <ul class="wins" id="wins"></ul>
     <div class="sliders">
@@ -605,21 +604,8 @@ function sunPhrase(c){
   if (n < c.set - 60) return ['太阳在天上，' + hs(c.set) + ' 落山。', '太阳在天上'];
   if (n < c.set) return ['太阳快下山了，' + hs(c.set) + ' 落。', '太阳快下山了'];
   if (n < c.dusk) return ['太阳 ' + hs(c.set) + ' 刚落山，天边还亮着一点。', '天刚黑'];
-  if (n >= 22*60) return ['夜深了，太阳 ' + hs(c.set) + ' 就下班了。', '夜深了'];
-  return ['天黑了，太阳 ' + hs(c.set) + ' 就下班了。', '天黑了'];
-}
-/* 同时醒着的时长 → 一句具体的话 */
-function tenderLine(tot){
-  if (tot === 0) return '那就让彗星值夜班，把晚安送成早安。';
-  if (tot >= 1440) return '……也要记得睡一会儿。';
-  if (tot < 30) return '只够问一句“在吗”，再答一句“在”。';
-  if (tot < 60) return '够说一声早安，再说一声晚安。';
-  if (tot < 120) return '够打一通电话，把今天从头讲一遍。';
-  if (tot < 180) return '够一起看完一部电影，再争一争结局。';
-  if (tot < 300) return '够陪你吃顿饭，再走一段回家的路。';
-  if (tot < 480) return '够把今天的小事，一件一件讲给你听。';
-  if (tot < 720) return '够说很多很多废话，我们最擅长的那种。';
-  return '快赶上住在同一个时区了。';
+  if (n >= 22*60) return ['夜深了，太阳 ' + hs(c.set) + ' 已经落山。', '夜深了'];
+  return ['天黑了，太阳 ' + hs(c.set) + ' 已经落山。', '天黑了'];
 }
 /* 大字那一行始终一行：放不下就略微缩小字号，实在太窄才允许换行 */
 function fitBig(){
@@ -654,18 +640,17 @@ function updateText(){
   var ps = M.c.sh.p, pc = M.c.cle.p;
   $('#dateline').textContent = (ps.d !== pc.d) ? ('上海已经翻到 ' + ps.m + ' 月 ' + ps.d + ' 日，克利夫兰还在 ' + pc.m + ' 月 ' + pc.d + ' 日。') : ('两边今天都是 ' + ps.m + ' 月 ' + ps.d + ' 日。');
   var big = $('#big'), nl = $('#nowline');
-  if (M.tot === 0) big.innerHTML = '这样的话，我们醒着的时间刚好错开。';
-  else if (M.tot >= 1440) big.innerHTML = '每天 <em>24 小时</em>，我们都同时醒着。';
-  else big.innerHTML = '每天有 <em>' + dur(M.tot) + '</em>，我们同时醒着。';
-  $('#tender').textContent = tenderLine(M.tot);
+  if (M.tot === 0) big.innerHTML = '按这样的作息，两地醒着的时间完全错开。';
+  else if (M.tot >= 1440) big.innerHTML = '每天 <em>24 小时</em>，两地都同时醒着。';
+  else big.innerHTML = '每天有 <em>' + dur(M.tot) + '</em>，两地同时醒着。';
   var nowI = Math.floor(M.c.sh.nowMin) % 1440, k2;
   var aS = M.mS[nowI], aC = M.mC[nowI];
-  var who = (!aS && !aC) ? '两边这会儿都该睡着了，晚安。' : (!aS ? '上海那边这会儿该睡着了，小声点。' : (!aC ? '克利夫兰那边这会儿该睡着了，小声点。' : ''));
-  if (M.tot >= 1440) nl.textContent = '此刻我们都醒着。';
+  var who = (!aS && !aC) ? '此刻两地都在睡觉时间。' : (!aS ? '此刻上海在睡觉时间。' : (!aC ? '此刻克利夫兰在睡觉时间。' : ''));
+  if (M.tot >= 1440) nl.textContent = '此刻两地都醒着。';
   else if (M.tot === 0) nl.textContent = who;
   else if (M.both[nowI]){
     for (k2 = 0; k2 < 1440 && M.both[(nowI + k2) % 1440]; k2++);
-    nl.innerHTML = '此刻我们都醒着，正好说说话。<span class="nb">这一段还有 ' + dur(k2) + '。</span>';
+    nl.innerHTML = '此刻两地都醒着。<span class="nb">这一段还有 ' + dur(k2) + '。</span>';
   } else {
     for (k2 = 0; k2 < 1440 && !M.both[(nowI + k2) % 1440]; k2++);
     nl.innerHTML = who + '<span class="nb">下一段同时醒着，' + dur(k2) + '后开始。</span>';
@@ -680,7 +665,7 @@ function updateText(){
   wl.innerHTML = html;
   refine();
   var dh = M.diff/60;
-  $('#note').textContent = '圆点可以拖，换成我们真实的作息。日出日落用 NOAA 的太阳位置算法，按两地经纬度和当天日期算出；时间跟着两地真实时区走。此刻两地相差 ' + dh + ' 小时' +
+  $('#note').textContent = '拖动圆点可以调整两地的作息。日出日落用 NOAA 的太阳位置算法，按两地经纬度和当天日期算出；时间跟着两地真实时区走。此刻两地相差 ' + dh + ' 小时' +
     (dh === 13 ? '，克利夫兰过夏令时的那几个月是 12 小时。' : '，等克利夫兰回到冬令时会变成 13 小时。');
 }
 

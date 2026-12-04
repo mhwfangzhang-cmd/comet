@@ -1382,7 +1382,12 @@ function buildStatic(done){
 /* ============================================================
    DYNAMIC
    ============================================================ */
-const COMET_A={x:632,y:200},COMET_B={x:556,y:234},COMET_ANG=-.39;
+// the head travels straight along its own axis (away from the tail), COMET_RUN world units per loop
+// (≈25% of the 900-wide frame); anchored so that at STILL_T it sits exactly where the approved still has it
+const COMET_ANG=-.39,COMET_RUN=230,COMET_STILL={x:632-76*5/14,y:200+34*5/14};
+const COMET_DIR={x:-Math.cos(COMET_ANG),y:-Math.sin(COMET_ANG)};
+const COMET_A={x:COMET_STILL.x-COMET_DIR.x*COMET_RUN*STILL_T/T,y:COMET_STILL.y-COMET_DIR.y*COMET_RUN*STILL_T/T};
+const COMET_B={x:COMET_A.x+COMET_DIR.x*COMET_RUN,y:COMET_A.y+COMET_DIR.y*COMET_RUN};
 function cometState(t){
   const p=t/T;const x=lerp(COMET_A.x,COMET_B.x,p),y=lerp(COMET_A.y,COMET_B.y,p);
   const fin=smooth(0,1.1,t),fout=1-smooth(T-1.25,T-.02,t);
@@ -1450,7 +1455,7 @@ function drawFrame(t){
     // comet seen through the cola: inverted, compressed, reddened (a soft ember)
     const c=cometState(t);
     if(c.a>.01){const rx_=CX-(c.x-CX)*.42+14,ry_=548+(c.y-200)*.25;
-      ctx3.save();ctx3.globalCompositeOperation='lighter';
+      ctx3.save();liquidPath(ctx3);ctx3.clip();ctx3.globalCompositeOperation='lighter';
       eglow(ctx3,rx_-12,ry_-5,28*c.stretch,3.2,'#c84a20',.22*c.a,.39);
       eglow(ctx3,rx_,ry_,13,6,'#ff7a40',.32*c.a);
       eglow(ctx3,rx_,ry_,4,2.6,'#ffd2a8',.5*c.a);
@@ -1492,12 +1497,14 @@ function drawFrame(t){
 
 function cometOnGlass(ctx,c){
   const TH0=-.56,Y0=606,SK=.0019,SV=.12,ca=Math.cos(COMET_ANG),sa=Math.sin(COMET_ANG);
-  const map=(wx,wy)=>{const th=TH0-(wx-594)*SK,y=Y0+(wy-217)*SV,r=rxOut(y),k=kP(y);return[CX+Math.sin(th)*r,y+r*k*(Math.cos(th)-Math.cos(TH0)),Math.cos(th)];};
+  // the whole mirrored comet slides round the wall with the real one (a little extra travel so it reads; unchanged at STILL_T)
+  const slide=-(c.x-COMET_STILL.x)*SK*.6;
+  const map=(wx,wy)=>{const th=TH0-(wx-594)*SK+slide,y=Y0+(wy-217)*SV,r=rxOut(y),k=kP(y);return[CX+Math.sin(th)*r,y+r*k*(Math.cos(th)-Math.cos(TH0)),Math.cos(th)];};
   const L=470*c.stretch,N=20,pts=[];
   for(let i=0;i<=N;i++){const t=i/N;pts.push(map(c.x+ca*L*t,c.y+sa*L*t));}
   const dust=[];for(let i=0;i<=N;i++){const t=i/N;dust.push(map(c.x+ca*L*.8*t,c.y+sa*L*.8*t+t*t*70));}
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
-  const run=(P,w0,col,a0)=>{for(let i=0;i<N;i++){const t=i/N,p=P[i],q=P[i+1];const f=Math.pow(1-t,1.4)*Math.min(p[2],1);
+  const run=(P,w0,col,a0)=>{for(let i=0;i<N;i++){const t=i/N,p=P[i],q=P[i+1];const f=Math.pow(1-t,1.4)*clamp(p[2],0,1);
       ctx.globalAlpha=c.a*a0*f;ctx.strokeStyle=col;ctx.lineWidth=Math.max(.15,w0*(1-t*.8)*(.5+.5*p[2]));ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();}};
   run(dust,3.4,'rgba(255,214,180,1)',.14);
   run(pts,4.6,'rgba(170,220,255,1)',.18);

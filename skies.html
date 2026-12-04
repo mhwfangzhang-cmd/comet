@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>此刻你们头顶的星空</title>
+<title>此刻两地头顶的星空</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -98,8 +98,8 @@ button:disabled{opacity:.35;cursor:default}
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <header>
-  <h1>此刻你们头顶的星空</h1>
-  <p class="sub"><span class="d">左边是上海，右边是克利夫兰。</span>同一批星星，先路过一座城的夜空，再去另一座<span class="m">。</span><span class="d">——像那颗彗星一样。</span></p>
+  <h1>此刻两地头顶的星空</h1>
+  <p class="sub"><span class="d">左边是上海，右边是克利夫兰。</span>同一批星星，会先后经过两座城的夜空。</p>
 </header>
 <main>
   <section class="city" id="c0"><div class="sky"><canvas role="img" aria-label="上海此刻的全天星图"></canvas><canvas class="fx" aria-hidden="true"></canvas></div><div class="info"></div></section>
@@ -385,11 +385,11 @@ function pickShared(lsts){
 
 /* 星座在某城的位置，用主体亮星的中心来描述 */
 function where(id,c,lst){var cen=MCEN[id],aa=A.altaz(cen[0],cen[1],lst,c.lat),ha=n360(lst-cen[0]),dir=dirName(aa[1]);
-  if(CMIN[id]>90-c.lat+3)return{k:'circ',t:'在'+dir+'边绕着北极星慢慢转'};
+  if(CMIN[id]>90-c.lat+3)return{k:'circ',t:'在'+dir+'边绕北极星转动'};
   if(aa[0]>65)return{k:'top',t:'几乎就在头顶'};
   if(ha<15||ha>345)return{k:'mer',t:'正挂在'+dir+'方最高处'};
-  if(ha>180)return aa[0]<25?{k:'rise',dir:dir,t:'刚从'+dir+'边升起来'}:{k:'up',t:'正往'+dir+'方的高处爬'};
-  return aa[0]<25?{k:'set',dir:dir,t:'在'+dir+'边快要落下'}:{k:'down',t:'正慢慢往'+dir+'边沉'}}
+  if(ha>180)return aa[0]<25?{k:'rise',dir:dir,t:'刚从'+dir+'边升起来'}:{k:'up',t:'正在'+dir+'方升高'};
+  return aa[0]<25?{k:'set',dir:dir,t:'在'+dir+'边快要落下'}:{k:'down',t:'正在向'+dir+'边落下'}}
 
 /* ---------- 绘制一张星图 ---------- */
 function drawSky(k,E,L,hl,ms){
@@ -530,10 +530,10 @@ function drawMoon(ctx,x,y,r,k,ang){ctx.save();ctx.translate(x,y);ctx.rotate(ang)
 
 /* ---------- 文案 ---------- */
 function statusText(sAlt,rising,hour){
-  if(sAlt>0)return'白天，星星都在，只是被阳光藏起来了';
-  if(sAlt>-6)return rising?'天快亮了，最亮的几颗还没走':'天刚擦黑，最亮的几颗先出来';
-  if(sAlt>-12)return rising?'天边开始发白，亮星还在':'暮色正浓，亮星都出来了';
-  return(+hour<5)?'夜深了，星星正多':'天黑透了，抬头先找最亮的那几颗'}
+  if(sAlt>0)return'白天，阳光太亮，看不到星星';
+  if(sAlt>-6)return rising?'天快亮了，只剩最亮的几颗星':'天刚黑，最亮的几颗星先出现';
+  if(sAlt>-12)return rising?'天边开始发白，亮星还看得见':'天色渐暗，亮星都已出现';
+  return(+hour<5)?'夜深了，星星都能看见':'天已黑透，星星都能看见'}
 function ch(t){return t.split(/(?<=[，：、）])/).map(function(x){return'<span class="ch">'+x+'</span>'}).join('')}
 function infoHTML(k,E,L,ms){var c=CITIES[k],o=parts(ms,c.tz),rising=sunAltAt(ms+6e5,c)>L.sun[0];
   var ph=E.phase,pn=phaseName(ph.elong),pct=Math.round(ph.k*100),moon;
@@ -549,7 +549,7 @@ function sharedHTML(hl,Ls){if(!hl)return'';
   var w=[where(hl,CITIES[0],Ls[0].lst),where(hl,CITIES[1],Ls[1].lst)],when=offset?'那时':'此刻',
     nm='<b>'+CZH[hl]+'</b>'+(AKA[hl]?'<span class="aka">（也叫'+AKA[hl]+'）</span>':''),t;
   var up=w[0].k==='rise'&&w[1].k==='set'?0:w[1].k==='rise'&&w[0].k==='set'?1:-1;
-  if(up>=0)t=nm+when+'正从'+CITIES[1-up].name+'的'+w[1-up].dir+'边落下，同时从'+CITIES[up].name+'的'+w[up].dir+'边升起——一座城送它走，另一座城接它来。';
+  if(up>=0)t=nm+when+'正从'+CITIES[1-up].name+'的'+w[1-up].dir+'边落下，同时从'+CITIES[up].name+'的'+w[up].dir+'边升起。';
   else t='两座城'+when+'都挂着'+nm+'：上海那边'+w[0].t+'，克利夫兰那边'+w[1].t+'。';
   var lit=[0,1].filter(function(k){return Ls[k].sun[0]>-6});
   if(lit.length===1)t+='<span class="lit">（'+CITIES[lit[0]].name+'天还亮，得等天黑。）</span>';
@@ -573,9 +573,9 @@ function drawBands(){var ctx=bands.getContext('2d'),w=bands.width/DPR,h=bands.he
 function bothHTML(){var n=samples.length,st=-1,en=-1;for(var i=0;i<n;i++){var d=samples[i][0]<-6&&samples[i][1]<-6;if(d&&st<0)st=i;if(!d&&st>=0){en=i;break}}
   if(st<0)return'接下来 24 小时，两座城的夜晚刚好错开。';if(en<0)en=n-1;
   var t0=now+st*3e5,t1=now+en*3e5;
-  if(st===0){var left=en*5,lh=Math.floor(left/60),lm=left%60;return'此刻两座城都在夜里，这段一起的夜还剩 '+(lh?lh+' 小时':'')+(lh&&lm?' ':'')+(lm?lm+' 分钟':'')+'。'}
+  if(st===0){var left=en*5,lh=Math.floor(left/60),lm=left%60;return'此刻两座城都在夜里，还会持续 '+(lh?lh+' 小时':'')+(lh&&lm?' ':'')+(lm?lm+' 分钟':'')+'。'}
   function span(k,long){var tz=CITIES[k].tz;return CITIES[k].name+(long?'的'+dayPart(parts(t0,tz).hour)+' ':' ')+hm(t0,tz)+'–'+hm(t1,tz)}
-  return'<span class="d">两座城下一次一起在夜里：'+span(0,1)+'，也就是'+span(1,1)+'。</span><span class="m">下次一起天黑：'+span(0)+' · '+span(1)+'</span>'}
+  return'<span class="d">两座城下一次同时在夜里：'+span(0,1)+'，也就是'+span(1,1)+'。</span><span class="m">下次同时天黑：'+span(0)+' · '+span(1)+'</span>'}
 function offText(m){var h=Math.floor(m/60),mm=m%60;return(h?h+' 小时':'')+(h&&mm?' ':'')+(mm?mm+' 分':'')+'后'}
 
 /* ---------- 主渲染 ---------- */

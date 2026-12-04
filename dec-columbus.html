@@ -765,20 +765,31 @@ function cometPos(ph){
   var mx=-Math.cos(CM.ang),my=-Math.sin(CM.ang),px=-Math.sin(CM.ang),py=Math.cos(CM.ang);
   return [CM.x+mx*d+px*e,CM.y+my*d+py*e];
 }
-function comet(ph){
-  var p=cometPos(ph),a=TAU*ph;
+// In motion the comet sails straight along its own line of flight, away from the radiant (so the tail keeps
+// pointing home), passing its composed spot CM on the way; it fades in at the start of the loop and out at the end,
+// so the wrap is never seen.  s = distance of the head from the radiant (CM sits at s = 310.6).
+var CTRAV={s0:215,s1:465,fi:1.2,fo:1.2};
+function cometTravel(tt){
+  var s=lerp(CTRAV.s0,CTRAV.s1,tt/T);
+  return [RAD.x-Math.cos(CM.ang)*s,RAD.y-Math.sin(CM.ang)*s,sstep(0,CTRAV.fi,tt)*(1-sstep(T-CTRAV.fo,T,tt))];
+}
+function comet(ph,still){
+  var p=still?cometPos(ph):cometTravel(ph*T),a=TAU*ph,ca=still?1:p[2];
+  if(ca<=0)return;
+  ctx.globalAlpha=ca;
   ctx.drawImage(CS.rot,p[0]+CS.rx,p[1]+CS.ry,CS.rw,CS.rh);
+  ctx.globalAlpha=1;
   ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(CM.ang);
   // knots of plasma flowing out along the ion tail
   for(var i=0;i<6;i++){
     var q=(ph*4+i/6)%1,u=14+q*290,al=Math.sin(Math.PI*Math.pow(q,.7))*(1-q*.55)*.42,len=10+q*36,w=2.2+q*5;
     var off=Math.sin(q*7+i*1.9)*(1+q*3);
-    ctx.globalAlpha=al;ctx.drawImage(SPR.glow,u-len/2,off-w/2,len,w);
-    ctx.globalAlpha=al*.6;ctx.drawImage(SPR.glow,u-len*.25,off-w*.25,len*.5,w*.5);
+    ctx.globalAlpha=al*ca;ctx.drawImage(SPR.glow,u-len/2,off-w/2,len,w);
+    ctx.globalAlpha=al*.6*ca;ctx.drawImage(SPR.glow,u-len*.25,off-w*.25,len*.5,w*.5);
   }
   ctx.globalAlpha=1;
   var pulse=.5+.5*Math.sin(a*3);
-  var gs=22+pulse*4;ctx.globalAlpha=.35+.12*pulse;ctx.drawImage(SPR.glow,-gs,-gs,gs*2,gs*2);ctx.globalAlpha=1;
+  var gs=22+pulse*4;ctx.globalAlpha=(.35+.12*pulse)*ca;ctx.drawImage(SPR.glow,-gs,-gs,gs*2,gs*2);ctx.globalAlpha=1;
   ctx.restore();
 }
 function windows(t){
@@ -887,7 +898,7 @@ function frame(t,still){
   twinkles(ph);
   ctx.globalCompositeOperation='lighter';
   if(still)meteorsStill();else meteors(tt);
-  comet(ph);
+  comet(ph,still);
   ctx.globalCompositeOperation='source-over';
   ctx.setTransform(1,0,0,1,0,0);
   ctx.drawImage(L1,Math.sin(TAU*ph)*7*k,oy*dpr+L1.y0*k);

@@ -71,7 +71,7 @@ a{color:var(--comet)}
 @media(max-width:700px){.frame.wide,.frame.tall{aspect-ratio:auto;height:min(86svh,760px);min-height:560px}.head{grid-template-columns:minmax(0,1fr)}.head .full{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}}
 
 /* route map */
-.atlas{margin:0 0 clamp(56px,7vw,96px)}
+.atlas{margin:0 0 clamp(36px,4.5vw,60px)}
 .mapbox{position:relative;border-radius:20px;background:radial-gradient(120% 90% at 30% 0%,#1c1140 0%,#120b26 60%);border:1px solid var(--rule);padding:clamp(10px,1.6vw,22px);box-shadow:0 40px 80px -50px #000}
 #rmap{display:block;width:100%;height:auto;overflow:visible;will-change:transform}
 #rm-cv{position:absolute;pointer-events:none}
@@ -98,8 +98,6 @@ a{color:var(--comet)}
 .chip:hover{background:rgba(255,255,255,.06);color:var(--ink)}
 .chip:focus-visible{outline:2px solid var(--comet);outline-offset:2px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--night);border-color:var(--ink)}.chip[aria-pressed=true] b{color:var(--night)}
-.mfoot{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;margin:14px 2px 0;font-size:14px;color:var(--muted)}
-.mfoot span:first-child{font-family:var(--serif);font-size:16px;color:#d6cdee}
 @media(max-width:760px){
   .mapbox{margin:0 calc(-1 * max(4vw,16px) + 6px);border-radius:16px;padding:8px}
   .mcap{position:static;margin:10px 4px 2px;background:none;border:0;padding:4px 6px;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -109,11 +107,19 @@ a{color:var(--comet)}
 }
 
 /* postcards */
-.cards{display:flex;flex-direction:column;gap:clamp(56px,7vw,96px)}
-.pcard{scroll-margin-top:10px}
+.stage{position:relative;outline:none}
+.deck{display:grid}
+.deck>.pcard{grid-area:1/1;display:flex;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(calc(var(--dx,0) * 1px));transition:opacity .45s ease,transform .5s cubic-bezier(.2,.7,.2,1),visibility 0s linear .5s}
+.deck>.pcard.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .45s ease,transform .5s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.cover{position:absolute;inset:0;z-index:2}
+.arw{position:absolute;top:50%;z-index:4;width:48px;height:48px;margin-top:-24px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid rgba(246,241,255,.22);background:rgba(18,11,38,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s}
+.arw svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.arw:hover{background:rgba(42,29,80,.92);border-color:rgba(246,241,255,.45)}
+.arw:focus-visible{outline:2px solid var(--comet);outline-offset:2px}
+.arw.prev{left:-24px}.arw.next{right:-24px}
 .cardtop{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 12px;font-family:var(--latin);color:var(--muted);letter-spacing:.12em;font-size:15px}
 .cardtop .no{font-size:22px;color:var(--ink);letter-spacing:.06em}.cardtop .no i{font-style:normal;font-size:15px;color:var(--muted);margin-left:6px}
-.card{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,10.4fr);border-radius:10px;overflow:hidden;background:var(--paper);box-shadow:0 2px 0 rgba(255,255,255,.04),0 50px 90px -50px #000,0 24px 40px -30px rgba(0,0,0,.7)}
+.card{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,9fr) minmax(0,10.4fr);border-radius:10px;overflow:hidden;background:var(--paper);box-shadow:0 2px 0 rgba(255,255,255,.04),0 50px 90px -50px #000,0 24px 40px -30px rgba(0,0,0,.7)}
 .pic{position:relative;aspect-ratio:9/10;background:#0d0720;overflow:hidden}
 .pic iframe,.pic img,.pic .ph{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover}
 .ph svg{width:100%;height:100%;display:block}
@@ -123,7 +129,7 @@ a{color:var(--comet)}
 .phc small{font-size:13px;letter-spacing:.3em}
 .paper{position:relative;display:flex;flex-direction:column;color:var(--pink);padding:clamp(30px,4vw,56px) clamp(28px,4vw,58px) clamp(26px,3.2vw,42px);background-color:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .9' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .5 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),radial-gradient(130% 100% at 50% 40%,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 55%,rgba(166,132,92,.13) 100%);box-shadow:inset 1px 0 0 rgba(42,29,58,.08),inset 18px 0 24px -22px rgba(42,29,58,.35)}
 .paper::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(135deg,var(--sh) 0 12px,transparent 12px 20px,var(--cle) 20px 32px,transparent 32px 40px);opacity:.75}
-.ph-h{padding-right:170px;min-height:150px}
+.ph-h{flex:none;padding-right:170px;height:150px}
 .mo{margin:0;font-family:var(--serif);font-size:15px;letter-spacing:.42em;color:#9a7f6a;display:flex;align-items:baseline;gap:12px}
 .mo span{font-family:var(--latin);font-size:14px;letter-spacing:.32em;text-transform:uppercase}
 .cty{margin:12px 0 4px;font-size:clamp(34px,3.6vw,46px);letter-spacing:.02em;color:#24182f}
@@ -137,30 +143,24 @@ a{color:var(--comet)}
 .pm .pmb{font-family:var(--serif);font-size:10px;letter-spacing:.5em}
 .pm .pmy{font-family:var(--latin);font-weight:600;font-size:22px;letter-spacing:.04em}
 .pm .pmd{font-family:var(--latin);font-size:10px;letter-spacing:.2em}
-.msg{margin-top:auto;padding-top:28px}
-.q{margin:0;position:relative}
-.q::before{content:"“";position:absolute;left:-.55em;top:-.32em;font-family:var(--latin);font-size:76px;line-height:1;color:var(--sh);opacity:.32}
-.q .en{margin:0;font-family:var(--latin);font-style:italic;font-weight:500;color:#24182f;line-height:1.42;letter-spacing:.005em;text-wrap:pretty}
-.q.ql .en{font-size:clamp(25px,2.5vw,31px)}.q.qm .en{font-size:clamp(22px,2.1vw,26px)}.q.qs .en{font-size:clamp(19px,1.75vw,22px)}
-.q .zh{margin:18px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(17px,1.5vw,19px);line-height:1.95;color:#4a3a5c;text-wrap:pretty}
-.q.zhonly .zh{margin:0;font-size:clamp(21px,2vw,25px);font-weight:600;color:#2a1d3a}
-.src{margin:24px 0 0;padding-top:16px;border-top:1px solid rgba(154,127,106,.32);font-size:14px;color:#8a7362;letter-spacing:.06em}
-.src span{margin-right:6px;letter-spacing:-.1em}
-.blank{height:calc(34px * 7);background:repeating-linear-gradient(180deg,transparent 0 33px,rgba(74,110,160,.24) 33px 34px);border-left:1.5px solid rgba(255,122,89,.28);margin-left:-8px}
-.back{align-self:flex-start;margin-top:22px;margin-bottom:6px;font-size:13px;letter-spacing:.2em;color:#8a7362;text-decoration:none;border-bottom:1px solid rgba(154,127,106,.4);padding:6px 0;min-height:32px}
-.back::before{content:"↑ ";letter-spacing:0}
-.back:hover{color:#2a1d3a}
+.msg{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding-top:clamp(26px,3vw,40px)}
+.qt{flex:1 1 0;min-height:0;overflow:hidden;--k:1}
+.qt .zh{margin:0;min-height:1.9em;font-family:var(--serif);font-weight:400;font-size:calc(22px * var(--k));line-height:1.9;color:#2a1d3a;letter-spacing:.02em;text-wrap:pretty}
+.qt .en{margin:.9em 0 0;font-family:var(--latin);font-style:italic;font-weight:500;font-size:calc(19px * var(--k));line-height:1.5;color:#5a4a6a;letter-spacing:.005em;text-wrap:pretty}
+.src{flex:none;display:flex;gap:8px;align-items:baseline;min-height:2.6em;margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(154,127,106,.32);font-size:14px;line-height:1.5;color:#8a7362;letter-spacing:.06em}
+.src .dash{letter-spacing:-.1em;flex:none}
 @media(max-width:860px){
-  .card{grid-template-columns:minmax(0,1fr)}
+  .card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
   .pic{aspect-ratio:9/10}
-  .ph-h{padding-right:112px;min-height:0}
+  .ph-h{padding-right:112px;min-height:104px}
   .post{transform:scale(.72);transform-origin:top right;top:22px;right:18px}
   .pm .wv{display:none}
-  .cty.long{font-size:28px}
   .paper{padding:28px 24px 26px}
-  .cty{font-size:34px}
-  .msg{padding-top:30px}
-  .q::before{left:-.35em;font-size:60px}
+  .cty{font-size:32px}
+  .msg{flex:1 0 auto;padding-top:26px}
+  .qt{flex:1 0 auto;overflow:visible}
+  .qt .zh{font-size:calc(19px * var(--k))}.qt .en{font-size:calc(17px * var(--k))}
+  .arw{width:44px;height:44px;margin-top:-22px}.arw.prev{left:8px}.arw.next{right:8px}
 }
 
 /* end */
@@ -211,7 +211,7 @@ a{color:var(--comet)}
     <p class="eyebrow">Shanghai · Cleveland</p>
     <h1>彗星往返</h1>
     <p class="sub"><i>上海</i><span aria-hidden="true">⇄</span><u>克利夫兰</u></p>
-    <p class="lede">一个在上海，一个在克利夫兰。中间隔着一万一千多公里、一条国际日期变更线，还有半个昼夜。好在有一颗彗星，一直替我们来回飞。</p>
+    <p class="lede">一个在上海，一个在克利夫兰。中间隔着一万一千多公里、一条国际日期变更线，还有半个昼夜。</p>
     <p class="coord">31.23°N 121.47°E — 41.50°N 81.69°W</p>
   </div>
   <a class="cue" href="#intro">往下看</a>
@@ -220,35 +220,35 @@ a{color:var(--comet)}
 
 <main>
 <section class="band ch" id="intro"><div class="wrap">
-  <div class="head"><p class="kick"><span>01</span>序章</p><h2>一颗彗星出发了</h2><p class="lede">先看它完整地飞一趟。</p><a class="full" href="intro.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="head"><p class="kick"><span>01</span>序章</p><h2>一颗彗星出发了</h2><a class="full" href="intro.html" target="_blank" rel="noopener">全屏打开</a></div>
   <div class="frame wide"><div class="fph" aria-hidden="true">一颗彗星出发了</div><iframe data-src="intro.html" title="一颗彗星出发了" allow="autoplay; fullscreen"></iframe></div>
 </div></section>
 <section class="band ch" id="globe"><div class="wrap">
-  <div class="head"><p class="kick"><span>02</span>航线</p><h2>11,586 公里</h2><p class="lede">拖动地球。那条弧线是两座城之间最短的路，彗星天天替我们来回飞。</p><a class="full" href="globe.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="head"><p class="kick"><span>02</span>航线</p><h2>11,586 公里</h2><p class="lede">拖动地球。弧线是两座城之间最短的路。</p><a class="full" href="globe.html" target="_blank" rel="noopener">全屏打开</a></div>
   <div class="frame tall"><div class="fph" aria-hidden="true">11,586 公里</div><iframe data-src="globe.html" title="11,586 公里" allow="autoplay; fullscreen"></iframe></div>
 </div></section>
 <section class="band ch" id="clock"><div class="wrap">
-  <div class="head"><p class="kick"><span>03</span>时差</p><h2>我们的二十四小时</h2><p class="lede">一天里总有一段时间，我们同时醒着。</p><a class="full" href="clock.html" target="_blank" rel="noopener">全屏打开</a></div>
-  <div class="frame tall"><div class="fph" aria-hidden="true">我们的二十四小时</div><iframe data-src="clock.html" title="我们的二十四小时" allow="autoplay; fullscreen"></iframe></div>
+  <div class="head"><p class="kick"><span>03</span>时差</p><h2>两地的二十四小时</h2><a class="full" href="clock.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame tall"><div class="fph" aria-hidden="true">两地的二十四小时</div><iframe data-src="clock.html" title="两地的二十四小时" allow="autoplay; fullscreen"></iframe></div>
 </div></section>
 <section class="band ch" id="skies"><div class="wrap">
-  <div class="head"><p class="kick"><span>04</span>星空</p><h2>此刻头顶的星空</h2><p class="lede">同一片天，从两个地方抬头看。</p><a class="full" href="skies.html" target="_blank" rel="noopener">全屏打开</a></div>
-  <div class="frame tall"><div class="fph" aria-hidden="true">此刻头顶的星空</div><iframe data-src="skies.html" title="此刻头顶的星空" allow="autoplay; fullscreen"></iframe></div>
+  <div class="head"><p class="kick"><span>04</span>星空</p><h2>此刻两地头顶的星空</h2><a class="full" href="skies.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame tall"><div class="fph" aria-hidden="true">此刻两地头顶的星空</div><iframe data-src="skies.html" title="此刻两地头顶的星空" allow="autoplay; fullscreen"></iframe></div>
 </div></section>
 <section class="band ch" id="moon"><div class="wrap">
-  <div class="head"><p class="kick"><span>05</span>月亮</p><h2>同一个月亮</h2><p class="lede">隔着 12 或 13 个小时，抬头看的是同一个月亮。</p><a class="full" href="moon.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="head"><p class="kick"><span>05</span>月亮</p><h2>同一个月亮</h2><a class="full" href="moon.html" target="_blank" rel="noopener">全屏打开</a></div>
   <div class="frame tall"><div class="fph" aria-hidden="true">同一个月亮</div><iframe data-src="moon.html" title="同一个月亮" allow="autoplay; fullscreen"></iframe></div>
 </div></section>
 <section class="band ch" id="orbit"><div class="wrap">
-  <div class="head"><p class="kick"><span>06</span>轨道</p><h2>彗星为什么总会回来</h2><p class="lede">走得再远，轨道也会把它带回来。</p><a class="full" href="orbit.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="head"><p class="kick"><span>06</span>轨道</p><h2>彗星为什么总会回来</h2><a class="full" href="orbit.html" target="_blank" rel="noopener">全屏打开</a></div>
   <div class="frame wide"><div class="fph" aria-hidden="true">彗星为什么总会回来</div><iframe data-src="orbit.html" title="彗星为什么总会回来" allow="autoplay; fullscreen"></iframe></div>
 </div></section>
 <section class="band ch" id="meteor"><div class="wrap">
-  <div class="head"><p class="kick"><span>07</span>流星雨</p><h2>十二月的流星雨</h2><p class="lede">同一场流星雨，两座城可以一起看。</p><a class="full" href="meteor.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="head"><p class="kick"><span>07</span>流星雨</p><h2>十二月的流星雨</h2><a class="full" href="meteor.html" target="_blank" rel="noopener">全屏打开</a></div>
   <div class="frame tall"><div class="fph" aria-hidden="true">十二月的流星雨</div><iframe data-src="meteor.html" title="十二月的流星雨" allow="autoplay; fullscreen"></iframe></div>
 </div></section>
 <section class="band ch" id="postcards"><div class="wrap">
-  <div class="head"><p class="kick"><span>08</span>明信片</p><h2>十二座城，十二张明信片</h2><p class="lede">一月从克利夫兰出发，十二月回到俄亥俄。点一个月份，彗星沿着航线飞过去，那张明信片就在下面。</p></div>
+  <div class="head"><p class="kick"><span>08</span>明信片</p><h2>十二座城，十二张明信片</h2><p class="lede">点一座城，看那个月的明信片。</p></div>
   <figure class="atlas" id="route">
     <div class="mapbox" id="mapbox"><svg id="rmap" viewBox="0 0 1561.5 807" role="img" aria-label="十二城航线图：克利夫兰、上海、底特律、曼谷、辛辛那提、费城、达拉斯、亚特兰大、尼亚加拉瀑布、桐乡、匹兹堡、哥伦布，按月份连成一圈">
 <defs>
@@ -313,8 +313,7 @@ a{color:var(--comet)}
 </svg><canvas id="rm-cv" aria-hidden="true"></canvas>
       <figcaption class="mcap" id="mcap" aria-live="polite"><span class="mn">01</span><span class="mt"><b>一月 · 克利夫兰</b><i>Cleveland</i></span></figcaption>
     </div>
-    <div class="chips" role="group" aria-label="选择月份"><button class="chip" type="button" data-i="0" aria-pressed="false" aria-label="一月 克利夫兰：彗星飞过去，再翻到这张明信片"><b>01</b><span>克利夫兰</span></button><button class="chip" type="button" data-i="1" aria-pressed="false" aria-label="二月 上海：彗星飞过去，再翻到这张明信片"><b>02</b><span>上海</span></button><button class="chip" type="button" data-i="2" aria-pressed="false" aria-label="三月 底特律：彗星飞过去，再翻到这张明信片"><b>03</b><span>底特律</span></button><button class="chip" type="button" data-i="3" aria-pressed="false" aria-label="四月 曼谷：彗星飞过去，再翻到这张明信片"><b>04</b><span>曼谷</span></button><button class="chip" type="button" data-i="4" aria-pressed="false" aria-label="五月 辛辛那提：彗星飞过去，再翻到这张明信片"><b>05</b><span>辛辛那提</span></button><button class="chip" type="button" data-i="5" aria-pressed="false" aria-label="六月 费城：彗星飞过去，再翻到这张明信片"><b>06</b><span>费城</span></button><button class="chip" type="button" data-i="6" aria-pressed="false" aria-label="七月 达拉斯：彗星飞过去，再翻到这张明信片"><b>07</b><span>达拉斯</span></button><button class="chip" type="button" data-i="7" aria-pressed="false" aria-label="八月 亚特兰大：彗星飞过去，再翻到这张明信片"><b>08</b><span>亚特兰大</span></button><button class="chip" type="button" data-i="8" aria-pressed="false" aria-label="九月 尼亚加拉瀑布：彗星飞过去，再翻到这张明信片"><b>09</b><span>尼亚加拉瀑布</span></button><button class="chip" type="button" data-i="9" aria-pressed="false" aria-label="十月 桐乡：彗星飞过去，再翻到这张明信片"><b>10</b><span>桐乡</span></button><button class="chip" type="button" data-i="10" aria-pressed="false" aria-label="十一月 匹兹堡：彗星飞过去，再翻到这张明信片"><b>11</b><span>匹兹堡</span></button><button class="chip" type="button" data-i="11" aria-pressed="false" aria-label="十二月 哥伦布：彗星飞过去，再翻到这张明信片"><b>12</b><span>哥伦布</span></button></div>
-    <p class="mfoot"><span>这一圈飞下来约 8 万公里，差不多绕地球两圈。</span><span class="mnote">三块地图比例不同，各看自己的比例尺；城市位置按真实经纬度绘制。</span></p>
+    <div class="chips" role="group" aria-label="选择月份"><button class="chip" type="button" data-i="0" aria-pressed="false" aria-label="一月 克利夫兰"><b>01</b><span>克利夫兰</span></button><button class="chip" type="button" data-i="1" aria-pressed="false" aria-label="二月 上海"><b>02</b><span>上海</span></button><button class="chip" type="button" data-i="2" aria-pressed="false" aria-label="三月 底特律"><b>03</b><span>底特律</span></button><button class="chip" type="button" data-i="3" aria-pressed="false" aria-label="四月 曼谷"><b>04</b><span>曼谷</span></button><button class="chip" type="button" data-i="4" aria-pressed="false" aria-label="五月 辛辛那提"><b>05</b><span>辛辛那提</span></button><button class="chip" type="button" data-i="5" aria-pressed="false" aria-label="六月 费城"><b>06</b><span>费城</span></button><button class="chip" type="button" data-i="6" aria-pressed="false" aria-label="七月 达拉斯"><b>07</b><span>达拉斯</span></button><button class="chip" type="button" data-i="7" aria-pressed="false" aria-label="八月 亚特兰大"><b>08</b><span>亚特兰大</span></button><button class="chip" type="button" data-i="8" aria-pressed="false" aria-label="九月 尼亚加拉瀑布"><b>09</b><span>尼亚加拉瀑布</span></button><button class="chip" type="button" data-i="9" aria-pressed="false" aria-label="十月 桐乡"><b>10</b><span>桐乡</span></button><button class="chip" type="button" data-i="10" aria-pressed="false" aria-label="十一月 匹兹堡"><b>11</b><span>匹兹堡</span></button><button class="chip" type="button" data-i="11" aria-pressed="false" aria-label="十二月 哥伦布"><b>12</b><span>哥伦布</span></button></div>
   </figure>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <linearGradient id="stampSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140c30"/><stop offset="1" stop-color="#2d1a5a"/></linearGradient>
@@ -328,10 +327,11 @@ a{color:var(--comet)}
       <path d="M0 860 Q220 820 450 846 T900 830 V1000 H0Z" fill="#0d0720"/></g>
     <linearGradient id="phSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0620"/><stop offset=".6" stop-color="#1d1240"/><stop offset="1" stop-color="#3a1f5e"/></linearGradient>
   </defs></svg>
-  <div class="cards"><article class="pcard is-blank" id="card-jan-cleveland" data-i="0" aria-label="一月，克利夫兰">
+  <div class="stage" id="stage" tabindex="-1">
+    <div class="deck"><article class="pcard on" id="card-jan-cleveland" data-i="0" aria-label="一月，克利夫兰">
   <div class="cardtop"><span class="no">№ 01<i>/ 12</i></span><span class="ll">41.50°N 81.69°W</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="jan-cleveland.html" data-pc="1" title="一月 · 克利夫兰 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="jan-cleveland.html" data-pc="1" title="一月 · 克利夫兰 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
       <header class="ph-h"><p class="mo">一月<span>January</span></p><h3 class="cty">克利夫兰</h3><p class="enc">Cleveland</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
@@ -347,15 +347,14 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">CLEVELAND</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">01 · JAN</text></g></svg></div>
-      <div class="msg"><div class="blank" aria-label="留白的信纸"></div></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh"></p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who"></span></p></div>
     </div>
   </div>
 </article>
-<article class="pcard" id="card-feb-shanghai" data-i="1" aria-label="二月，上海">
+<article class="pcard" id="card-feb-shanghai" data-i="1" aria-label="二月，上海" aria-hidden="true" inert>
   <div class="cardtop"><span class="no">№ 02<i>/ 12</i></span><span class="ll">31.23°N 121.47°E</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="feb-shanghai.html" data-pc="1" title="二月 · 上海 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="feb-shanghai.html" data-pc="1" title="二月 · 上海 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
       <header class="ph-h"><p class="mo">二月<span>February</span></p><h3 class="cty">上海</h3><p class="enc">Shanghai</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
@@ -371,15 +370,14 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">SHANGHAI</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">02 · FEB</text></g></svg></div>
-      <div class="msg"><blockquote class="q qs"><p class="en">…as if I had a string somewhere under my left ribs, tightly and inextricably knotted to a similar string situated in the corresponding quarter of your little frame.</p><p class="zh">好像我左肋下有一根弦，和你身上同一处的一根弦，紧紧地、解不开地系在一起。</p></blockquote><p class="src"><span aria-hidden="true">——</span>夏洛蒂·勃朗特《简·爱》</p></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh">好像我左肋下有一根弦，和你身上同一处的一根弦，紧紧地、解不开地系在一起。</p><p class="en">…as if I had a string somewhere under my left ribs, tightly and inextricably knotted to a similar string situated in the corresponding quarter of your little frame.</p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who">夏洛蒂·勃朗特《简·爱》</span></p></div>
     </div>
   </div>
 </article>
-<article class="pcard is-blank" id="card-mar-detroit" data-i="2" aria-label="三月，底特律">
+<article class="pcard" id="card-mar-detroit" data-i="2" aria-label="三月，底特律" aria-hidden="true" inert>
   <div class="cardtop"><span class="no">№ 03<i>/ 12</i></span><span class="ll">42.33°N 83.05°W</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="mar-detroit.html" data-pc="1" title="三月 · 底特律 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="mar-detroit.html" data-pc="1" title="三月 · 底特律 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
       <header class="ph-h"><p class="mo">三月<span>March</span></p><h3 class="cty">底特律</h3><p class="enc">Detroit</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
@@ -395,15 +393,14 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">DETROIT</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">03 · MAR</text></g></svg></div>
-      <div class="msg"><div class="blank" aria-label="留白的信纸"></div></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh"></p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who"></span></p></div>
     </div>
   </div>
 </article>
-<article class="pcard" id="card-apr-bangkok" data-i="3" aria-label="四月，曼谷">
+<article class="pcard" id="card-apr-bangkok" data-i="3" aria-label="四月，曼谷" aria-hidden="true" inert>
   <div class="cardtop"><span class="no">№ 04<i>/ 12</i></span><span class="ll">13.76°N 100.50°E</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="apr-bangkok.html" data-pc="1" title="四月 · 曼谷 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="apr-bangkok.html" data-pc="1" title="四月 · 曼谷 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
       <header class="ph-h"><p class="mo">四月<span>April</span></p><h3 class="cty">曼谷</h3><p class="enc">Bangkok</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
@@ -419,15 +416,14 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">BANGKOK</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">04 · APR</text></g></svg></div>
-      <div class="msg"><blockquote class="q qs"><p class="en">I almost wish we were butterflies and liv’d but three summer days — three such days with you I could fill with more delight than fifty common years could ever contain.</p><p class="zh">我几乎希望我们是蝴蝶，只活三个夏天。三天这样的日子，胜过平平淡淡的五十年。</p></blockquote><p class="src"><span aria-hidden="true">——</span>济慈致芬妮·布朗的信，1819</p></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh">我几乎希望我们是蝴蝶，只活三个夏天。三天这样的日子，胜过平平淡淡的五十年。</p><p class="en">I almost wish we were butterflies and liv’d but three summer days — three such days with you I could fill with more delight than fifty common years could ever contain.</p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who">济慈致芬妮·布朗的信，1819</span></p></div>
     </div>
   </div>
 </article>
-<article class="pcard" id="card-may-cincinnati" data-i="4" aria-label="五月，辛辛那提">
+<article class="pcard" id="card-may-cincinnati" data-i="4" aria-label="五月，辛辛那提" aria-hidden="true" inert>
   <div class="cardtop"><span class="no">№ 05<i>/ 12</i></span><span class="ll">39.10°N 84.51°W</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="may-cincinnati.html" data-pc="1" title="五月 · 辛辛那提 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="may-cincinnati.html" data-pc="1" title="五月 · 辛辛那提 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
       <header class="ph-h"><p class="mo">五月<span>May</span></p><h3 class="cty">辛辛那提</h3><p class="enc">Cincinnati</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
@@ -443,15 +439,14 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">CINCINNATI</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">05 · MAY</text></g></svg></div>
-      <div class="msg"><blockquote class="q ql"><p class="en">Whatever our souls are made of, his and mine are the same.</p><p class="zh">不管我们的灵魂是什么做的，他的和我的是一样的。</p></blockquote><p class="src"><span aria-hidden="true">——</span>艾米莉·勃朗特《呼啸山庄》</p></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh">不管我们的灵魂是什么做的，他的和我的是一样的。</p><p class="en">Whatever our souls are made of, his and mine are the same.</p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who">艾米莉·勃朗特《呼啸山庄》</span></p></div>
     </div>
   </div>
 </article>
-<article class="pcard is-blank" id="card-jun-philadelphia" data-i="5" aria-label="六月，费城">
+<article class="pcard" id="card-jun-philadelphia" data-i="5" aria-label="六月，费城" aria-hidden="true" inert>
   <div class="cardtop"><span class="no">№ 06<i>/ 12</i></span><span class="ll">39.95°N 75.17°W</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="jun-philadelphia.html" data-pc="1" title="六月 · 费城 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="jun-philadelphia.html" data-pc="1" title="六月 · 费城 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
       <header class="ph-h"><p class="mo">六月<span>June</span></p><h3 class="cty">费城</h3><p class="enc">Philadelphia</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
@@ -467,15 +462,14 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">PHILADELPHIA</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">06 · JUN</text></g></svg></div>
-      <div class="msg"><div class="blank" aria-label="留白的信纸"></div></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh"></p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who"></span></p></div>
     </div>
   </div>
 </article>
-<article class="pcard" id="card-jul-dallas" data-i="6" aria-label="七月，达拉斯">
+<article class="pcard" id="card-jul-dallas" data-i="6" aria-label="七月，达拉斯" aria-hidden="true" inert>
   <div class="cardtop"><span class="no">№ 07<i>/ 12</i></span><span class="ll">32.78°N 96.80°W</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="jul-dallas.html" data-pc="1" title="七月 · 达拉斯 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="jul-dallas.html" data-pc="1" title="七月 · 达拉斯 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
       <header class="ph-h"><p class="mo">七月<span>July</span></p><h3 class="cty">达拉斯</h3><p class="enc">Dallas</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
@@ -491,15 +485,14 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">DALLAS</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">07 · JUL</text></g></svg></div>
-      <div class="msg"><blockquote class="q qm"><p class="en">My bounty is as boundless as the sea,<br>My love as deep; the more I give to thee,<br>The more I have, for both are infinite.</p><p class="zh">我的爱像海一样无边，给你越多，我拥有的越多，因为两者都是无穷。</p></blockquote><p class="src"><span aria-hidden="true">——</span>莎士比亚《罗密欧与朱丽叶》</p></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh">我的爱像海一样无边，给你越多，我拥有的越多，因为两者都是无穷。</p><p class="en">My bounty is as boundless as the sea,<br>My love as deep; the more I give to thee,<br>The more I have, for both are infinite.</p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who">莎士比亚《罗密欧与朱丽叶》</span></p></div>
     </div>
   </div>
 </article>
-<article class="pcard" id="card-aug-atlanta" data-i="7" aria-label="八月，亚特兰大">
+<article class="pcard" id="card-aug-atlanta" data-i="7" aria-label="八月，亚特兰大" aria-hidden="true" inert>
   <div class="cardtop"><span class="no">№ 08<i>/ 12</i></span><span class="ll">33.75°N 84.39°W</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="aug-atlanta.html" data-pc="1" title="八月 · 亚特兰大 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="aug-atlanta.html" data-pc="1" title="八月 · 亚特兰大 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
       <header class="ph-h"><p class="mo">八月<span>August</span></p><h3 class="cty">亚特兰大</h3><p class="enc">Atlanta</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
@@ -515,17 +508,16 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">ATLANTA</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">08 · AUG</text></g></svg></div>
-      <div class="msg"><blockquote class="q qm"><p class="en">So long as men can breathe or eyes can see,<br>So long lives this, and this gives life to thee.</p><p class="zh">只要人还能呼吸、眼睛还能看，这首诗就活着，并赋予你生命。</p></blockquote><p class="src"><span aria-hidden="true">——</span>莎士比亚 十四行诗第 18 首</p></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh">只要人还能呼吸、眼睛还能看见，这首诗就活着，并赋予你生命。</p><p class="en">So long as men can breathe or eyes can see,<br>So long lives this, and this gives life to thee.</p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who">莎士比亚 十四行诗第 18 首</span></p></div>
     </div>
   </div>
 </article>
-<article class="pcard" id="card-sep-niagara" data-i="8" aria-label="九月，尼亚加拉瀑布">
+<article class="pcard" id="card-sep-niagara" data-i="8" aria-label="九月，尼亚加拉瀑布" aria-hidden="true" inert>
   <div class="cardtop"><span class="no">№ 09<i>/ 12</i></span><span class="ll">43.08°N 79.07°W</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="sep-niagara.html" data-pc="1" title="九月 · 尼亚加拉瀑布 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="sep-niagara.html" data-pc="1" title="九月 · 尼亚加拉瀑布 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
-      <header class="ph-h"><p class="mo">九月<span>September</span></p><h3 class="cty long">尼亚加拉瀑布</h3><p class="enc">Niagara Falls</p></header>
+      <header class="ph-h"><p class="mo">九月<span>September</span></p><h3 class="cty">尼亚加拉瀑布</h3><p class="enc">Niagara Falls</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
 <g mask="url(#stmMask)"><rect width="84" height="104" fill="#fffaf0"/><rect x="6" y="6" width="72" height="92" fill="url(#stampSky)"/>
 <g fill="#fff2c9"><circle cx="12.5" cy="57.2" r="0.9" opacity="0.6"/><circle cx="48.1" cy="23" r="0.7" opacity="0.9"/><circle cx="32.2" cy="13.8" r="0.9" opacity="0.7"/><circle cx="42" cy="37.4" r="0.6" opacity="0.6"/><circle cx="56" cy="18.5" r="0.8" opacity="0.7"/><circle cx="63.9" cy="23.6" r="0.9" opacity="0.7"/><circle cx="45.1" cy="33.8" r="0.4" opacity="0.7"/><circle cx="29.7" cy="34.9" r="0.5" opacity="0.9"/><circle cx="21" cy="18.1" r="0.5" opacity="0.7"/><circle cx="16" cy="50.5" r="0.6" opacity="0.8"/><circle cx="64.4" cy="40.7" r="0.4" opacity="0.7"/><circle cx="12.2" cy="49.8" r="0.3" opacity="0.5"/><circle cx="70.9" cy="54.5" r="0.6" opacity="0.7"/><circle cx="17.4" cy="27.1" r="0.5" opacity="0.9"/></g>
@@ -539,15 +531,14 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">NIAGARA FALLS</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">09 · SEP</text></g></svg></div>
-      <div class="msg"><blockquote class="q ql"><p class="en">Many waters cannot quench love, neither can the floods drown it.</p><p class="zh">众水不能熄灭爱情，大水也不能淹没。</p></blockquote><p class="src"><span aria-hidden="true">——</span>《雅歌》8:7 · 钦定本</p></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh">众水不能熄灭爱情，大水也不能淹没。</p><p class="en">Many waters cannot quench love, neither can the floods drown it.</p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who">《雅歌》8:7 · 钦定本</span></p></div>
     </div>
   </div>
 </article>
-<article class="pcard is-blank" id="card-oct-tongxiang" data-i="9" aria-label="十月，桐乡">
+<article class="pcard" id="card-oct-tongxiang" data-i="9" aria-label="十月，桐乡" aria-hidden="true" inert>
   <div class="cardtop"><span class="no">№ 10<i>/ 12</i></span><span class="ll">30.63°N 120.57°E</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="oct-tongxiang.html" data-pc="1" title="十月 · 桐乡 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="oct-tongxiang.html" data-pc="1" title="十月 · 桐乡 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
       <header class="ph-h"><p class="mo">十月<span>October</span></p><h3 class="cty">桐乡</h3><p class="enc">Tongxiang</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
@@ -563,15 +554,14 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">TONGXIANG</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">10 · OCT</text></g></svg></div>
-      <div class="msg"><div class="blank" aria-label="留白的信纸"></div></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh"></p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who"></span></p></div>
     </div>
   </div>
 </article>
-<article class="pcard is-blank" id="card-nov-pittsburgh" data-i="10" aria-label="十一月，匹兹堡">
+<article class="pcard" id="card-nov-pittsburgh" data-i="10" aria-label="十一月，匹兹堡" aria-hidden="true" inert>
   <div class="cardtop"><span class="no">№ 11<i>/ 12</i></span><span class="ll">40.44°N 80.00°W</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="nov-pittsburgh.html" data-pc="1" title="十一月 · 匹兹堡 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="nov-pittsburgh.html" data-pc="1" title="十一月 · 匹兹堡 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
       <header class="ph-h"><p class="mo">十一月<span>November</span></p><h3 class="cty">匹兹堡</h3><p class="enc">Pittsburgh</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
@@ -587,15 +577,14 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">PITTSBURGH</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">11 · NOV</text></g></svg></div>
-      <div class="msg"><div class="blank" aria-label="留白的信纸"></div></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh"></p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who"></span></p></div>
     </div>
   </div>
 </article>
-<article class="pcard" id="card-dec-columbus" data-i="11" aria-label="十二月，哥伦布">
+<article class="pcard" id="card-dec-columbus" data-i="11" aria-label="十二月，哥伦布" aria-hidden="true" inert>
   <div class="cardtop"><span class="no">№ 12<i>/ 12</i></span><span class="ll">39.96°N 83.00°W</span></div>
   <div class="card">
-    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="dec-columbus.html" data-pc="1" title="十二月 · 哥伦布 插画" tabindex="-1"></iframe></div>
+    <div class="pic"><div class="ph" aria-hidden="true"><svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice"><use href="#phArt"/></svg></div><iframe data-src="dec-columbus.html" data-pc="1" title="十二月 · 哥伦布 插画" tabindex="-1"></iframe><div class="cover"></div></div>
     <div class="paper">
       <header class="ph-h"><p class="mo">十二月<span>December</span></p><h3 class="cty">哥伦布<small>（俄亥俄州）</small></h3><p class="enc">Columbus</p></header>
       <div class="post"><svg class="stamp" viewBox="0 0 84 104" aria-hidden="true">
@@ -611,22 +600,24 @@ a{color:var(--comet)}
 <g filter="url(#ink)" fill="currentColor"><text class="pmt"><textPath href="#pmTop" startOffset="50%" text-anchor="middle">COLUMBUS</textPath></text>
 <text class="pmb"><textPath href="#pmBot" startOffset="50%" text-anchor="middle">彗星往返</textPath></text>
 <text x="55" y="58" text-anchor="middle" class="pmy">2026</text><text x="55" y="72" text-anchor="middle" class="pmd">12 · DEC</text></g></svg></div>
-      <div class="msg"><blockquote class="q ql"><p class="en">L’amor che move il sole e l’altre stelle.</p><p class="zh">是爱，推动太阳和其他星辰。</p></blockquote><p class="src"><span aria-hidden="true">——</span>但丁《神曲·天堂篇》第三十三歌</p></div>
-      <a class="back" href="#route">回到航线图</a>
+      <div class="msg"><div class="qt"><p class="zh">是爱，推动太阳和其他星辰。</p><p class="en">L’amor che move il sole e l’altre stelle.</p></div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who">但丁《神曲·天堂篇》第三十三歌</span></p></div>
     </div>
   </div>
 </article></div>
+    <button class="arw prev" type="button" aria-label="上一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <button class="arw next" type="button" aria-label="下一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+  </div>
 </div></section>
 <section class="band ch" id="timeline"><div class="wrap">
-  <div class="head"><p class="kick"><span>09</span>编年史</p><h2>彗星编年史</h2><p class="lede">两千多年来，人们一直在等它们回来。</p><a class="full" href="timeline.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="head"><p class="kick"><span>09</span>编年史</p><h2>彗星编年史</h2><a class="full" href="timeline.html" target="_blank" rel="noopener">全屏打开</a></div>
   <div class="frame wide"><div class="fph" aria-hidden="true">彗星编年史</div><iframe data-src="timeline.html" title="彗星编年史" allow="autoplay; fullscreen"></iframe></div>
 </div></section>
 <section class="band ch" id="tagish"><div class="wrap">
-  <div class="head"><p class="kick"><span>10</span>陨石</p><h2>树脂里的一小片星星</h2><p class="lede">一片 Tagish Lake 陨石，做成了一条项链。</p><a class="full" href="tagish.html" target="_blank" rel="noopener">全屏打开</a></div>
-  <div class="frame wide"><div class="fph" aria-hidden="true">树脂里的一小片星星</div><iframe data-src="tagish.html" title="树脂里的一小片星星" allow="autoplay; fullscreen"></iframe></div>
+  <div class="head"><p class="kick"><span>10</span>陨石</p><h2>树脂里的陨石碎片</h2><a class="full" href="tagish.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="frame wide"><div class="fph" aria-hidden="true">树脂里的陨石碎片</div><iframe data-src="tagish.html" title="树脂里的陨石碎片" allow="autoplay; fullscreen"></iframe></div>
 </div></section>
 <section class="band ch" id="game"><div class="wrap">
-  <div class="head"><p class="kick"><span>11</span>快递</p><h2>彗星快递</h2><p class="lede">亲手把一封信送过去。</p><a class="full" href="game.html" target="_blank" rel="noopener">全屏打开</a></div>
+  <div class="head"><p class="kick"><span>11</span>快递</p><h2>彗星快递</h2><a class="full" href="game.html" target="_blank" rel="noopener">全屏打开</a></div>
   <div class="frame wide"><div class="fph" aria-hidden="true">彗星快递</div><iframe data-src="game.html" title="彗星快递" allow="autoplay; fullscreen"></iframe></div>
 </div></section>
 </main>
@@ -635,9 +626,7 @@ a{color:var(--comet)}
   <svg class="fc" viewBox="0 0 520 300" aria-hidden="true"><defs><linearGradient id="fcT" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff9ff" stop-opacity=".9"/><stop offset="1" stop-color="#dff9ff" stop-opacity="0"/></linearGradient><linearGradient id="fcD" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c9" stop-opacity=".55"/><stop offset="1" stop-color="#fff2c9" stop-opacity="0"/></linearGradient><radialGradient id="fcH"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#dff9ff" stop-opacity=".8"/><stop offset="1" stop-color="#dff9ff" stop-opacity="0"/></radialGradient></defs>
     <path d="M430 90 Q300 150 40 270 Q310 136 426 80Z" fill="url(#fcD)"/><path d="M432 86 L120 250" stroke="url(#fcT)" stroke-width="1.6"/><path d="M432 86 L150 262" stroke="url(#fcT)" stroke-width=".8" opacity=".6"/>
     <circle cx="432" cy="86" r="46" fill="url(#fcH)" opacity=".7"/><circle cx="432" cy="86" r="4" fill="#fff"/></svg>
-  <p class="k">最后一站</p>
   <h2 class="big">彗星走得再远，<br>也会回来。<br>我也是。</h2>
-  <p>一个在上海，一个在克利夫兰。这颗彗星会一直飞，飞到不用再飞的那一天。</p>
   <a class="again" href="#top">再看一遍</a>
 </div></section>
 
@@ -803,7 +792,7 @@ function comet(c, x, y, vx, vy, sp, size, pts) {
   const cards = [...document.querySelectorAll('.pcard')];
   const NS = 'http://www.w3.org/2000/svg';
   const PAN = {}; document.querySelectorAll('.pnl').forEach(g => PAN[g.dataset.k] = { g, w: +g.dataset.w, h: +g.dataset.h, kpu: +g.dataset.kpu });
-  let L = null, cur = 0, flight = null, tour = true, tourT = 0, visible = false, raf = 0, dpr = 1, pxk = 1, mobile = false, lastDir = [0, -1];
+  let L = null, cur = 0, flight = null, visible = false, raf = 0, dpr = 1, pxk = 1, mobile = false, lastDir = [0, -1];
   // label placement: [dx, dy, anchor] in screen px, desktop / mobile
   const OFF = {
     'jan-cleveland': [[11, 19, 'start'], [10, 1, 'start']], 'mar-detroit': [[-11, 2, 'end'], [-9, -2, 'end']], 'may-cincinnati': [[-11, 10, 'end'], [-9, 12, 'end']],
@@ -890,20 +879,55 @@ function comet(c, x, y, vx, vy, sp, size, pts) {
     return { pts, cum, total: cum[cum.length - 1] };
   }
   const at = (F, d) => { let lo = 0, hi = F.cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (F.cum[m] < d) lo = m; else hi = m; } const s = (d - F.cum[lo]) / ((F.cum[hi] - F.cum[lo]) || 1); return [F.pts[lo][0] + (F.pts[hi][0] - F.pts[lo][0]) * s, F.pts[lo][1] + (F.pts[hi][1] - F.pts[lo][1]) * s]; };
-  function go(i, opts) {
-    opts = opts || {};
-    if (opts.user) { tour = false; }
-    if (i === cur && !flight) { if (opts.scroll) scrollToCard(i); return; }
+  // fly the comet to city i along the loop (shorter direction) and show its postcard; the page never scrolls
+  function go(i, dirHint) {
+    i = (i + 12) % 12;
     const from = flight ? flight.to : cur;
-    if (reduce) { setCur(i); if (opts.scroll) scrollToCard(i); return; }
+    if (i === from) return;
+    const fw = (i - from + 12) % 12, bw = (from - i + 12) % 12;
+    show(i, dirHint || (fw <= bw ? 1 : -1));
+    if (reduce || !L) { flight = null; setCur(i); return; }
     const F = plan(from, i);
-    if (F.total < 1) { setCur(i); if (opts.scroll) scrollToCard(i); return; }
-    const dur = Math.min(opts.user ? 2000 : 2600, 600 + F.total * (opts.user ? 0.85 : 1.1));
-    flight = Object.assign(F, { t0: performance.now(), dur, to: i, scroll: !!opts.scroll });
+    if (F.total < 1) { setCur(i); return; }
+    flight = Object.assign(F, { t0: performance.now(), dur: Math.min(2000, 600 + F.total * 0.85), to: i });
     setCaption(i);
     kick();
   }
-  function scrollToCard(i) { const c = cards[i]; if (c) c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+  /* postcard stage: one card at a time; only the shown card's illustration is loaded */
+  const stage = document.getElementById('stage'), arws = stage ? [...stage.querySelectorAll('.arw')] : [];
+  let shown = 0, stageNear = false;
+  const frameOf = i => cards[i] && cards[i].querySelector('iframe[data-src]');
+  const loadPc = i => { const f = frameOf(i); if (f && stageNear && f.getAttribute('src') !== f.dataset.src) f.setAttribute('src', f.dataset.src); };
+  const unloadPc = i => { const f = frameOf(i); if (f && f.getAttribute('src')) { f.removeAttribute('src'); try { f.contentWindow && f.contentWindow.location.replace('about:blank'); } catch (e) { /* ignore */ } } };
+  function placeArrows() {
+    const c = cards[shown]; if (!c || !stage) return;
+    const p = c.querySelector('.pic').getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    arws.forEach(a => a.style.top = (p.top - sr.top + p.height / 2) + 'px');
+  }
+  function show(i, dir) {
+    if (!stage || i === shown) return;
+    const a = cards[shown], b = cards[i], old = shown;
+    shown = i;
+    const off = reduce ? 0 : 28 * dir;
+    b.style.transition = 'none'; b.style.setProperty('--dx', off); void b.offsetWidth; b.style.transition = '';
+    a.style.setProperty('--dx', -off);
+    a.classList.remove('on'); a.setAttribute('aria-hidden', 'true'); a.inert = true;
+    b.classList.add('on'); b.removeAttribute('aria-hidden'); b.inert = false;
+    loadPc(i);
+    setTimeout(() => { if (shown !== old) unloadPc(old); }, reduce ? 0 : 520);
+    placeArrows();
+  }
+  if (stage) {
+    arws[0].addEventListener('click', () => go(shown - 1, -1));
+    arws[1].addEventListener('click', () => go(shown + 1, 1));
+    stage.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { go(shown - 1, -1); e.preventDefault(); } else if (e.key === 'ArrowRight') { go(shown + 1, 1); e.preventDefault(); } });
+    let tx = 0, ty = 0, tt = 0;
+    stage.addEventListener('touchstart', e => { const t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now(); }, { passive: true });
+    stage.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; if (Date.now() - tt < 900 && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) go(shown + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }, { passive: true });
+    new IntersectionObserver(es => { stageNear = es[0].isIntersecting; if (stageNear) loadPc(shown); }, { rootMargin: '600px 0px' }).observe(stage);
+    new IntersectionObserver(es => { if (!es[0].isIntersecting) unloadPc(shown); }, { rootMargin: '2600px 0px' }).observe(stage);
+    new ResizeObserver(placeArrows).observe(stage);
+  }
   function draw(ms) {
     if (!L) return;
     ctx.clearRect(0, 0, cv.width / dpr, cv.height / dpr);
@@ -918,7 +942,7 @@ function comet(c, x, y, vx, vy, sp, size, pts) {
       // glowing wake along the route
       ctx.strokeStyle = 'rgba(223,249,255,.5)'; ctx.lineWidth = 1.4; ctx.beginPath(); trail.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
       comet(ctx, h[0], h[1], vx, vy, sp, sz, sp > 0.12 ? trail : null);
-      if (u >= 1) { const f = flight; flight = null; setCur(f.to); if (f.scroll) setTimeout(() => scrollToCard(f.to), 280); }
+      if (u >= 1) { const f = flight; flight = null; setCur(f.to); }
     } else {
       const p = L.P[cur], bob = reduce ? 0 : Math.sin(ms / 700) * 1.4;
       const ph = reduce ? 0.4 : (ms % 2200) / 2200; ctx.strokeStyle = D.cities[cur].c; ctx.globalAlpha = 0.9 * (1 - ph); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(p[0] * pxk, p[1] * pxk, 6 + 14 * ph, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
@@ -927,31 +951,41 @@ function comet(c, x, y, vx, vy, sp, size, pts) {
   }
   const loop = ms => {
     raf = 0;
-    if (tour && !flight && visible && !reduce) { if (!tourT) tourT = ms + 1600; if (ms > tourT) { tourT = ms + 3600; go((cur + 1) % 12); } }
     draw(ms);
     if (visible && !document.hidden && !reduce) raf = requestAnimationFrame(loop);
   };
   const kick = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); };
-  chips.forEach(b => b.addEventListener('click', () => go(+b.dataset.i, { user: true, scroll: true })));
-  ov.addEventListener('click', e => { const g = e.target.closest('g[data-i]'); if (g) go(+g.dataset.i, { user: true, scroll: true }); });
+  chips.forEach(b => b.addEventListener('click', () => go(+b.dataset.i)));
+  ov.addEventListener('click', e => { const g = e.target.closest('g[data-i]'); if (g) go(+g.dataset.i); });
   setCaption(0); layout(); draw(0);
   let rt = 0; new ResizeObserver(() => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { layout(); draw(performance.now()); }); }).observe(box);
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (!visible) tourT = 0; kick(); }, { threshold: 0.25 }).observe(box);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; kick(); }, { threshold: 0.1 }).observe(box);
   document.addEventListener('visibilitychange', kick);
-  // scrolling through the album keeps the map in step (silently)
-  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && !visible && !flight) { tour = false; const i = +e.target.dataset.i; if (i !== cur) setCur(i); } }, { threshold: 0.5 });
-  cards.forEach(c => io.observe(c));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); draw(performance.now()); });
   }
 }
 
-/* ---------------- frames load only when near the screen; far-away postcards are released ---------------- */
+/* ---------------- postcard text: one size for all; shrink proportionally only if it overflows ---------------- */
 {
-  const frames = [...document.querySelectorAll('iframe[data-src]')];
+  const deck = document.querySelector('.deck');
+  if (deck) {
+    const fit = () => deck.querySelectorAll('.qt').forEach(q => {
+      q.style.removeProperty('--k'); if (!q.getAttribute('style')) q.removeAttribute('style'); let k = 1;
+      for (let n = 0; n < 14 && q.scrollHeight > q.clientHeight + 1 && k > 0.5; n++) { k *= Math.max(0.86, Math.min(0.985, q.clientHeight / q.scrollHeight)); q.style.setProperty('--k', k.toFixed(3)); }
+    });
+    let t = 0; const later = () => { cancelAnimationFrame(t); t = requestAnimationFrame(fit); };
+    fit(); new ResizeObserver(later).observe(deck);
+    new MutationObserver(later).observe(deck, { childList: true, subtree: true, characterData: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  }
+}
+
+/* ---------------- module frames load only when near the screen ---------------- */
+{
+  const frames = [...document.querySelectorAll('iframe[data-src]:not([data-pc])')];
   const load = f => { if (f.getAttribute('src') !== f.dataset.src) f.setAttribute('src', f.dataset.src); };
   const near = new IntersectionObserver(es => { for (const e of es) { const f = e.target; clearTimeout(f._t); if (e.isIntersecting) f._t = setTimeout(() => load(f), f.dataset.pc ? 180 : 60); } }, { rootMargin: '600px 0px' });
-  const far = new IntersectionObserver(es => { for (const e of es) { const f = e.target; if (!e.isIntersecting && f.getAttribute('src')) { clearTimeout(f._t); f.removeAttribute('src'); f.contentWindow && f.contentWindow.location.replace('about:blank'); } } }, { rootMargin: '2600px 0px' });
-  frames.forEach(f => { near.observe(f); if (f.dataset.pc) far.observe(f); });
+  frames.forEach(f => near.observe(f));
 }
 
 /* ---------------- chapter nav: highlight the chapter on screen ---------------- */

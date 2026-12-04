@@ -382,7 +382,10 @@ function grain(c){var t=mk(256,256),tg=t.getContext('2d'),id=tg.createImageData(
 /* ---------- comet & boat sprites ---------- */
 var COMET=null,BOAT=null;
 var CMT={x:520,y:150,ang:-.62,len:215};
-var CMV=[-Math.cos(-.62)*11,-Math.sin(-.62)*11]; // drift head-first along the tail axis
+var CMD=[-Math.cos(CMT.ang),-Math.sin(CMT.ang)]; // unit heading: head-first, straight away from the tail
+/* one run per loop: the comet fades in high on the right, glides head-first down toward the plume and is swallowed by the mist;
+   CMS = travel per loop (design px), CMF = how far along its run it is at the still frame, CFI/CFO = fade in/out (loop fraction) */
+var CMS=260,CMF=.6,CFI=1.2/T,CFO=1.2/T;
 function buildComet(){
  var S=k*1.0,L=CMT.len,pad=70,w=Math.ceil((L+pad*2)*S),h=Math.ceil(190*S),c=mk(w,h),g=c.getContext('2d'),i,r=rng(5);
  g.setTransform(S,0,0,S,pad*S,95*S);g.globalCompositeOperation='lighter';
@@ -551,7 +554,7 @@ var FS_RIV=HDR+[
 ' o=vec4(fcol*al+vec3(.85,.86,1.)*gw*.55+vec3(.42,.40,.70)*refl*.3*(1.-al),al);}'].join('\n');
 var FS_FOG=HDR+[
 'uniform vec2 u_res;uniform float u_k;uniform vec2 u_off;uniform float u_t,u_T,u_sc;uniform sampler2D u_noise,u_foot;uniform vec2 u_fx;',
-'uniform vec4 u_pl;uniform vec3 u_cm;uniform sampler2D u_streak;out vec4 o;',
+'uniform vec4 u_pl;uniform vec3 u_cm,u_cv;uniform sampler2D u_streak;out vec4 o;',
 /* flow-mapped noise: two phases offset by half a period, cross-faded; loops exactly every u_T */
 'float fn(vec2 p,vec2 v,float P,float sc,vec4 m,vec2 sd,float lb){float ph=u_t/P,n=u_T/P,f1=fract(ph),f2=fract(ph+.5),c1=mod(floor(ph),n),c2=mod(floor(ph+.5),n),w=1.-abs(2.*f1-1.);',
 ' float a=dot(texture(u_noise,(p-v*(f1-.5)*P)/sc+sd+vec2(.317,.583)*c1,lb),m),b=dot(texture(u_noise,(p-v*(f2-.5)*P)/sc+sd+vec2(.317,.583)*c2+vec2(.5,.27),lb),m);',
@@ -569,7 +572,7 @@ var FS_FOG=HDR+[
 ' float cE=exp(-ax*ax*1.15)*smoothstep(-.06,.05,hn)*(1.-smoothstep(.52,1.02,hn))*(1.-.15*exp(-pow((hn-.24)/.1,2.)));',
 ' float axc=(q.x-plX(hn)+20.*hn)/(plW(hn)*1.25);cap=.28*exp(-axc*axc*1.4)*smoothstep(.45,.75,hn)*(1.-smoothstep(.92,1.2,hn));',
 ' float fE=exp(-max(hm,0.)/(38.+44.*notch))*exp(-max(q.y-fy,0.)/(42.+50.*notch))*smoothstep(.02,.75,CU(q.x));',
-' vec2 dv=(q-u_cm.xy-vec2(14.,-4.))*vec2(.55,1.25);float vE=u_cm.z*.95*exp(-dot(dv,dv)/(2.*44.*44.));',
+' vec2 dv=(q-u_cv.xy-vec2(14.,-4.))*vec2(.55,1.25);float vE=u_cv.z*.95*exp(-dot(dv,dv)/(2.*44.*44.));',
 ' return 1.-(1.-cE)*(1.-fE)*(1.-vE)*(1.-cap);}',
 'void main(){vec2 fc=gl_FragCoord.xy*u_sc;vec2 p=(vec2(fc.x,u_res.y-fc.y)-u_off)/u_k;',
 ' vec2 v=vel(p);',
@@ -604,7 +607,7 @@ var FS_FOG=HDR+[
 ' vec3 col=mix(sh,lc,clamp(lam*side,0.,1.));col=mix(dp,col,clamp(Lt*1.3+.08,0.,1.));',
 ' float rim=smoothstep(.03,.3,d)*(1.-smoothstep(.3,.75,d));col+=lc*rim*(.18+.2*smoothstep(-.2,.8,ax))*Lt;',
 ' col+=vec3(.86,.86,1.)*(M-.5)*.06*d;',
-' vec2 dc=p-u_cm.xy;float cg=exp(-dot(dc,dc)/(2.*44.*44.));col+=vec3(.72,.92,1.)*cg*.85;',
+' vec2 dc=p-u_cm.xy;float cg=exp(-dot(dc,dc)/(2.*44.*44.));col+=vec3(.72,.92,1.)*cg*.85*u_cm.z;',
 ' float a=d*mix(.93,.5,clamp(hn,0.,1.)*(1.-fz))*(1.-.18*exp(-pow((hn-.22)/.12,2.))*smoothstep(10.,40.,hm));',
 ' float halo=max(E*(1.-smoothstep(.25,.95,hn))*.15,glowA*.17);',
 ' vec3 hc=vec3(.60,.60,.88)*(.45+.55*max(Lt,glowA));',
@@ -675,11 +678,15 @@ function placeAnchors(){
  PL=[pb[0]-4,pb[1]+10,HZ-292,118];
  CMT.x=PL[0]+14;CMT.y=PL[2]+52;
 }
-function veilAt(t){var a=frac(t/T+.5)-.5;return Math.exp(-a*a/(2*.045*.045));}
-function cometPos(t){var u=frac(t/T),sx=0,sy=0,sw=0;for(var j=-1;j<=1;j++){var uu=u+j,al=sstep(-.04,.04,uu)*(1-sstep(.96,1.04,uu));if(al<=0)continue;sx+=al*(CMT.x+CMV[0]*uu);sy+=al*(CMT.y+CMV[1]*uu);sw+=al;}return {x:sx/sw,y:sy/sw};}
+function cometU(t){return frac((t-STILL)/T+CMF);}
+function cometA(t){var u=cometU(t);return sstep(0,CFI,u)*(1-sstep(1-CFO,1,u));}
+function cometAt(u){var d=4.4+CMS*(u-CMF);return {x:CMT.x+CMD[0]*d,y:CMT.y+CMD[1]*d};} // u=CMF: the composed still position
+function cometPos(t){return cometAt(cometU(t));}
+/* a puff of mist gathers where the run ends and thins out again while the next run fades in (fixed spot, so nothing jumps) */
+function veilAt(t){var u=cometU(t);return u>.5?sstep(.86,.97,u):1-sstep(0,.07,u);}
 var BOATW={x:-40,z:262};
 function render(t){
- if(!GLOK)return;
+ if(!GLOK){if(FB)renderFB(t);return;}
  gl.viewport(0,0,cv.width,cv.height);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  // background
  gl.disable(gl.BLEND);var P=PR.bg;setCommon(P,t);bindTex(P,'u_tex',0,TX.bg);drawFull(P);gl.enable(gl.BLEND);
@@ -688,9 +695,8 @@ function render(t){
  var l1=gl.getAttribLocation(P.p,'a_pos'),l2=gl.getAttribLocation(P.p,'a_p');gl.enableVertexAttribArray(l1);gl.enableVertexAttribArray(l2);
  gl.vertexAttribPointer(l1,2,gl.FLOAT,false,24,0);gl.vertexAttribPointer(l2,4,gl.FLOAT,false,24,8);gl.drawArrays(gl.POINTS,0,STARS.length);
  gl.disableVertexAttribArray(l1);gl.disableVertexAttribArray(l2);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- // comet (two copies cross-fade across the loop seam, hidden by a veil of mist)
- var u=frac(t/T);for(var j=-1;j<=1;j++){var uu=u+j,al=sstep(-.05,.05,uu)*(1-sstep(.95,1.05,uu));if(al<=.003)continue;
-  var cx=CMT.x+CMV[0]*uu,cy=CMT.y+CMV[1]*uu,rr=rotRect(cx,cy,COMET.hx,COMET.hy,COMET.w,COMET.h,CMT.ang);sprite(TX.comet,rr[0],rr[1],rr[2],rr[3],rr[4],rr[5],rr[6],rr[7],al,true);}
+ // comet: one head-first run per loop (fades in at the start, sinks into the mist and fades at the end)
+ var ca=cometA(t),cp=cometPos(t);if(ca>.003){var rr=rotRect(cp.x,cp.y,COMET.hx,COMET.hy,COMET.w,COMET.h,CMT.ang);sprite(TX.comet,rr[0],rr[1],rr[2],rr[3],rr[4],rr[5],rr[6],rr[7],ca,true);}
  // lower river: foam lines, eddies, glints
  if(!skip('riv')){P=PR.riv;setCommon(P,t);bindTex(P,'u_noise',0,TX.noise);bindTex(P,'u_foot',1,TX.foot);gl.uniform2f(P.u.u_fx,FX0,FX1);
  gl.uniform3f(P.u.u_cam,CAM[0],CAM[1],CAM[2]);gl.uniform3f(P.u.u_fw,FW[0],FW[1],FW[2]);gl.uniform3f(P.u.u_rt,RT[0],RT[1],RT[2]);gl.uniform3f(P.u.u_up,UP[0],UP[1],UP[2]);
@@ -709,7 +715,7 @@ function render(t){
  // fog: rendered to a (possibly half-res) buffer, then composited
  if(!skip('fog')){ gl.bindFramebuffer(gl.FRAMEBUFFER,FBO.fb);gl.viewport(0,0,FBO.w,FBO.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.BLEND);
  P=PR.fog;setCommon(P,t);gl.uniform1f(P.u.u_sc,FOGSC);bindTex(P,'u_noise',0,TX.noise);bindTex(P,'u_foot',1,TX.foot);bindTex(P,'u_streak',2,TX.streak);gl.uniform2f(P.u.u_fx,FX0,FX1);
- gl.uniform4f(P.u.u_pl,PL[0],PL[1],PL[2],PL[3]);var cp=cometPos(t);gl.uniform3f(P.u.u_cm,cp.x,cp.y,veilAt(t));drawFull(P);
+ gl.uniform4f(P.u.u_pl,PL[0],PL[1],PL[2],PL[3]);gl.uniform3f(P.u.u_cm,cp.x,cp.y,ca);var ve=cometAt(1);gl.uniform3f(P.u.u_cv,ve.x,ve.y,veilAt(t));drawFull(P);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.enable(gl.BLEND);
  P=PR.bg;setCommon(P,t);bindTex(P,'u_tex',0,FBO.t);gl.useProgram(P.p);
  // FBO is bottom-up; BG shader flips -> use sprite-like full quad instead
@@ -727,20 +733,28 @@ function start(){if(RM||FRZ!=null){render(FRZ!=null?FRZ:STILL);return;}if(runnin
 var BT=0;function build(){var t0=performance.now();
  layout();buildFoot();buildCurtain();placeAnchors();paintBG();paintFG();buildComet();buildBoat();
  if(!gl&&!/nogl/.test(HS)){try{GLOK=initGL();}catch(e){console.warn(e);GLOK=false;}}
- if(GLOK){uploadLayout();BGC=FGC=null;}else fallback2D();
+ if(GLOK){uploadLayout();BGC=FGC=null;FB=null;}else fallback2D();
  BT=performance.now()-t0;
 }
-function fallback2D(){ // no WebGL2: a still, painted approximation
+var FB=null;
+function fallback2D(){ // no WebGL2: a painted approximation; only the comet moves
  var g=cv.getContext('2d');if(!g){var c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;c2.className=cv.className;c2.setAttribute('role','img');c2.setAttribute('aria-label',cv.getAttribute('aria-label'));cv.parentNode.replaceChild(c2,cv);cv=c2;g=cv.getContext('2d');if(!g)return;}
- g.setTransform(1,0,0,1,0,0);g.drawImage(BGC,0,0);g.setTransform(k,0,0,k,ox,oy);
+ // behind the comet: sky, river and the curtain
+ var base=mk(cv.width,cv.height),b=base.getContext('2d');
+ b.drawImage(BGC,0,0);b.setTransform(k,0,0,k,ox,oy);
  var R=FROWS.length,v=CUR.v,M=v.length/(R*8)-1;
- for(var c=0;c<M;c++){var a=c*R*8,b=(c+1)*R*8,lt=v[a+4];var e=v[b]>v[a]?.7:-.7;g.beginPath();g.moveTo(v[a]-e,v[a+1]);g.lineTo(v[b]+e,v[b+1]);g.lineTo(v[b+(R-1)*8]+e,v[b+(R-1)*8+1]);g.lineTo(v[a+(R-1)*8]-e,v[a+(R-1)*8+1]);g.closePath();
-  g.fillStyle=lin(g,0,v[a+1],0,v[a+(R-1)*8+1],[[0,'#16504a'],[.1,'#2a6a62'],[.2,rgba(mixc([120,118,170],[220,220,246],clamp(lt,0,1)),1)],[1,'#e6e6fa']]);g.fill();}
- var cp=cometPos(STILL),rr=rotRect(cp.x,cp.y,COMET.hx,COMET.hy,COMET.w,COMET.h,CMT.ang);
- g.save();g.globalCompositeOperation='lighter';g.translate(cp.x,cp.y);g.rotate(CMT.ang);g.drawImage(COMET.c,-COMET.hx,-COMET.hy,COMET.w,COMET.h);g.restore();
- for(var i=0;i<7;i++){var hy=PL[1]-(PL[1]-PL[2])*i/7,w=PL[3]*(1+.4*i/7);g.save();g.translate(PL[0]-30*(i/7)*(i/7),hy);g.scale(1,1.6);
-  g.fillStyle=rad(g,0,0,w,[[0,rgba('226,228,250',.34*(1-i/8))],[1,'rgba(226,228,250,0)']]);g.fillRect(-w,-w,2*w,2*w);g.restore();}
- g.setTransform(1,0,0,1,0,0);g.drawImage(FGC,0,0);}
+ for(var c=0;c<M;c++){var a=c*R*8,bb=(c+1)*R*8,lt=v[a+4];var e=v[bb]>v[a]?.7:-.7;b.beginPath();b.moveTo(v[a]-e,v[a+1]);b.lineTo(v[bb]+e,v[bb+1]);b.lineTo(v[bb+(R-1)*8]+e,v[bb+(R-1)*8+1]);b.lineTo(v[a+(R-1)*8]-e,v[a+(R-1)*8+1]);b.closePath();
+  b.fillStyle=lin(b,0,v[a+1],0,v[a+(R-1)*8+1],[[0,'#16504a'],[.1,'#2a6a62'],[.2,rgba(mixc([120,118,170],[220,220,246],clamp(lt,0,1)),1)],[1,'#e6e6fa']]);b.fill();}
+ // in front of it: the mist plume and the foreground
+ var over=mk(cv.width,cv.height),o=over.getContext('2d');o.setTransform(k,0,0,k,ox,oy);
+ for(var i=0;i<7;i++){var hy=PL[1]-(PL[1]-PL[2])*i/7,w=PL[3]*(1+.4*i/7);o.save();o.translate(PL[0]-30*(i/7)*(i/7),hy);o.scale(1,1.6);
+  o.fillStyle=rad(o,0,0,w,[[0,rgba('226,228,250',.34*(1-i/8))],[1,'rgba(226,228,250,0)']]);o.fillRect(-w,-w,2*w,2*w);o.restore();}
+ o.setTransform(1,0,0,1,0,0);o.drawImage(FGC,0,0);
+ FB={g:g,base:base,over:over};}
+function renderFB(t){var g=FB.g;
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(FB.base,0,0);
+ var ca=cometA(t);if(ca>.003){var cp=cometPos(t);g.save();g.setTransform(k,0,0,k,ox,oy);g.globalCompositeOperation='lighter';g.globalAlpha=ca;g.translate(cp.x,cp.y);g.rotate(CMT.ang);g.drawImage(COMET.c,-COMET.hx,-COMET.hy,COMET.w,COMET.h);g.restore();}
+ g.drawImage(FB.over,0,0);}
 build();render(FRZ!=null?FRZ:STILL);
 window.__render=function(t){tt=t;render(t);};window.__bt=function(){return BT;};window.__perf=function(){var s=perf.slice().sort(function(a,b){return a-b;});return {n:s.length,med:s[s.length>>1],p90:s[(s.length*.9)|0]};};
 if('IntersectionObserver' in window){new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible)start();},{threshold:0}).observe(cv);}

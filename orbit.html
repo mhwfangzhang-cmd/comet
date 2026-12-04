@@ -131,10 +131,10 @@ const PL=[
  {n:'海王星',a:30.07,L:304.88,P:164.8,c:'#aebde9',r:2.6}
 ];
 const LINES=[
- '离开太阳以后，引力一直在身后拉着它，<span class="nw">像舍不得它走远</span>——于是它越走越慢。',
- '它最远走到海王星轨道外，每秒只挪 <span class="nw">0.9 公里</span>。<span class="nw">2023 年 12 月 9 日</span>起，它一直在往回走。',
- '同样是一年，在远处只走一小段，到了<span class="nw">太阳身边</span>却能绕过<span class="nw">大半圈</span>；扫过的面积，一样大。',
- '椭圆没有出口：走得再远，也是在回来的路上。<span class="nw">2061 年 7 月 28 日</span>，它会回到太阳身边。'
+ '离开太阳以后，太阳的引力一直把它往回拉，<span class="nw">所以它越走越慢</span>。',
+ '它最远走到海王星轨道外，速度只有每秒 <span class="nw">0.9 公里</span>。<span class="nw">2023 年 12 月 9 日</span>起，它一直在往回走。',
+ '同样是一年，在远处只走一小段，到了<span class="nw">太阳附近</span>却能绕过<span class="nw">大半圈</span>；扫过的面积一样大。',
+ '椭圆轨道是闭合的，走得再远也会回来。<span class="nw">2061 年 7 月 28 日</span>，它会再次经过近日点。'
 ];
 const JUMP=[T1+8*YR, TA, T2-14*YR, T2-0.35*YR];
 
@@ -565,7 +565,7 @@ function ui(){
   const r=st.r<2?st.r.toFixed(2):st.r.toFixed(1), v=st.spd<2?st.spd.toFixed(2):st.spd.toFixed(1);
   $('stat').textContent='离太阳 '+r+' AU · 每秒 '+v+' 公里';
   const yl=(T2-t)/YR;
-  $('left').textContent=back?'回到太阳身边了':'离回到太阳身边还有 '+(yl<1?Math.max(1,Math.round(yl*365.25))+' 天':yl.toFixed(1)+' 年');
+  $('left').textContent=back?'已到近日点':'距近日点还有 '+(yl<1?Math.max(1,Math.round(yl*365.25))+' 天':yl.toFixed(1)+' 年');
   const ph=phaseOf(t);
   if(ph!==phase){phase=ph;
     if(reduce){say.innerHTML=LINES[ph];}

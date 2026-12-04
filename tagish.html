@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>树脂里的一小片星星</title>
+<title>树脂里的陨石碎片</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" media="print" onload="this.media='all'">
@@ -146,23 +146,23 @@ body.zoomed #panel{background:linear-gradient(90deg,rgba(10,6,22,.9),rgba(10,6,2
 <div id="grain"></div>
 
 <div id="labels"><svg id="lsvg"></svg></div>
-<div id="hint">拖动，转一转<i>·</i>光跟着你走<i>·</i>点中间的碎片，往里看</div>
-<div id="xcap">我把它设计成一条项链：先用光学树脂把碎片完整包裹，再镶嵌进吊坠。</div>
+<div id="hint">拖动可转动<i>·</i>光源跟随指针<i>·</i>点中间的碎片放大看</div>
+<div id="xcap">我把它设计成一条项链：用光学树脂包裹碎片，再镶嵌进吊坠。</div>
 
 <aside id="panel">
   <div class="kicker"><b>Tagish Lake</b> · 2000</div>
-  <h1>树脂里的一小片星星</h1>
-  <p class="lede">一片 Tagish Lake 陨石。它的母体可能是一颗诞生在木星轨道以外的 D 型小行星，曾含有和彗星冰相似的冰——它被看作地球上最接近彗星物质的东西之一。</p>
+  <h1>树脂里的陨石碎片</h1>
+  <p class="lede">一片 Tagish Lake 陨石。它的母体可能是一颗形成于木星轨道以外的 D 型小行星，曾含有和彗星冰相似的冰——它被看作地球上最接近彗星物质的东西之一。</p>
   <ol id="tl"></ol>
   <div class="row"><button class="btn" id="bx">看看它是怎么做成的</button></div>
 </aside>
 
 <div id="mob">
-  <h1>树脂里的一小片星星</h1>
+  <h1>树脂里的陨石碎片</h1>
   <div class="sub">被看作地球上最接近彗星物质的东西之一</div>
   <div id="tdots"></div>
   <div id="ttext"></div>
-  <div class="row"><button class="btn" id="bxm">看看它是怎么做成的</button><span class="tiny" id="mhint">左右拖动转一转<br>点中间的碎片，往里看</span></div>
+  <div class="row"><button class="btn" id="bxm">看看它是怎么做成的</button><span class="tiny" id="mhint">左右拖动可转动<br>点中间的碎片放大看</span></div>
 </div>
 
 <div id="micro" aria-live="polite">
@@ -216,15 +216,15 @@ const TLINE=[
   {d:'约 46 亿年前',m:'46 亿年前',t:'在太阳系外围、木星轨道以外的寒冷地带形成。',zh:1},
   {d:'2000 年 1 月 18 日',m:'2000.1.18',t:'清晨，一颗火球划过天空，碎片落在加拿大不列颠哥伦比亚省 Tagish 湖的冰面上。'},
   {d:'一周后',t:'碎片从冰上被捡回，一直冷冻保存，用于研究。',zh:1},
-  {d:'后来',t:'在麻省理工学院的地质实验室，得到了它。',zh:1,cls:'mit'},
-  {d:'然后',t:'用光学树脂，把它完整包裹起来。',zh:1},
-  {d:'最后',t:'镶嵌进吊坠，成了一条项链。',zh:1,cls:'last'}
+  {d:'后来',t:'在麻省理工学院的地质实验室得到了它。',zh:1,cls:'mit'},
+  {d:'然后',t:'用光学树脂把它包裹起来。',zh:1},
+  {d:'最后',t:'镶嵌进吊坠，做成项链。',zh:1,cls:'last'}
 ];
 const MICRO=[
-  {h:'岩石外观',en:'Hand specimen',p:'深灰近黑，像一小块木炭，散着细小的浅色颗粒。它是一块碳质球粒陨石（C2 型，未分群）。',s:'1 毫米'},
-  {h:'基质',en:'Matrix',p:'再近一点，是细粒、富含碳的黑色基质。它很疏松，密度比其他球粒陨石低得多。',s:'20 微米'},
-  {h:'有机物小球',en:'Organic nanoglobules',p:'基质里藏着不到一微米的中空有机小球。它们的氢、氮同位素很特别，可能形成于孕育太阳系的寒冷分子云，或原始太阳系盘的外缘。',s:'1 微米'},
-  {h:'前太阳系颗粒',en:'Presolar grains',p:'还有比太阳系更老的星尘：在别的恒星周围凝结的碳化硅、纳米金刚石和石墨颗粒。树脂里的，真的是一小片星星。',s:'500 纳米'}
+  {h:'岩石外观',en:'Hand specimen',p:'深灰近黑，散布着细小的浅色颗粒。它是一块碳质球粒陨石（C2 型，未分群）。',s:'1 毫米'},
+  {h:'基质',en:'Matrix',p:'放大后是细粒、富含碳的黑色基质。它很疏松，密度比其他球粒陨石低得多。',s:'20 微米'},
+  {h:'有机物小球',en:'Organic nanoglobules',p:'基质里有不到一微米的中空有机小球。它们的氢、氮同位素很特别，可能形成于孕育太阳系的寒冷分子云，或原始太阳系盘的外缘。',s:'1 微米'},
+  {h:'前太阳系颗粒',en:'Presolar grains',p:'还有比太阳系更老的星尘：在别的恒星周围凝结的碳化硅、纳米金刚石和石墨颗粒。',s:'500 纳米'}
 ];
 (function fillTimeline(){
   const ol=$('#tl');

@@ -169,7 +169,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
   <div class="btns" id="wBtns"><button class="btn" id="wBack">原路飞回去</button><button class="btn" id="wAgain">再飞一次</button></div>
 </section>
 
-<section id="pause" class="scr dim hide"><h2>歇口气</h2><p class="sub">点一下屏幕，或按方向键继续</p></section>
+<section id="pause" class="scr dim hide"><h2>已暂停</h2><p class="sub">点一下屏幕，或按方向键继续</p></section>
 
 <div id="toast" class="hide"></div>
 <div id="idl" class="idl hide" aria-live="polite">
@@ -607,7 +607,7 @@ function damage(v,a,b,col){G.core=Math.max(0,G.core-v);G.hits++;G.inv=1.1;if(!RE
 function hit(o){o.dead=true;damage(o.k==='sat'?.12:.1+o.r/(27*S)*.07,o.a,o.b,o.k==='sat'?'#c9b37a':'#7a6688');}
 function crossIDL(){G.idl=true;const now=new Date(),west=md(TZW,now),east=md(TZE,now),t=hm(TZW,now),E=G.dir==='E';
  $('calFrom').innerHTML=`<b>${E?west:east}</b><span>${t}</span>`;$('calTo').innerHTML=`<b>${E?east:west}</b><span>${t}</span>`;
- $('idlCap').innerHTML=E?'钟没动，日历退回一天。<br>白捡一个今天。':'钟没动，日历翻到了明天。';
+ $('idlCap').innerHTML=E?'钟没动，日历退回一天。':'钟没动，日历翻到了明天。';
  const card=$('idl');card.style.top=(PORT?100:66)+'px';card.classList.remove('go','hide');void card.offsetWidth;card.classList.add('go');clearTimeout(G.idlTO);G.idlTO=setTimeout(()=>card.classList.add('hide'),4600);
  for(const o of G.obs){if(!o.dead&&o.a<AL+40*S){o.dead=true;const s=mkCrystal(o.a,o.b,o.r>21*S);s.va=-20*S;G.items.push(s);burst(o.a,o.b,'#e6fbff',8,'dot');}}
  G.nextOb=G.t+4.2;sfxIDL();}
@@ -619,7 +619,7 @@ function startSwing(){const m=G.moon,c=G.c,r0=Math.hypot(c.a-m.a,c.b-m.b),th=Mat
  const th1=dir>0?-.32:.32;let sweep=th1-th;if(dir>0&&sweep<0)sweep+=TAU;if(dir<0&&sweep>0)sweep-=TAU;
  G.swing={t:0,D:.9,th0:th,sweep,r0,rmin:Math.max(m.R*1.22,r0*.82),close};m.used=true;G.inv=Math.max(G.inv,1.2);sfxSwing();}
 function endSwing(){const s=G.swing;G.swing=null;G.boost=1.45+.75*s.close;G.c.va=260*S;G.c.vb=0;burst(G.c.a,G.c.b,'#e6fbff',12,'dot',240);
- toast(s.close>.7?'<em>月亮弹弓</em> · 贴得真近':'<em>月亮弹弓</em> · 加速',2200);sfxRelease();}
+ toast(s.close>.7?'<em>月亮弹弓</em> · 大幅加速':'<em>月亮弹弓</em> · 加速',2200);sfxRelease();}
 function startArrive(){G.state='arrive';G.at=0;sfxWin();$('idl').classList.add('hide');P.on=false;ambStop(2.5);}
 const K_={up:0,down:0,left:0,right:0};
 const P={on:false,id:-1,sx:0,sy:0,ca:0,cb:0,ta:0,tb:0};

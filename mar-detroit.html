@@ -58,6 +58,11 @@ let redS=null, L={}, twinklers=[], comet=null, clouds=[], sparkles=[], winToggle
 const PUDDLES=[];
 const SPH={x:640,y:500,r:23};
 const COMET={x:727,y:238,ang:Math.atan2(-0.95,0.31)};
+/* comet run: the head travels along its heading (away from the tail, down the orb->comet line) and sets behind the wall coping.
+   Anchored so that at the still-frame phase (.32) the head sits exactly where the approved composition has it. */
+const CM=(function(){const c=Math.cos(COMET.ang),s=Math.sin(COMET.ang);const d=16*Math.sin(TAU*.32),b=3*Math.cos(TAU*.32);
+  const hx=COMET.x-c*d-s*b,hy=COMET.y-s*d+c*b;const D=230,sEnd=64,s0=sEnd-D;
+  return {hx,hy,ux:-c,uy:-s,D,s0,p0:.32+s0/D,fi:1.2/T,fo:1.2/T,gx:COMET.x-hx,gy:COMET.y-hy};})();
 
 /* ---------- fit ---------- */
 function fit(){
@@ -680,7 +685,6 @@ function build(){
   clouds=WISPS.map(w=>makeCloud(w.s,w.w,w.h));
   makePuddles();
   L.bg=newLayer();paintSky(L.bg.g);
-  {const g=L.bg.g;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.3;g.drawImage(comaS,COMET.x-270,COMET.y-270,540,540);g.restore();}
   statueS=paintStatue();
   const far=paintFar();
   {const xa=wallPt(-WPHI,WH)[0],xb=wallPt(WPHI,WH)[0];const top=x=>{let lo=-WPHI,hi=WPHI;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(wallPt(m,WH)[0]<x)lo=m;else hi=m;}return wallPt(lo,WH+.3)[1]-6;};
@@ -719,18 +723,22 @@ function frame(p){
   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';
   ctx.drawImage(L.bg.c,0,0);
   W(ctx);
+  // comet position along its run (fade in at the start point, fade out while setting behind the coping)
+  const cq=((p-CM.p0)%1+1)%1;const ca=sstep(0,CM.fi,cq)*(1-sstep(1-CM.fo,1,cq));const sd=CM.s0+CM.D*cq;const hx=CM.hx+CM.ux*sd,hy=CM.hy+CM.uy*sd;
+  // sky glow around the comet travels with it
+  if(ca>.001){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.3*ca;ctx.drawImage(comaS,hx+CM.gx-270,hy+CM.gy-270,540,540);ctx.restore();}
   // twinkling stars
   for(const s of twinklers){const tw=.62+.38*Math.sin(TAU*(p*s.f+s.ph));const sz=s.r*7*(.85+.25*tw);ctx.globalAlpha=clamp(s.a*tw,0,1);ctx.drawImage(starS,s.x-sz/2,s.y-sz/2,sz,sz);}
   ctx.globalAlpha=1;
   // comet
-  const drift=16*Math.sin(TAU*p),bob=3*Math.cos(TAU*p);const cca=Math.cos(COMET.ang),csa=Math.sin(COMET.ang);const hx=COMET.x-cca*drift-csa*bob,hy=COMET.y-csa*drift+cca*bob;
+  if(ca>.001){
   ctx.save();ctx.translate(hx,hy);ctx.rotate(COMET.ang);ctx.scale(1,-1);
-  ctx.drawImage(comet.c,comet.left,comet.top,comet.right-comet.left,comet.bot-comet.top);
+  ctx.globalAlpha=ca;ctx.drawImage(comet.c,comet.left,comet.top,comet.right-comet.left,comet.bot-comet.top);
   ctx.globalCompositeOperation='lighter';
-  for(let i=0;i<8;i++){const fr=(p*2+i/8)%1;const x=24+fr*620;const a=Math.sin(Math.PI*fr)*(1-fr)*.55;ctx.globalAlpha=a;const w=26+fr*40;ctx.drawImage(knotS,x-w/2,10*(x/720)-1.5-fr*2,w,3+fr*4);}
-  {const fr=(p+.3)%1;const x=fr*560,y=-(fr*fr)*140-6;ctx.globalAlpha=Math.sin(Math.PI*fr)*.35;ctx.drawImage(waveS,x-90,y-24,180,48);}
+  for(let i=0;i<8;i++){const fr=(p*2+i/8)%1;const x=24+fr*620;const a=Math.sin(Math.PI*fr)*(1-fr)*.55;ctx.globalAlpha=a*ca;const w=26+fr*40;ctx.drawImage(knotS,x-w/2,10*(x/720)-1.5-fr*2,w,3+fr*4);}
+  {const fr=(p+.3)%1;const x=fr*560,y=-(fr*fr)*140-6;ctx.globalAlpha=Math.sin(Math.PI*fr)*.35*ca;ctx.drawImage(waveS,x-90,y-24,180,48);}
   ctx.restore();
-  ctx.save();ctx.globalCompositeOperation='lighter';const br=1+.05*Math.sin(TAU*p*2);const cs=270*br;ctx.globalAlpha=.9;ctx.drawImage(comaS,hx-cs/2,hy-cs/2,cs,cs);ctx.globalAlpha=1;ctx.drawImage(comaS,hx-28,hy-28,56,56);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';const br=1+.05*Math.sin(TAU*p*2);const cs=270*br;ctx.globalAlpha=.9*ca;ctx.drawImage(comaS,hx-cs/2,hy-cs/2,cs,cs);ctx.globalAlpha=ca;ctx.drawImage(comaS,hx-28,hy-28,56,56);ctx.restore();}
   // clouds (veil, in front of the comet)
   for(let i=0;i<WISPS.length;i++){const w=WISPS[i],c=clouds[i];for(const off of [0,.5]){const fr=(p+w.ph+off)%1;const a=w.a*Math.pow(Math.sin(Math.PI*fr),.8)*.75;if(a<.01)continue;ctx.globalAlpha=a;const x=w.x+w.dx*(fr-.5)+(off?w.w*.18:0),y=w.y+(off?6:0);ctx.drawImage(c.c,x-c.pad,y-c.pad,c.w+c.pad*2,c.h+c.pad*2);}}
   ctx.globalAlpha=1;

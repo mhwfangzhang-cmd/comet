@@ -46,7 +46,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var
 </style>
 </head>
 <body>
-<canvas id="cv" role="img" aria-label="夜里的上海天际线，一颗彗星升起，翻过北冰洋上空，在天刚亮时抵达克利夫兰，把信放在窗台上，再折返"></canvas>
+<canvas id="cv" role="img" aria-label="夜里的上海天际线，一颗彗星升起，飞过北冰洋上空，在天刚亮时抵达克利夫兰，把信放在窗台上，再折返"></canvas>
 <div class="grain"></div>
 <div class="vig"></div>
 <div id="sub" class="serif" aria-live="polite"></div>
@@ -86,13 +86,13 @@ function tzOff(tz,d){const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCy
 let HRS=13;try{const d=new Date();HRS=Math.round(tzOff('Asia/Shanghai',d)-tzOff('America/New_York',d))}catch(e){}
 
 const CUES=[
- [0.8,4.8,'上海，夜里。江水把灯火又抄了一遍。'],
- [5.2,9.4,'一颗彗星从江对岸升起来，揣着一封信。'],
- [11.4,15.6,'一路往东北，翻过北冰洋的上空。'],
- [16.2,21.4,'隔着约 11,600 公里，和 '+HRS+' 个小时。'],
- [23.6,27.5,'克利夫兰，天刚蒙蒙亮，伊利湖还没醒。'],
- [27.9,31.7,'信放在窗台上，没敲门。'],
- [32.2,35.9,'它掉了个头，往回飞。']
+ [0.8,4.8,'上海，夜里。'],
+ [5.2,9.4,'一颗彗星从江对岸升起，带着一封信。'],
+ [11.4,15.6,'一路往东北，飞过北冰洋上空。'],
+ [16.2,21.4,'隔着约 11,600 公里，'+HRS+' 个小时。'],
+ [23.6,27.5,'克利夫兰，天刚亮。'],
+ [27.9,31.7,'信放在窗台上。'],
+ [32.2,35.9,'它掉头往回飞。']
 ];
 const FIN=36.3;
 // serif subset (title + subtitles only), non-blocking

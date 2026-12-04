@@ -88,7 +88,7 @@ h1{font-family:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti
 <div id="ui">
   <header>
     <h1>最短的那条路</h1>
-    <p class="lede"><span class="lg">地球是圆的，所以两座城之间最短的路是一段弧。彗星就沿着它来回跑腿。拖动地球，转着看。</span><span class="sm">彗星沿着两城间最短的弧来回跑腿，拨一下地球试试。</span></p>
+    <p class="lede"><span class="lg">地球是圆的，所以两座城之间最短的路是一段弧，彗星沿这段弧往返。拖动地球可以转动。</span><span class="sm">彗星沿两城之间最短的弧往返，拖动可转动地球。</span></p>
   </header>
   <div id="spacer"></div>
   <section id="panel" aria-live="off">
@@ -102,7 +102,7 @@ h1{font-family:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti
       <div class="card stat"><div class="k">时差</div><div class="v" id="vDiff">--<small>小时</small></div><div class="s" id="sDiff">&nbsp;</div></div>
       <div class="card stat"><div class="k">大圆距离</div><div class="v" id="vDist">--<small>公里</small></div><div class="s">地表最短的一条</div></div>
       <div class="card stat"><div class="k">彗星单程</div><div class="v" id="vOne">--</div><div class="s">按每秒 40 公里</div></div>
-      <div class="card stat"><div class="k" id="kStay">你停在这儿的时间里</div><div class="v" id="vStay">0<small>公里</small></div><div class="s" id="sStay">它已经飞了这么远</div></div>
+      <div class="card stat"><div class="k" id="kStay">本页停留期间</div><div class="v" id="vStay">0<small>公里</small></div><div class="s" id="sStay">彗星飞行的距离</div></div>
     </div>
     <p class="note" id="note">&nbsp;</p>
     <p class="legend" id="legend">&nbsp;</p>
@@ -955,12 +955,12 @@ function tick() {
   if (reduce) {
     $('kStay').textContent = '一天 24 小时';
     $('vStay').innerHTML = fmtNum(86400 / oneWaySec / 2) + '<small>个来回</small>';
-    $('sStay').textContent = '它能跑这么多趟';
+    $('sStay').textContent = '彗星可往返的次数';
   } else {
     var st = Math.floor(stay), sm = Math.floor(st / 60);
-    $('kStay').textContent = '你停在这儿 ' + (sm ? sm + ' 分 ' : '') + (st % 60) + ' 秒';
+    $('kStay').textContent = '本页已停留 ' + (sm ? sm + ' 分 ' : '') + (st % 60) + ' 秒';
     $('vStay').innerHTML = fmtNum(stay * COMET_KMS) + '<small>公里</small>';
-    $('sStay').textContent = '够它飞 ' + (stay / oneWaySec).toFixed(2) + ' 个单程';
+    $('sStay').textContent = '约合 ' + (stay / oneWaySec).toFixed(2) + ' 个单程';
   }
   // arrival line follows the comet's current direction
   var dir = cometAt(performance.now()).dir, arr = new Date(d.getTime() + oneWaySec * 1000);

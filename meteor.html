@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>十二月，一起看同一场流星雨</title>
+<title>十二月，两地看同一场流星雨</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -74,8 +74,8 @@ h1 .br{display:block}
 <div class="wrap" id="wrap">
   <header>
     <p class="kicker">双子座流星雨 · 2026</p>
-    <h1>十二月，<span class="br">一起看同一场流星雨</span></h1>
-    <p class="lead">每年十二月，地球准时穿过同一条尘埃带。两座城隔着十三个小时，挑对时间，就能在同一刻抬头。</p>
+    <h1>十二月，<span class="br">两地看同一场流星雨</span></h1>
+    <p class="lead">每年十二月，地球都会穿过同一条尘埃带。两座城相差十三个小时，选对时间，就能在同一时刻观看。</p>
   </header>
   <div id="radiantAnchor" aria-hidden="true"><i></i></div>
   <div class="facts" id="facts">
@@ -83,7 +83,7 @@ h1 .br{display:block}
     <div class="f"><span class="k">流量</span><span class="v">ZHR 约 150<span class="v2">理想条件下每小时的颗数</span></span></div>
     <div class="f"><span class="k">辐射点</span><span class="v">双子座 北河二旁<span class="v2">赤经 7h28m · 赤纬 +33°</span></span></div>
     <div class="f"><span class="k">月亮</span><span class="v" id="fMoon">四分之一亮的蛾眉月<span class="v2">傍晚挂在西南，前半夜就落</span></span></div>
-    <div class="f"><span class="k">母体</span><span class="v">小行星 3200 法厄同<span class="v2">也许是一颗睡着了的彗星</span></span></div>
+    <div class="f"><span class="k">母体</span><span class="v">小行星 3200 法厄同<span class="v2">可能是一颗已不活跃的彗星</span></span></div>
   </div>
   <section class="panel" aria-label="两座城的辐射点高度">
     <div class="ptop">
@@ -196,7 +196,7 @@ function compute(){
 }
 function renderText(mobile){
   var r1=document.getElementById("r1"),r2=document.getElementById("r2");
-  if(!S.both.length){r1.innerHTML="<b>一起看</b>这一天找不到两边同时是夜里、辐射点又都在地平线上的时刻。";r2.textContent="";return;}
+  if(!S.both.length){r1.innerHTML="<b>同时看</b>这一天找不到两边同时是夜里、辐射点又都在地平线上的时刻。";r2.textContent="";return;}
   var w=S.both.reduce(function(a,b){return (b[1]-b[0])>(a[1]-a[0])?b:a;});
   var a0=Math.round(radAlt(w[0],CITY.sh)),a1=Math.round(radAlt(w[1],CITY.sh)),b0=Math.round(radAlt(w[0],CITY.cle)),b1=Math.round(radAlt(w[1],CITY.cle));
   var d=S.dark[0],mid=(w[0]+w[1])/2,dS=dirName(azOf(RADIANT,mid,CITY.sh)),dC=dirName(azOf(RADIANT,mid,CITY.cle));
@@ -208,13 +208,13 @@ function renderText(mobile){
   ["sh","cle"].forEach(function(k){
     var c=CITY[k];if(mnote||moonAlt(w[0],c)<=MOON_H)return;
     var set=S[k+"Set"].filter(function(t){return t>w[0];})[0],maz=moonAz(w[0],c),raz=azOf(RADIANT,mid,c),diff=Math.abs(((maz-raz)%360+540)%360-180);
-    mnote=c.name+"那边"+dirName(maz)+"还挂着细月牙"+(set?"，"+hm(set,c.tz)+(set>w[1]?" 才落":" 落下"):"")+(diff>130?"，背过身去正好对着辐射点":"")+"。";
+    mnote=c.name+"那边"+dirName(maz)+"还挂着细月牙"+(set?"，"+hm(set,c.tz)+(set>w[1]?" 才落":" 落下"):"")+(diff>130?"，背对月亮正好面向辐射点":"")+"。";
   });
   if(mobile){
-    r1.innerHTML="<b>一起看</b>"+md(w[0],CITY.sh.tz)+" · 共 "+dur(w[1]-w[0])+"<br>"+span("sh",w[0],w[1],1)+" ｜ "+span("cle",w[0],w[1],1);
+    r1.innerHTML="<b>同时看</b>"+md(w[0],CITY.sh.tz)+" · 共 "+dur(w[1]-w[0])+"<br>"+span("sh",w[0],w[1],1)+" ｜ "+span("cle",w[0],w[1],1);
     r2.innerHTML="上海朝"+dS+"、克利夫兰朝"+dC+"，望着的是同一个辐射点。"+(mlist?"图上的<span class=\"mo\">月牙</span>是月落："+mlist+"。":"");
   }else{
-    r1.innerHTML="<b>一起看</b>"+md(w[0],CITY.sh.tz)+"，"+span("sh",w[0],w[1],1)+" ｜ "+span("cle",w[0],w[1],1)+"，共 "+dur(w[1]-w[0])+"：两边都是夜里，辐射点也都在地平线上。";
+    r1.innerHTML="<b>同时看</b>"+md(w[0],CITY.sh.tz)+"，"+span("sh",w[0],w[1],1)+" ｜ "+span("cle",w[0],w[1],1)+"，共 "+dur(w[1]-w[0])+"：两边都是夜里，辐射点也都在地平线上。";
     r2.innerHTML=(d?"天都全黑的是 "+span("sh",d[0],d[1])+" ｜ "+span("cle",d[0],d[1])+"。":"")+"上海的辐射点刚升起（"+a0+"°→"+a1+"°），克利夫兰的正往下落（"+b0+"°→"+b1+"°），流星会少一点；可"+face+"，望着的是同一个点。"+mnote+"粗线是各自的最佳时段：天全黑、辐射点高于 30°；<span class=\"mo\">月牙</span>是月落。";
   }
 }
@@ -290,7 +290,7 @@ function drawChart(){
   });
   S.dark.forEach(function(w){var x0=X(w[0]),x1=X(w[1]);svg.appendChild(el("rect",{x:x0,y:top,width:Math.max(1,x1-x0),height:bot-top,fill:"rgba(223,249,255,.12)"}));});
   if(mobile)svg.appendChild(el("text",{x:padL+2,y:mid,"font-size":13,fill:"rgba(185,174,214,.85)"},"轻触曲线看任意时刻"));
-  if(S.both.length){var w=S.both[0];svg.appendChild(el("text",{x:(X(w[0])+X(w[1]))/2,y:mid,"text-anchor":"middle","font-size":13,fill:"#dff9ff","font-weight":600},"一起看"));}
+  if(S.both.length){var w=S.both[0];svg.appendChild(el("text",{x:(X(w[0])+X(w[1]))/2,y:mid,"text-anchor":"middle","font-size":13,fill:"#dff9ff","font-weight":600},"同时看"));}
   if(PEAK>=T0&&PEAK<=T1){var px=X(PEAK);
     svg.appendChild(el("line",{x1:px,x2:px,y1:top,y2:bot,stroke:"#fff2c9","stroke-opacity":.75,"stroke-dasharray":"4 4"}));
     svg.appendChild(el("text",{x:px+5,y:mid,"font-size":13,fill:"#fff2c9"},"极大"));}

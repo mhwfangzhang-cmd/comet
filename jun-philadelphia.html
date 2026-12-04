@@ -21,7 +21,7 @@ const qs=new URLSearchParams(location.search);
 const fixedT=qs.has('t')?parseFloat(qs.get('t')):null;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let dpr=1,cw=0,ch=0,s=1,ox=0,oy=0,K=1;
-let L0,L1,Dmask,DhlC,DrimC,RAYS,cloudTile,stars=[],motes=[];
+let L0,L1,Dmask,DhlC,DrimC,RAYS,RAYK=[],RAYT=null,cloudTile,stars=[],motes=[];
 const DB={x:226,y:150,w:428,h:470};    // Diana bbox (logical)
 
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -108,8 +108,18 @@ const DI=(()=>{
 })();
 
 /* ---------- comet path: midpoint lies on Diana's line of aim ---------- */
+// a straight line, head first (opposite its tail, which lies along angle .58 in comet()), crossing the line of aim at
+// AIM_M at mid-loop; its length is set per layout so the nucleus reaches the edge of the glass (or of a narrow crop)
+// 1.5 s before the loop ends, then slips behind the jamb as it fades
 const AIM_M=[DI.tip[0]+DI.a[0]*50,DI.tip[1]+DI.a[1]*50];
-const MV=[.606,.795],CP0=[AIM_M[0]-MV[0]*52,AIM_M[1]-MV[1]*52],CP1=[AIM_M[0]+MV[0]*52,AIM_M[1]+MV[1]*52];
+const MV=[Math.cos(.58),Math.sin(.58)];
+let CDt=0;
+const cometAt=u=>{const d=CDt*(u-.5);return [AIM_M[0]+MV[0]*d,AIM_M[1]+MV[1]*d]};
+function cometPath(vr){
+  const rx=AIM_M[0]-450,ry=AIM_M[1]-WC,R=WR-2,b=rx*MV[0]+ry*MV[1];
+  const sGlass=-b+Math.sqrt(b*b-(rx*rx+ry*ry-R*R)),sView=(vr-4-AIM_M[0])/MV[0];
+  CDt=Math.max(0,Math.min(sGlass,sView)-6)/(.5-1.5/T);
+}
 
 /* ---------- layout ---------- */
 function layout(){
@@ -121,6 +131,7 @@ function layout(){
   const fx=lerp(FX,525,clamp((560-vw)/200,0,1)),fy=lerp(FY,330,clamp((600-vh)/300,0,1)); // thin crops favour bow, arrow and comet
   ox=clamp(fx-vw/2,0,W0-vw);oy=clamp(fy-vh/2,0,H0-vh)-SHIFT;
   cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
+  cometPath(ox+vw);
   build();
 }
 
@@ -804,21 +815,23 @@ function drawBalustrades(g){
 }
 
 /* comet light through the tall window: the glass (minus muntins and the statue) is smeared outward from the comet,
-   giving shafts that fan down across the hall and the stair; pre-rendered once, faded with the comet per frame */
+   giving shafts that fan down across the hall and the stair; pre-rendered once, faded with the comet per frame.
+   RAYS is lit from the mid-loop point; RAYK are keyframes along the comet's path, so its share can follow it */
 function buildRays(){
   const f=.25,W=Math.ceil(cv.width*f),H=Math.ceil(cv.height*f),k=K*f,setQ=c=>c.setTransform(k,0,0,k,-ox*k,-oy*k);
+  const M=mk(cv.width,cv.height);drawMuntins(M.getContext('2d'));
+  const one=C=>{
   const S=mk(W,H),s=S.getContext('2d');setQ(s);
   s.save();windowPath(s);s.clip();
-  blob(s,AIM_M[0],AIM_M[1],360,[210,232,255],.95);blob(s,AIM_M[0],AIM_M[1],130,[235,248,255],.6);
+  blob(s,C[0],C[1],360,[210,232,255],.95);blob(s,C[0],C[1],130,[235,248,255],.6);
   s.restore();
   s.globalCompositeOperation='destination-out';{const fg=s.createLinearGradient(0,330,0,560);fg.addColorStop(0,'rgba(0,0,0,1)');fg.addColorStop(1,'rgba(0,0,0,0)');s.fillStyle=fg;s.fillRect(0,0,W0,560);}   // only the lower panes throw shafts onto the stair
-  const M=mk(cv.width,cv.height);drawMuntins(M.getContext('2d'));
   s.setTransform(1,0,0,1,0,0);s.drawImage(M,0,0,W,H);s.drawImage(M,0,0,W,H);
   s.drawImage(Dmask,(DB.x-ox)*k,(DB.y-oy)*k,Dmask.width*f,Dmask.height*f);
-  const Rc=mk(W,H),r=Rc.getContext('2d'),cx=(AIM_M[0]-ox)*k,cy=(AIM_M[1]-oy)*k;
+  const Rc=mk(W,H),r=Rc.getContext('2d'),cx=(C[0]-ox)*k,cy=(C[1]-oy)*k;
   r.globalCompositeOperation='lighter';
   const N=48;for(let i=1;i<=N;i++){const t=i/N,sc=1+t*2.2;r.globalAlpha=.05*Math.pow(t,.4)*(1-t*.7);r.setTransform(sc,0,0,sc,cx*(1-sc),cy*(1-sc));r.drawImage(S,0,0);}
-  RAYS=mk(W,H);const q=RAYS.getContext('2d');q.filter=`blur(${1.6*k}px)`;q.drawImage(Rc,0,0);q.filter='none';
+  const out=mk(W,H),q=out.getContext('2d');q.filter=`blur(${1.6*k}px)`;q.drawImage(Rc,0,0);q.filter='none';
   q.globalCompositeOperation='destination-out';
   if(q.createConicGradient){const n=240,ph=rng(99),A=[];for(let i=0;i<24;i++)A.push(ph());           // dusty air breaks the light into separate shafts
    const nz=t=>{const f=t*24,i=Math.floor(f),u=f-i,e=u*u*(3-2*u);return lerp(A[i%24],A[(i+1)%24],e)};
@@ -828,6 +841,30 @@ function buildRays(){
   setQ(q);q.globalAlpha=.55;windowPath(q);q.fill();q.globalAlpha=1;           // thinner over the glass itself
   q.setTransform(1,0,0,1,0,0);q.filter=`blur(${2*k}px)`;q.globalAlpha=.85;q.drawImage(Dmask,(DB.x-ox)*k,(DB.y-oy)*k,Dmask.width*f,Dmask.height*f);q.filter='none';q.globalAlpha=1;
   setQ(q);const tg=q.createLinearGradient(0,-50,0,260);tg.addColorStop(0,'rgba(0,0,0,1)');tg.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=tg;q.fillRect(-10,-60,W0+20,330);
+  return out;
+  };
+  RAYS=one(AIM_M);RAYK=[];RAYT=null;
+  if(reduce&&fixedT===null)return;                                          // the reduced-motion still needs only RAYS
+  // keyframes are made one per idle slot after the first frame (all at once for a ?t= still); a newer layout cancels them
+  const n=8,gen=++rayGen,idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:120}):setTimeout(f,16);
+  const next=i=>{if(gen!==rayGen)return;RAYK[i]=i===n/2?RAYS:one(cometAt(i/n));
+    if(i<n){if(fixedT!==null)next(i+1);else idle(()=>next(i+1));}else RAYT=mk(W,H);};
+  if(fixedT!==null)next(0);else idle(()=>next(0));
+}
+let rayGen=0;
+// the window's steady share (.45) stays put; the comet's own share (.55*env) is a crossfade of the keyframes near it
+function raysAt(u,env){
+  if(env<=0||!RAYT)return RAYS;
+  const n=RAYK.length-1,x=clamp(u,0,1)*n,i=Math.min(n-1,Math.floor(x)),fr=x-i;
+  if(fr===0&&RAYK[i]===RAYS)return RAYS;
+  const w=.55*env/(.45+.55*env),q=RAYT.getContext('2d');
+  q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,RAYT.width,RAYT.height);
+  q.globalCompositeOperation='lighter';
+  q.globalAlpha=1-w;q.drawImage(RAYS,0,0);
+  q.globalAlpha=w*(1-fr);q.drawImage(RAYK[i],0,0);
+  q.globalAlpha=w*fr;q.drawImage(RAYK[i+1],0,0);
+  q.globalAlpha=1;q.globalCompositeOperation='source-over';
+  return RAYT;
 }
 function drawGlows(g){
   setL(g);g.save();g.globalCompositeOperation='lighter';
@@ -893,8 +930,8 @@ function buildCometSprite(){
 }
 let cometSprite=null;
 function comet(g,t){
-  const u=t/T,env=sstep(0,.13,u)*(1-sstep(.86,1,u));if(env<=0)return 0;
-  const hx=lerp(CP0[0],CP1[0],u),hy=lerp(CP0[1],CP1[1],u),grow=.3+.7*sstep(0,.2,u);
+  const u=t/T,env=sstep(0,.1,u)*(1-sstep(.9,1,u));if(env<=0)return 0;    // fades of 1.4 s at either end
+  const [hx,hy]=cometAt(u),grow=.3+.7*sstep(0,.2,u);
   const ang=Math.PI+.58;                               // tail points up-left, away from the line of aim
   g.save();g.globalCompositeOperation='lighter';
   g.save();g.translate(hx,hy);g.rotate(ang-Math.PI);g.scale(grow,.8+.2*grow);g.globalAlpha=env;
@@ -930,7 +967,7 @@ function frame(t){
   g.restore();
   const env=comet(g,t);
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(L1,0,0);
-  g.save();g.globalCompositeOperation='screen';g.globalAlpha=.45+.55*env;g.drawImage(RAYS,0,0,cv.width,cv.height);g.restore();   // low-res sprite, scaled up
+  g.save();g.globalCompositeOperation='screen';g.globalAlpha=.45+.55*env;g.drawImage(raysAt(u,env),0,0,cv.width,cv.height);g.restore();   // low-res sprite, scaled up
   // Diana: comet-side rim breathes with the comet, and a slow gold glint flows down the figure
   const bx=(DB.x-ox)*K,by=(DB.y-oy)*K;
   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35+.5*env;g.drawImage(DrimC,bx,by);g.restore();

@@ -35,13 +35,8 @@
       var b = Q.byMonth[i]; if (!b) return;
       var orig = (b['原文'] || '').trim(), zh = (b['中文'] || '').trim(), src = (b['出处'] || '').trim();
       var msg = card.querySelector('.msg'); if (!msg) return;
-      var blank = !orig && !zh;
-      var L = orig.replace(/\s+/g, ' ').length;
-      var qsz = L <= 80 ? 'ql' : L <= 150 ? 'qm' : 'qs';
-      msg.innerHTML = blank
-        ? '<div class="blank" aria-label="留白的信纸"></div>'
-        : '<blockquote class="q ' + qsz + (orig ? '' : ' zhonly') + '">' + (orig ? '<p class="en">' + lines(typo(orig)) + '</p>' : '') + (zh ? '<p class="zh">' + lines(zh) + '</p>' : '') + '</blockquote>' + (src ? '<p class="src"><span aria-hidden="true">——</span>' + esc(src) + '</p>' : '');
-      card.classList.toggle('is-blank', blank);
+      // same markup as build2.js msgHTML()
+      msg.innerHTML = '<div class="qt"><p class="zh">' + lines(zh) + '</p>' + (orig ? '<p class="en">' + lines(typo(orig)) + '</p>' : '') + '</div><p class="src"><span class="dash" aria-hidden="true">——</span><span class="who">' + esc(src) + '</span></p>';
       if (Q.year) { var y = card.querySelector('.pmy'); if (y) y.textContent = Q.year; }
     });
   }).catch(function () {});

@@ -247,7 +247,7 @@ function drawTierGlow(g,k){
 }
 
 /* ---------- view / layers ---------- */
-var W,H,S,OX,OY,BG,MID,CMT,CLD,WSP,GLW=[],GLB=[],GLR,GLRB,FUN=[],FUNB,LANT,CMTB,RVK=[],RVB,LD=[],TD=[];
+var W,H,S,OX,OY,BG,MID,CMT,HAL=null,CLD,WSP,GLW=[],GLB=[],GLR,GLRB,FUN=[],FUNB,LANT,CMTB,RVK=[],RVB,LD=[],TD=[];
 function mk(w,h){var c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c}
 function layout(){
   var dpr=Math.min(window.devicePixelRatio||1,2),cw=Math.max(1,innerWidth),ch=Math.max(1,innerHeight);
@@ -272,9 +272,9 @@ function drawSky(g){
   glow(g,450,HY-40,360,'255,96,76',.10,1.3,.5);
   glow(g,90,HY-20,260,'190,180,255',.07,1.4,.4);
   glow(g,820,HY-30,260,'255,200,150',.07,1.4,.4);
-  /* a cold halo around the comet, high above the crown */
-  glow(g,CH.x,CH.y,330,'150,190,255',.07,1,1);
-  glow(g,CH.x,CH.y-120,420,'130,170,250',.035,.7,1.2);
+  /* a cold halo around the comet, high above the crown (baked here only for the still frame; when
+     the comet moves, the halo is its own sprite that travels with it) */
+  if(still())cometHalo(g);
   /* milky way: a faint winter band low over the left */
   var r=RNG(5),ax=-180,ay=470,bx=330,by=-200,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len,ang=Math.atan2(dy,dx),i,t,o,x,y;
   for(i=0;i<30;i++){t=r();o=(r()-.5)*56;glow(g,ax+dx*t+nx*o,ay+dy*t+ny*o,60+r()*80,r()<.6?'190,180,255':'255,214,200',.026+r()*.026,2.2,.6,ang);}
@@ -593,6 +593,21 @@ function drawClouds(g){
 /* ---------- comet: a star on the crown, tail rising into the night ---------- */
 var CANG=Math.atan2(-.975,.22),CDX=Math.cos(CANG),CDY=Math.sin(CANG),CNX=-CDY,CNY=CDX,DRIFT=20;
 var CMB={x0:CH.x-260,y0:CH.y-640,x1:CH.x+380,y1:CH.y+190};
+/* the comet's pass: its head travels head-first (away from the tail) by u px from CH, one steady pass per
+   loop: it fades in high in the sky, crosses the spot the composition wants it in (u=CUS at the still
+   frame, p=.56), sinks onto the crown peak and fades out there. CU1-CU0 = 220 px = 24% of the frame width */
+var CU0=-112,CU1=108,CUS=11.2,CFD=1.2/T;
+var HLB={x0:CH.x-330,y0:CH.y-624,x1:CH.x+330,y1:CH.y+384};
+function cometHalo(g){
+  glow(g,CH.x,CH.y,330,'150,190,255',.07,1,1);
+  glow(g,CH.x,CH.y-120,420,'130,170,250',.035,.7,1.2);
+}
+function cometU(p){
+  /* on a short, wide window the top of the sky is cropped: start the pass just inside the top edge */
+  var u0=(still()&&FIXT===null)?CU0:Math.max(CU0,(-OY/S+8-CH.y)/(-CDY));
+  return lerp(u0,CU1,p);
+}
+function cometVis(p){return sstep(0,CFD,p)*(1-sstep(1-CFD,1,p))}
 function drawCometAt(g,hx,hy){
   var i,s,L1=520,L2=620;
   g.globalCompositeOperation='lighter';
@@ -671,6 +686,8 @@ function build(){
   g.fillStyle=lg(g,[0,HY-30],[0,HY+60],[[0,'rgba(140,90,150,0)'],[.5,'rgba(140,90,150,.10)'],[1,'rgba(140,90,150,0)']]);g.fillRect(-200,HY-30,1300,90);
   /* comet sprite */
   CMTB=CMB;CMT=mk((CMB.x1-CMB.x0)*S,(CMB.y1-CMB.y0)*S);g=CMT.getContext('2d');g.setTransform(S,0,0,S,-CMB.x0*S,-CMB.y0*S);drawCometAt(g,CH.x,CH.y);
+  /* the comet's halo as a soft sprite (half resolution is plenty for it) */
+  HAL=null;if(!still()){var hs=S*.5;HAL=mk((HLB.x1-HLB.x0)*hs,(HLB.y1-HLB.y0)*hs);g=HAL.getContext('2d');g.setTransform(hs,0,0,hs,-HLB.x0*hs,-HLB.y0*hs);cometHalo(g);}
   WSP=mk(300*S,110*S);g=WSP.getContext('2d');g.setTransform(S,0,0,S,0,0);
   var wr=RNG(55);for(var wi=0;wi<34;wi++){var wt=wr(),wx=30+wt*240,wy=58+(wt-.5)*-26+(wr()-.5)*26,wrad=18+wr()*40;
     glow(g,wx,wy,wrad,wi%3?'140,128,190':'190,180,232',.13+wr()*.13,1,.42+wr()*.3,(wr()-.5)*.5);}
@@ -699,29 +716,30 @@ function build(){
 function blit(c,bx,by,dx,dy,alpha){if(alpha<=0)return;ctx.globalAlpha=Math.min(1,alpha);ctx.drawImage(c,OX+(bx+(dx||0))*S,OY+(by+(dy||0))*S);ctx.globalAlpha=1}
 function tierI(k,p){var t0=.04+k*.062;return .06+.74*sstep(t0,t0+.07,p)*(1-sstep(.86,.985,p))+Math.exp(-Math.pow((p-(t0+.07))/.035,2))*.3}
 function frame(t){
-  var p=frac(t/T),i,q;
+  var p=frac(t/T),i,q,cu=cometU(p),cvis=cometVis(p);
   ctx.setTransform(1,0,0,1,0,0);
   ctx.drawImage(BG,0,0);
+  if(HAL&&cvis>0){var hd=cu-CUS;ctx.globalAlpha=cvis;ctx.drawImage(HAL,OX+(HLB.x0-CDX*hd)*S,OY+(HLB.y0-CDY*hd)*S,(HLB.x1-HLB.x0)*S,(HLB.y1-HLB.y0)*S);ctx.globalAlpha=1;}
   ctx.setTransform(S,0,0,S,OX,OY);
   for(i=0;i<TW.length;i++){var s=TW[i],a=s.a*(.45+.55*(.5+.5*Math.sin(TAU*s.f*p+s.p)));ctx.fillStyle=s.w?'rgba(255,242,201,'+a+')':'rgba(214,230,255,'+a+')';dot(ctx,s.x,s.y,s.r);}
   ctx.setTransform(1,0,0,1,0,0);
-  /* comet: settles slowly toward the crown; seamless cross-fade at the loop seam */
-  var wB=sstep(.9,.995,p),off=DRIFT*p;
+  /* comet: one steady pass head-first down its track; fades in high up, fades out as it sinks onto the crown */
   ctx.globalCompositeOperation='lighter';
-  blit(CMT,CMTB.x0,CMTB.y0,-CDX*off,-CDY*off,1-wB);
-  blit(CMT,CMTB.x0,CMTB.y0,-CDX*(off-DRIFT),-CDY*(off-DRIFT),wB);
+  blit(CMT,CMTB.x0,CMTB.y0,-CDX*cu,-CDY*cu,cvis);
   ctx.globalCompositeOperation='source-over';
   ctx.setTransform(S,0,0,S,OX,OY);
-  var hx=CH.x-CDX*off,hy=CH.y-CDY*off;
-  ctx.globalCompositeOperation='lighter';
+  var hx=CH.x-CDX*cu,hy=CH.y-CDY*cu;
+  if(cvis>0){ctx.globalCompositeOperation='lighter';
   for(i=0;i<36;i++){var u=frac(i*.6180339+p*(1+(i%3))),ss=u*480,lat=Math.sin(i*12.9898)*(2+u*15);
-    var px=hx+CDX*ss+CNX*lat,py=hy+CDY*ss+CNY*lat,al=(1-u)*.5*sstep(0,.08,u);
+    var px=hx+CDX*ss+CNX*lat,py=hy+CDY*ss+CNY*lat,al=(1-u)*.5*sstep(0,.08,u)*cvis;
     ctx.fillStyle='rgba(214,244,255,'+al+')';ctx.fillRect(px,py,.9,.9);}
-  ctx.globalCompositeOperation='source-over';
+  ctx.globalCompositeOperation='source-over';}
   var qq=p>.5?p-1:p,env=sstep(-.2,-.085,qq)*(1-sstep(.015,.11,qq));
   if(env>0){var vx=CH.x-CDX*DRIFT*.5+qq*170,vy=CH.y-CDY*DRIFT*.5-3;
     ctx.setTransform(1,0,0,1,0,0);blit(WSP,vx-150,vy-55,0,0,env*.8);
-    ctx.setTransform(S,0,0,S,OX,OY);ctx.globalCompositeOperation='lighter';gsp(ctx,SPR.w,CH.x-CDX*DRIFT*.5,CH.y-CDY*DRIFT*.5,58,env*.22,1.3,1);ctx.globalCompositeOperation='source-over';}
+    /* the comet lights the side of the wisp nearest to it, only while it is close and visible */
+    var wlx=clamp(hx,vx-110,vx+110),wly=clamp(hy,vy-19,vy+25),wlk=sstep(110,20,Math.hypot(hx-wlx,hy-wly))*cvis;
+    ctx.setTransform(S,0,0,S,OX,OY);ctx.globalCompositeOperation='lighter';gsp(ctx,SPR.w,wlx,wly,58,env*.22*wlk,1.3,1);ctx.globalCompositeOperation='source-over';}
   ctx.setTransform(1,0,0,1,0,0);
   var cdx=40,cw=sstep(.8,1,p);blit(CLD,CLB.x0,CLB.y0,cdx*p,0,1-cw);blit(CLD,CLB.x0,CLB.y0,cdx*(p-1),0,cw);
   ctx.setTransform(S,0,0,S,OX,OY);
