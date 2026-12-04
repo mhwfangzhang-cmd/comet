@@ -6,7 +6,7 @@
 <title>彗星为什么总会回来</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&display=swap" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--night:#120b26;--night2:#1d1240;--ink:#f6f1ff;--muted:#b9aed6;--comet:#dff9ff;--sh:#ff7a59;--cle:#5aa9e6;--star:#fff2c9}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -83,6 +83,7 @@ button[aria-pressed=true]{background:rgba(223,249,255,.16);border-color:rgba(223
 <body>
 <div id="stage">
   <canvas id="bg" aria-hidden="true"></canvas>
+  <canvas id="tw" aria-hidden="true"></canvas>
   <canvas id="cv" role="img" aria-label="哈雷彗星沿椭圆轨道绕太阳运行的示意动画"></canvas>
   <div id="hd">
     <h1>彗星为什么总会回来</h1>
@@ -160,7 +161,7 @@ const YEARDOTS=[];for(let tt=T1+YR;tt<T2-0.5*YR;tt+=YR)YEARDOTS.push(state(tt).p
 const DEC=[1990,2000,2010,2040,2050].map(y=>({y,s:state(Date.UTC(y,0,1))}));
 
 /* ---------- 画布与布局 ---------- */
-const bg=document.getElementById('bg'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),bctx=bg.getContext('2d');
+const bg=document.getElementById('bg'),tw=document.getElementById('tw'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),bctx=bg.getContext('2d'),twc=tw.getContext('2d');
 const $=id=>document.getElementById(id);
 const FONT='system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -178,7 +179,7 @@ function fitSay(){
 }
 function layout(){
   W=innerWidth;H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);
-  for(const c of [bg,cv]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);}
+  for(const c of [bg,tw,cv]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);}
   portrait=W<640||W/H<0.95;
   const lg=$('legend');
   if(portrait){if(lg.parentNode!==$('stage'))$('stage').appendChild(lg);}
@@ -214,19 +215,135 @@ function layout(){
   full.y=T+((Bt-T)-best.sc*(best.y1-best.y0))/2-best.sc*best.y0;
   near.s=Math.min(R-L,Bt-T)/2/2.6;near.x=(L+R)/2;near.y=(T+Bt)/2;
   const tg=zoom?near:full;cam.s=tg.s;cam.x=tg.x;cam.y=tg.y;
+  if(!SUNSPR||SUNSPR.dpr!==DPR){SUNSPR=sunSprite();SUNSPR.dpr=DPR;}
   drawStars();
   const pc=(TA-T1)/(T2-T1)*100;$('tA').style.left=pc+'%';
   $('todayMark').style.left=Math.min(100,Math.max(0,(Date.now()-T1)/(T2-T1)*100))+'%';
   $('tA').textContent=W>=640?'2023年12月 远日点':$('sw').clientWidth<280?'远日点':'2023年12月';
   kick();
 }
+/* ---------- 远天（只在尺寸变化时画一次）：星云薄纱、淡银河、三档星、少数会呼吸的亮星、暗角、颗粒 ---------- */
+const STARCOL=['255,242,201','255,242,201','255,242,201','226,236,255','255,224,198','246,241,255'];
+const SPR={}; // 预渲染的小光点贴图，按颜色缓存
+function glowSprite(col){if(SPR[col])return SPR[col];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba('+col+',1)');r.addColorStop(.12,'rgba('+col+',.55)');r.addColorStop(.35,'rgba('+col+',.12)');r.addColorStop(1,'rgba('+col+',0)');
+  g.fillStyle=r;g.fillRect(0,0,64,64);return SPR[col]=c;}
+let TWS=[];
 function drawStars(){
-  bctx.setTransform(DPR,0,0,DPR,0,0);bctx.clearRect(0,0,W,H);
+  const c=bctx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
   let s=20231209;const rnd=()=>((s=(s*1664525+1013904223)>>>0)/4294967296);
-  const n=Math.round(W*H/5200);
-  for(let i=0;i<n;i++){const x=rnd()*W,y=rnd()*H,r=rnd()<0.92?0.4+rnd()*0.6:1+rnd()*0.6;
-    bctx.globalAlpha=0.18+rnd()*0.5;bctx.fillStyle='#fff2c9';bctx.beginPath();bctx.arc(x,y,r,0,7);bctx.fill();}
-  bctx.globalAlpha=1;
+  const D=Math.hypot(W,H),M=Math.min(W,H);
+  const wash=(x,y,rx,ry,col)=>{c.save();c.translate(x,y);c.scale(1,ry/rx);const g=c.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(-rx,-rx,2*rx,2*rx);c.restore();};
+  // 星云薄纱：深紫打底，两城的颜色只淡淡地出现在角落
+  wash(W*0.32,H*0.40,D*0.50,D*0.34,'rgba(64,40,132,.30)');
+  wash(W*0.80,H*0.22,D*0.30,D*0.22,'rgba(90,169,230,.05)');
+  wash(W*0.10,H*0.88,D*0.30,D*0.20,'rgba(255,122,89,.045)');
+  wash(W*0.62,H*0.70,D*0.26,D*0.18,'rgba(150,110,210,.06)');
+  // 银河：沿一条斜线叠很多低透明度的云团，中间夹一道暗尘带
+  const bx0=-W*0.1,by0=H*(portrait?0.92:1.0),bx1=W*1.1,by1=H*(portrait?0.22:0.0);
+  const bl=Math.hypot(bx1-bx0,by1-by0),ux=(bx1-bx0)/bl,uy=(by1-by0)/bl,nx=-uy,ny=ux,bw=M*0.17;
+  const at=(k,o)=>[bx0+ux*bl*k+nx*o,by0+uy*bl*k+ny*o];
+  c.globalCompositeOperation='lighter';
+  // 先用一串等距、等大的软光铺出平滑的底，再撒细小的光斑做结构
+  for(let i=0;i<=48;i++){const k=i/48,[x,y]=at(k,Math.sin(k*9)*bw*0.12),r=bw*1.05,a=0.020*(0.55+0.45*Math.sin(k*Math.PI));
+    const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(170,150,232,'+a.toFixed(3)+')');g.addColorStop(.6,'rgba(170,150,232,'+(a*0.35).toFixed(3)+')');g.addColorStop(1,'rgba(170,150,232,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);}
+  for(let i=0;i<120;i++){const k=rnd(),o=(rnd()+rnd()+rnd()-1.5)*bw*0.8,[x,y]=at(k,o),r=bw*(0.08+rnd()*0.22),a=(0.010+rnd()*0.016)*(0.5+0.5*Math.sin(k*Math.PI));
+    const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(190,172,244,'+a.toFixed(3)+')');g.addColorStop(1,'rgba(190,172,244,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);}
+  for(let i=0;i<26;i++){const k=0.2+rnd()*0.6,o=(rnd()-0.5)*bw*0.5,[x,y]=at(k,o),r=bw*(0.15+rnd()*0.3);
+    const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,236,214,.022)');g.addColorStop(1,'rgba(255,236,214,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);}
+  c.globalCompositeOperation='source-over';
+  for(let i=0;i<90;i++){const k=rnd(),o=(rnd()-0.5)*bw*0.22+bw*0.05,[x,y]=at(k,o),r=bw*(0.06+rnd()*0.16);
+    const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(12,7,28,.11)');g.addColorStop(1,'rgba(12,7,28,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);}
+  // 星：尘埃级（银河里更密）、普通、亮星（带柔光，少数带十字芒）
+  const dot=(x,y,r,a,col)=>{c.fillStyle='rgba('+col+','+a.toFixed(3)+')';c.beginPath();c.arc(x,y,r,0,7);c.fill();};
+  const nDust=Math.round(W*H/1400);
+  for(let i=0;i<nDust;i++)dot(rnd()*W,rnd()*H,0.22+rnd()*0.32,0.10+rnd()*0.22,STARCOL[(rnd()*6)|0]);
+  for(let i=0;i<nDust*0.8;i++){const k=rnd(),o=(rnd()+rnd()-1)*bw*0.9,[x,y]=at(k,o);dot(x,y,0.2+rnd()*0.35,0.10+rnd()*0.28,STARCOL[(rnd()*6)|0]);}
+  const n=Math.round(W*H/6000);
+  for(let i=0;i<n;i++)dot(rnd()*W,rnd()*H,0.5+rnd()*0.45,0.26+rnd()*0.42,STARCOL[(rnd()*6)|0]);
+  TWS=[];
+  const nb=Math.max(14,Math.round(W*H/30000));
+  for(let i=0;i<nb;i++){const x=rnd()*W,y=rnd()*H,r=0.8+rnd()*0.7,col=STARCOL[(rnd()*6)|0];
+    if(i%2===0){TWS.push({x,y,r,col,p:rnd()*6.28,w:0.5+rnd()*1.2});continue;}
+    c.globalAlpha=0.55;c.drawImage(glowSprite(col),x-r*7,y-r*7,r*14,r*14);c.globalAlpha=1;
+    dot(x,y,r*0.75,0.95,col);
+    if(rnd()<0.4){const k=r*(4+rnd()*5);const g=c.createLinearGradient(x-k,y,x+k,y);g.addColorStop(0,'rgba('+col+',0)');g.addColorStop(.5,'rgba('+col+',.32)');g.addColorStop(1,'rgba('+col+',0)');
+      c.fillStyle=g;c.fillRect(x-k,y-0.3,2*k,0.6);const g2=c.createLinearGradient(x,y-k,x,y+k);g2.addColorStop(0,'rgba('+col+',0)');g2.addColorStop(.5,'rgba('+col+',.32)');g2.addColorStop(1,'rgba('+col+',0)');c.fillStyle=g2;c.fillRect(x-0.3,y-k,0.6,2*k);}
+  }
+  // 暗角
+  const v=c.createRadialGradient(W*0.5,H*0.45,M*0.35,W*0.5,H*0.5,D*0.72);v.addColorStop(0,'rgba(10,6,24,0)');v.addColorStop(1,'rgba(10,6,24,.5)');c.fillStyle=v;c.fillRect(0,0,W,H);
+  // 颗粒：静态，生成一次，透明度很低
+  if(!drawStars.grain){const g=document.createElement('canvas');g.width=g.height=160;const gc=g.getContext('2d'),im=gc.createImageData(160,160);
+    let q=7;const r2=()=>((q=(q*1664525+1013904223)>>>0)/4294967296);
+    for(let i=0;i<im.data.length;i+=4){const v2=r2()<0.5?0:255;im.data[i]=im.data[i+1]=im.data[i+2]=v2;im.data[i+3]=Math.round(r2()*13);}
+    gc.putImageData(im,0,0);drawStars.grain=g;}
+  c.setTransform(1,0,0,1,0,0);c.fillStyle=c.createPattern(drawStars.grain,'repeat');c.fillRect(0,0,bg.width,bg.height);c.setTransform(DPR,0,0,DPR,0,0);
+  twinkle(performance.now());
+}
+// 少数几颗亮星慢慢呼吸（单独一层，约 15 帧/秒，只在可见时动）
+function twinkle(now){
+  twc.setTransform(DPR,0,0,DPR,0,0);twc.clearRect(0,0,W,H);
+  for(const s of TWS){const a=reduce?0.75:0.5+0.45*Math.sin(now/1000*s.w+s.p);
+    twc.globalAlpha=0.35+0.4*a;twc.drawImage(glowSprite(s.col),s.x-s.r*7,s.y-s.r*7,s.r*14,s.r*14);
+    twc.globalAlpha=0.45+0.55*a;twc.fillStyle='rgba('+s.col+',1)';twc.beginPath();twc.arc(s.x,s.y,s.r*0.75,0,7);twc.fill();}
+  twc.globalAlpha=1;
+}
+let twRaf=0,twLast=0,visible=true;
+function twLoop(now){twRaf=0;if(!visible||document.hidden||reduce)return;if(now-twLast>66){twLast=now;twinkle(now);}twRaf=requestAnimationFrame(twLoop);}
+function twStart(){if(!twRaf&&visible&&!document.hidden&&!reduce)twRaf=requestAnimationFrame(twLoop);}
+/* ---------- 太阳贴图：日冕光晕 + 冕流 + 临边昏暗的日面（预渲染，按当前大小缩放） ---------- */
+let SUNSPR=null;const SUN_K=8; // 贴图半径 = 日面半径 × SUN_K
+function sunSprite(){
+  const R0=12*DPR, size=Math.ceil(R0*SUN_K*2), c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),o=size/2;
+  let rr=20261214;const rnd=()=>((rr=(rr*1664525+1013904223)>>>0)/4294967296);
+  let gr=g.createRadialGradient(o,o,R0*0.8,o,o,R0*SUN_K);
+  gr.addColorStop(0,'rgba(255,232,186,.26)');gr.addColorStop(.18,'rgba(255,214,160,.10)');gr.addColorStop(.45,'rgba(255,190,140,.035)');gr.addColorStop(1,'rgba(255,180,130,0)');
+  g.fillStyle=gr;g.fillRect(0,0,size,size);
+  g.globalCompositeOperation='lighter';
+  // 冕流：长短不一的细光束，向外渐隐
+  for(let i=0;i<40;i++){const a=i/40*Math.PI*2+rnd()*0.2,len=R0*(1.8+rnd()*rnd()*4.4),w=R0*(0.16+rnd()*0.34),al=0.022+rnd()*0.045;
+    g.save();g.translate(o,o);g.rotate(a);const lg=g.createLinearGradient(R0*0.7,0,len,0);lg.addColorStop(0,'rgba(255,240,205,'+al.toFixed(3)+')');lg.addColorStop(1,'rgba(255,220,170,0)');
+    g.fillStyle=lg;g.beginPath();g.moveTo(R0*0.7,-w);g.quadraticCurveTo(len*0.55,-w*0.35,len,0);g.quadraticCurveTo(len*0.55,w*0.35,R0*0.7,w);g.closePath();g.fill();g.restore();}
+  gr=g.createRadialGradient(o,o,R0*0.9,o,o,R0*2.3);gr.addColorStop(0,'rgba(255,244,214,.55)');gr.addColorStop(.4,'rgba(255,230,190,.16)');gr.addColorStop(1,'rgba(255,220,170,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(o,o,R0*2.3,0,7);g.fill();
+  g.globalCompositeOperation='source-over';
+  // 日面：中心近白，边缘偏暖偏暗（临边昏暗），外缘一圈细亮边
+  gr=g.createRadialGradient(o-R0*0.12,o-R0*0.12,0,o,o,R0);
+  gr.addColorStop(0,'#fffef6');gr.addColorStop(.5,'#fff3d0');gr.addColorStop(.82,'#ffe0a6');gr.addColorStop(.96,'#ffc985');gr.addColorStop(1,'#ffbf7a');
+  g.fillStyle=gr;g.beginPath();g.arc(o,o,R0,0,7);g.fill();
+  // 极淡的米粒组织
+  g.save();g.beginPath();g.arc(o,o,R0*0.97,0,7);g.clip();
+  for(let i=0;i<70;i++){const a=rnd()*7,d=Math.sqrt(rnd())*R0,x=o+Math.cos(a)*d,y=o+Math.sin(a)*d;g.fillStyle=rnd()<0.5?'rgba(255,255,255,.06)':'rgba(230,150,80,.045)';g.beginPath();g.arc(x,y,R0*(0.05+rnd()*0.08),0,7);g.fill();}
+  g.restore();
+  g.strokeStyle='rgba(255,246,220,.55)';g.lineWidth=Math.max(0.6,R0*0.04);g.beginPath();g.arc(o,o,R0,0,7);g.stroke();
+  return c;
+}
+/* ---------- 行星球体：受光面朝太阳，背光面沉进夜色 ---------- */
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mix=(a,b,k)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')+')';
+const NIGHT=[14,8,30], WHITE=[255,255,255];
+for(const p of PL){const c=hex(p.c);p.hi=mix(c,WHITE,0.55);p.mid=p.c;p.lo=mix(c,NIGHT,0.55);p.dk=mix(c,NIGHT,0.86);p.rgb=c.join(',');}
+function drawPlanet(p,x,y,r,sx,sy){
+  // sx,sy：从行星指向太阳的单位向量
+  ctx.globalAlpha=0.22;ctx.drawImage(glowSprite(p.rgb),x-r*4,y-r*4,r*8,r*8);ctx.globalAlpha=1;
+  const ring=p.n==='土星';
+  const ringPath=(front)=>{ctx.save();ctx.translate(x,y);ctx.rotate(-0.42);ctx.beginPath();ctx.ellipse(0,0,r*2.25,r*0.72,0,front?0:Math.PI,front?Math.PI:Math.PI*2);
+    ctx.strokeStyle='rgba(236,222,186,.70)';ctx.lineWidth=Math.max(0.7,r*0.32);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,0,r*1.78,r*0.56,0,front?0:Math.PI,front?Math.PI:Math.PI*2);ctx.strokeStyle='rgba(200,184,150,.45)';ctx.lineWidth=Math.max(0.5,r*0.18);ctx.stroke();ctx.restore();};
+  if(ring)ringPath(false);
+  const g=ctx.createRadialGradient(x+sx*r*0.5,y+sy*r*0.5,r*0.04,x+sx*r*0.3,y+sy*r*0.3,r*1.3);
+  g.addColorStop(0,p.hi);g.addColorStop(0.32,p.mid);g.addColorStop(0.6,p.lo);g.addColorStop(0.86,p.dk);g.addColorStop(1,p.dk);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+  if(p.n==='木星'||p.n==='土星'){ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();ctx.translate(x,y);ctx.rotate(p.n==='土星'?-0.42:0.05);
+    const B=p.n==='木星'?[[-0.52,0.13,'rgba(150,104,72,.38)'],[-0.12,0.10,'rgba(255,246,226,.30)'],[0.22,0.15,'rgba(160,112,80,.34)'],[0.56,0.09,'rgba(150,110,86,.24)']]:[[-0.3,0.14,'rgba(170,140,96,.26)'],[0.25,0.12,'rgba(170,140,96,.2)']];
+    for(const b of B){ctx.fillStyle=b[2];ctx.fillRect(-r,b[0]*r,2*r,b[1]*r*2);}ctx.restore();
+    // 重新压一层明暗，让条纹也有球面感
+    const g2=ctx.createRadialGradient(x+sx*r*0.5,y+sy*r*0.5,r*0.2,x+sx*r*0.15,y+sy*r*0.15,r*1.12);g2.addColorStop(0,'rgba(14,8,30,0)');g2.addColorStop(.7,'rgba(14,8,30,.18)');g2.addColorStop(1,'rgba(14,8,30,.6)');
+    ctx.fillStyle=g2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+  if(p.n==='地球'||p.n==='天王星'||p.n==='海王星'||p.n==='金星'){ // 大气：受光一侧一道细亮边
+    ctx.strokeStyle=p.n==='金星'?'rgba(255,240,210,.35)':'rgba(190,230,255,.45)';ctx.lineWidth=0.6;
+    const a=Math.atan2(sy,sx);ctx.beginPath();ctx.arc(x,y,r+0.35,a-1.2,a+1.2);ctx.stroke();}
+  if(ring)ringPath(true);
 }
 function sp(p){const X=p[0]*cs-p[1]*sn,Y=p[0]*sn+p[1]*cs;return [cam.x+cam.s*X,cam.y-cam.s*Y];}
 function sdir(v){const X=v[0]*cs-v[1]*sn,Y=-(v[0]*sn+v[1]*cs);const l=Math.hypot(X,Y)||1;return [X/l,Y/l];}
@@ -268,32 +385,42 @@ function draw(){
   const outSide=sdir([QX,QY]); // 去程一侧
   const st=state(t);
   // 行星轨道
+  // 行星轨道：内行星细实线；外行星一根极淡的细线上缀一串小圆点
+  ctx.lineCap='round';
   for(const p of PL){
     const R=p.a*S; if(R>Math.hypot(W,H)*1.5)continue;
     ctx.beginPath();ctx.arc(sun[0],sun[1],R,0,Math.PI*2);
-    if(p.inner){ctx.setLineDash([]);ctx.strokeStyle='rgba(185,174,214,.30)';ctx.lineWidth=1;}
-    else{ctx.setLineDash([2,6]);ctx.strokeStyle='rgba(185,174,214,.22)';ctx.lineWidth=1;}
-    ctx.stroke();
+    if(p.inner){ctx.setLineDash([]);ctx.strokeStyle='rgba(196,184,226,.30)';ctx.lineWidth=0.7;ctx.stroke();}
+    else{ctx.setLineDash([]);ctx.strokeStyle='rgba(185,174,214,.075)';ctx.lineWidth=0.6;ctx.stroke();
+      const gap=Math.max(4.5,Math.min(7,R/40));ctx.setLineDash([0.01,gap]);ctx.strokeStyle='rgba(205,194,236,.36)';ctx.lineWidth=1.05;ctx.stroke();}
   }
-  ctx.setLineDash([]);
+  ctx.setLineDash([]);ctx.lineCap='butt';
   // 彗星轨道
+  // 彗星轨道：一道很淡的宽光托着一根细线；它刚走过的一段更亮，向后渐隐
   ctx.beginPath();for(let i=0;i<ORB.length;i++){const q=sp(ORB[i]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
-  ctx.strokeStyle='rgba(223,249,255,.38)';ctx.lineWidth=1.2;ctx.stroke();
-  // 每年一个点
-  ctx.fillStyle='rgba(255,242,201,.75)';
-  for(const p of YEARDOTS){const q=sp(p);ctx.beginPath();ctx.arc(q[0],q[1],1.5,0,7);ctx.fill();}
+  ctx.lineJoin='round';ctx.strokeStyle='rgba(223,249,255,.045)';ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle='rgba(223,249,255,.34)';ctx.lineWidth=0.85;ctx.stroke();
+  {const E0=st.E,N=16;let q0=sp(posE(E0-0.62));
+   for(let k=1;k<=N;k++){const q1=sp(posE(E0-0.62+0.62*k/N)),a=Math.pow(k/N,1.6);
+     ctx.strokeStyle='rgba(223,249,255,'+(0.5*a).toFixed(3)+')';ctx.lineWidth=0.85+0.9*a;ctx.beginPath();ctx.moveTo(q0[0],q0[1]);ctx.lineTo(q1[0],q1[1]);ctx.stroke();q0=q1;}}
+  // 每年一个点：细小的星色圆点，带一圈极淡的晕
+  {const QS=YEARDOTS.map(sp);ctx.fillStyle='rgba(255,242,201,.16)';ctx.beginPath();for(const q of QS){ctx.moveTo(q[0]+2.6,q[1]);ctx.arc(q[0],q[1],2.6,0,7);}ctx.fill();
+   ctx.fillStyle='rgba(255,242,201,.85)';ctx.beginPath();for(const q of QS){ctx.moveTo(q[0]+1.15,q[1]);ctx.arc(q[0],q[1],1.15,0,7);}ctx.fill();}
   // 十年标注（全景、横屏）
   if(!portrait&&zf<0.3){
     for(const d of DEC){const q=sp(d.s.p);const sgn=d.s.out?1:-1;
       const o=[outSide[0]*sgn,outSide[1]*sgn];
-      ctx.fillStyle='rgba(255,242,201,.95)';ctx.beginPath();ctx.arc(q[0],q[1],2.4,0,7);ctx.fill();
+      ctx.strokeStyle='rgba(255,242,201,.75)';ctx.lineWidth=0.8;ctx.beginPath();ctx.arc(q[0],q[1],3.4,0,7);ctx.stroke();
+      ctx.fillStyle='rgba(255,242,201,.95)';ctx.beginPath();ctx.arc(q[0],q[1],1.5,0,7);ctx.fill();
       label(String(d.y),q[0]+o[0]*16,q[1]+o[1]*16,'rgba(255,242,201,.8)','center',13);}
   }
   // 最近一年扫过的面积
   ctx.beginPath();ctx.moveTo(sun[0],sun[1]);
   for(let k=0;k<=60;k++){const q=sp(state(t-YR+k/60*YR).p);ctx.lineTo(q[0],q[1]);}
-  ctx.closePath();ctx.fillStyle='rgba(223,249,255,.10)';ctx.fill();
-  ctx.strokeStyle='rgba(223,249,255,.22)';ctx.lineWidth=1;ctx.stroke();
+  ctx.closePath();
+  {const cq=sp(st.p),rr=Math.max(8,Math.hypot(cq[0]-sun[0],cq[1]-sun[1])),gf=ctx.createRadialGradient(sun[0],sun[1],0,sun[0],sun[1],rr*1.05);
+   gf.addColorStop(0,'rgba(223,249,255,.03)');gf.addColorStop(.7,'rgba(223,249,255,.09)');gf.addColorStop(1,'rgba(223,249,255,.15)');ctx.fillStyle=gf;ctx.fill();}
+  ctx.strokeStyle='rgba(223,249,255,.20)';ctx.lineWidth=0.75;ctx.stroke();
   // 远日点、近日点、今天
   const aph=sp(posE(Math.PI)), per=sp(posE(0));
   const comet=sp(st.p);
@@ -303,7 +430,8 @@ function draw(){
   // 太阳的名字先占位
   {const d=sr+14,c=[[sun[0]-perp[0]*d,sun[1]-perp[1]*d,'center'],[sun[0]+perp[0]*d,sun[1]+perp[1]*d,'center'],[sun[0]-axis[0]*(d+8),sun[1]-axis[1]*(d+8),'center']];
    drawBlock([['太阳',0,'#fff2c9',13,'600']],choose([['太阳',0,'#fff2c9',13,'600']],c,true));}
-  {ctx.fillStyle='rgba(255,242,201,.95)';ctx.beginPath();ctx.arc(aph[0],aph[1],3,0,7);ctx.fill();
+  {ctx.strokeStyle='rgba(255,242,201,.7)';ctx.lineWidth=0.8;ctx.beginPath();ctx.arc(aph[0],aph[1],4.2,0,7);ctx.stroke();
+   ctx.fillStyle='rgba(255,242,201,.95)';ctx.beginPath();ctx.arc(aph[0],aph[1],1.8,0,7);ctx.fill();
    const AL=[['远日点 · 约 35 AU',-9,'#f6f1ff',13,'600'],['2023年12月9日',9,'#b9aed6',13]];
    const c=portrait
      ?[[aph[0]+12,aph[1]-14,'left'],[aph[0]+12,aph[1]+16,'left'],[aph[0]-4,aph[1]-30,'left'],[aph[0]-4,aph[1]+32,'left'],[aph[0]+14,aph[1]+44,'left']]
@@ -328,7 +456,8 @@ function draw(){
     // 实在没地方：只要彗星本身没躲在标题后面，就挤一个位置给它
     if(!NLp&&!OBST.some(o=>h[0]>o[0]&&h[0]<o[2]&&h[1]>o[1]&&h[1]<o[3]))NLp=choose(NL,CS,true);
     if(NLp)BOX.push(NLp.b);}
-  {ctx.strokeStyle='#fff2c9';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(nq[0],nq[1],5.5,0,7);ctx.stroke();
+  {ctx.strokeStyle='rgba(255,242,201,.9)';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(nq[0],nq[1],5.5,0,7);ctx.stroke();
+   ctx.strokeStyle='rgba(255,242,201,.28)';ctx.lineWidth=0.7;ctx.beginPath();ctx.arc(nq[0],nq[1],8.5,0,7);ctx.stroke();
    if(!atToday){const sg=state(NW).out?1:-1,TL=[['今天',0,'#fff2c9',13,'600']];
      const c=[[nq[0]+outSide[0]*sg*20,nq[1]+outSide[1]*sg*20,'center'],[nq[0]-outSide[0]*sg*20,nq[1]-outSide[1]*sg*20,'center'],
        [nq[0],nq[1]+20,'center'],[nq[0],nq[1]-20,'center'],[nq[0]+12,nq[1],'left'],[nq[0]-12,nq[1],'right']];
@@ -341,8 +470,9 @@ function draw(){
    // 彗星正好在近日点旁边时，这块标注可以让位（读数和旁白里都有这个日期）
    const p=choose(PL2,c,Math.hypot(comet[0]-per[0],comet[1]-per[1])>70);
    if(p){const b=p.b,lx=Math.min(Math.max(per[0],b[0]+6),b[2]-6), ly=per[1]<b[1]?b[1]+2:per[1]>b[3]?b[3]-2:(b[1]+b[3])/2;
-   ctx.strokeStyle='rgba(223,249,255,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(per[0],per[1]);ctx.lineTo(lx,ly);ctx.stroke();}
-   ctx.fillStyle='rgba(223,249,255,.9)';ctx.beginPath();ctx.arc(per[0],per[1],2.6,0,7);ctx.fill();
+   ctx.strokeStyle='rgba(223,249,255,.42)';ctx.lineWidth=0.75;ctx.beginPath();ctx.moveTo(per[0],per[1]);ctx.lineTo(lx,ly);ctx.stroke();}
+   ctx.strokeStyle='rgba(223,249,255,.6)';ctx.lineWidth=0.8;ctx.beginPath();ctx.arc(per[0],per[1],3.6,0,7);ctx.stroke();
+   ctx.fillStyle='rgba(223,249,255,.95)';ctx.beginPath();ctx.arc(per[0],per[1],1.6,0,7);ctx.fill();
    drawBlock(PL2,p);}
   // 外行星轨道标注：放在彗星轨道穿过它们的地方附近
   {const base=Math.atan2(aph[1]-sun[1],aph[0]-sun[0]);
@@ -350,40 +480,65 @@ function draw(){
     for(const da of [14,-14,8,-8,22,-22,32,-32,45,-45,60,-60,80,-80,100,-100]){const a=base+da*DEG;const x=sun[0]+R*Math.cos(a),y=sun[1]+R*Math.sin(a);
       const pb=boxOf(p.n,x+4,y,'left',13);if(okBox(pb)){label(p.n,x+4,y,'rgba(185,174,214,.8)','left',13);BOX.push(pb);break;}}}}
   // 太阳
-  let g=ctx.createRadialGradient(sun[0],sun[1],0,sun[0],sun[1],sr*3.2);
-  g.addColorStop(0,'rgba(255,242,201,.35)');g.addColorStop(1,'rgba(255,242,201,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(sun[0],sun[1],sr*3.2,0,7);ctx.fill();
-  ctx.fillStyle='#fff2c9';ctx.beginPath();ctx.arc(sun[0],sun[1],sr,0,7);ctx.fill();
+  let g;
+  {const k=sr*SUN_K;ctx.drawImage(SUNSPR,sun[0]-k,sun[1]-k,2*k,2*k);}
   // 行星
   for(const p of PL){const ang=(p.L+360*(t-J2000)/(p.P*YR))*DEG;const q=sp([p.a*Math.cos(ang),p.a*Math.sin(ang)]);
     if(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;
-    ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(q[0],q[1],p.r+(p.inner?zf*1.2:0),0,7);ctx.fill();
+    {const dx=sun[0]-q[0],dy=sun[1]-q[1],dl=Math.hypot(dx,dy)||1;drawPlanet(p,q[0],q[1],p.r*1.25+(p.inner?zf*2.6:0),dx/dl,dy/dl);}
     if(p.inner&&(zf>0.5||p.n==='地球'&&!portrait)){const pb=boxOf(p.n,q[0]+7,q[1]-8,'left',13);if(okBox(pb)){label(p.n,q[0]+7,q[1]-8,'rgba(246,241,255,.8)','left',13);BOX.push(pb);}}}
-  // 彗星
+  // 彗星：尘埃尾偏暖、宽、向后弯；离子尾偏蓝、细、笔直背向太阳。离太阳越近，两条尾巴越长越亮、夹角越开
   const L=f*Math.min(320,Math.max(150,S*3.4));
+  const fi=Math.pow(Math.min(1,Math.max(0,(3.2-st.r)/(3.2-0.59))),1.1); // 离子尾要更靠近太阳才长出来
+  ctx.save();ctx.globalCompositeOperation='lighter';
   if(L>2){
     const n=[-u[1],u[0]];
-    // 尘埃尾：略弯，落在轨道运动的后方
-    let d2=[u[0]-vd[0]*0.42,u[1]-vd[1]*0.42];const dl=Math.hypot(d2[0],d2[1]);d2=[d2[0]/dl,d2[1]/dl];
-    const e2=[h[0]+d2[0]*L*0.82,h[1]+d2[1]*L*0.82], c2=[h[0]+u[0]*L*0.45,h[1]+u[1]*L*0.45];
-    const n2=[-d2[1],d2[0]], w2=3+L*0.09;
-    let gr=ctx.createLinearGradient(h[0],h[1],e2[0],e2[1]);
-    gr.addColorStop(0,'rgba(223,249,255,.42)');gr.addColorStop(1,'rgba(223,249,255,0)');
-    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(h[0]+n[0]*2,h[1]+n[1]*2);
-    ctx.quadraticCurveTo(c2[0]+n2[0]*w2*0.6,c2[1]+n2[1]*w2*0.6,e2[0]+n2[0]*w2,e2[1]+n2[1]*w2);
-    ctx.lineTo(e2[0]-n2[0]*w2,e2[1]-n2[1]*w2);
-    ctx.quadraticCurveTo(c2[0]-n2[0]*w2*0.6,c2[1]-n2[1]*w2*0.6,h[0]-n[0]*2,h[1]-n[1]*2);ctx.closePath();ctx.fill();
-    // 离子尾：笔直背向太阳
-    const e1=[h[0]+u[0]*L,h[1]+u[1]*L], w1=1.5+L*0.035;
-    gr=ctx.createLinearGradient(h[0],h[1],e1[0],e1[1]);
-    gr.addColorStop(0,'rgba(223,249,255,.75)');gr.addColorStop(1,'rgba(223,249,255,0)');
-    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(h[0]+n[0]*1.6,h[1]+n[1]*1.6);ctx.lineTo(e1[0]+n[0]*w1,e1[1]+n[1]*w1);
-    ctx.lineTo(e1[0]-n[0]*w1,e1[1]-n[1]*w1);ctx.lineTo(h[0]-n[0]*1.6,h[1]-n[1]*1.6);ctx.closePath();ctx.fill();
+    // 尘埃尾
+    const lag=0.26+0.34*f;
+    let d2=[u[0]-vd[0]*lag,u[1]-vd[1]*lag];const dl=Math.hypot(d2[0],d2[1]);d2=[d2[0]/dl,d2[1]/dl];
+    const LD=L*0.86, e2=[h[0]+d2[0]*LD,h[1]+d2[1]*LD], c2=[h[0]+u[0]*LD*0.5,h[1]+u[1]*LD*0.5];
+    const n2=[-d2[1],d2[0]], w2=3+L*0.10;
+    const dust=(wk,a0,a1)=>{const gr=ctx.createLinearGradient(h[0],h[1],e2[0],e2[1]);
+      gr.addColorStop(0,'rgba(255,246,228,'+a0+')');gr.addColorStop(.3,'rgba(255,236,208,'+a1+')');gr.addColorStop(1,'rgba(255,224,190,0)');
+      const w=w2*wk;ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(h[0]+n[0]*1.5*wk,h[1]+n[1]*1.5*wk);
+      ctx.quadraticCurveTo(c2[0]+n2[0]*w*0.62,c2[1]+n2[1]*w*0.62,e2[0]+n2[0]*w,e2[1]+n2[1]*w);
+      ctx.quadraticCurveTo(e2[0]+d2[0]*w*0.4,e2[1]+d2[1]*w*0.4,e2[0]-n2[0]*w,e2[1]-n2[1]*w);
+      ctx.quadraticCurveTo(c2[0]-n2[0]*w*0.62,c2[1]-n2[1]*w*0.62,h[0]-n[0]*1.5*wk,h[1]-n[1]*1.5*wk);ctx.closePath();ctx.fill();};
+    dust(1.25,.07,.035);dust(0.78,.13,.06);dust(0.4,.24,.09);dust(0.16,.30,.08);
+    // 尘埃尾里的细丝（同步线）：几条从彗头散开的弧
+    ctx.lineCap='round';
+    const sa=Math.min(1,Math.max(0,(L-90)/140))*0.13;
+    if(sa>0.01)for(let k=-2;k<=2;k++){const o=k*0.32,ee=[e2[0]+n2[0]*w2*o,e2[1]+n2[1]*w2*o],cc=[c2[0]+n2[0]*w2*o*0.45,c2[1]+n2[1]*w2*o*0.45];
+      const gr=ctx.createLinearGradient(h[0],h[1],ee[0],ee[1]);gr.addColorStop(0,'rgba(255,244,224,'+sa.toFixed(3)+')');gr.addColorStop(1,'rgba(255,244,224,0)');
+      ctx.strokeStyle=gr;ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(h[0],h[1]);ctx.quadraticCurveTo(cc[0],cc[1],ee[0],ee[1]);ctx.stroke();}
+    // 离子尾
+    if(fi>0.01){
+      const LI=L*(0.55+0.55*fi), e1=[h[0]+u[0]*LI,h[1]+u[1]*LI], w1=1.2+LI*0.03;
+      let gr=ctx.createLinearGradient(h[0],h[1],e1[0],e1[1]);
+      gr.addColorStop(0,'rgba(170,222,255,'+(0.22*fi+0.04).toFixed(3)+')');gr.addColorStop(1,'rgba(150,205,255,0)');
+      ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(h[0]+n[0]*2.4,h[1]+n[1]*2.4);ctx.lineTo(e1[0]+n[0]*w1*1.8,e1[1]+n[1]*w1*1.8);
+      ctx.lineTo(e1[0]-n[0]*w1*1.8,e1[1]-n[1]*w1*1.8);ctx.lineTo(h[0]-n[0]*2.4,h[1]-n[1]*2.4);ctx.closePath();ctx.fill();
+      // 几缕细直的离子流
+      const RAYS=[[0,1,.62,1.1],[-0.022,0.86,.34,.7],[0.026,0.78,.30,.6],[-0.045,0.6,.2,.5],[0.05,0.55,.18,.5]];
+      for(const [da,lk,al,lw] of RAYS){const ca=Math.cos(da),sa=Math.sin(da),dx=u[0]*ca-u[1]*sa,dy=u[0]*sa+u[1]*ca,ll=LI*lk;
+        const ee=[h[0]+dx*ll,h[1]+dy*ll];gr=ctx.createLinearGradient(h[0],h[1],ee[0],ee[1]);
+        gr.addColorStop(0,'rgba(223,249,255,'+(al*(0.35+0.65*fi)).toFixed(3)+')');gr.addColorStop(.5,'rgba(176,226,255,'+(al*0.45*fi).toFixed(3)+')');gr.addColorStop(1,'rgba(160,215,255,0)');
+        ctx.strokeStyle=gr;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(h[0],h[1]);ctx.lineTo(ee[0],ee[1]);ctx.stroke();}
+    }
+    ctx.lineCap='butt';
   }
+  // 彗发与彗核：全画面最亮的一点
   const hr=5+f*9;
-  g=ctx.createRadialGradient(h[0],h[1],0,h[0],h[1],hr*2.2);
-  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(223,249,255,.9)');g.addColorStop(.5,'rgba(223,249,255,.22)');g.addColorStop(1,'rgba(223,249,255,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(h[0],h[1],hr*2.2,0,7);ctx.fill();
+  g=ctx.createRadialGradient(h[0],h[1],0,h[0],h[1],hr*3.4);
+  g.addColorStop(0,'rgba(223,249,255,.30)');g.addColorStop(.3,'rgba(223,249,255,.09)');g.addColorStop(1,'rgba(223,249,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(h[0],h[1],hr*3.4,0,7);ctx.fill();
+  // 彗发朝太阳的一侧略压扁、背阳一侧略拉长
+  ctx.save();ctx.translate(h[0],h[1]);ctx.rotate(Math.atan2(u[1],u[0]));
+  g=ctx.createRadialGradient(-hr*0.15,0,0,hr*0.25,0,hr*1.6);
+  g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.16,'rgba(223,249,255,.8)');g.addColorStop(.45,'rgba(200,240,255,.22)');g.addColorStop(1,'rgba(223,249,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(hr*0.25,0,hr*1.6,hr*1.25,0,0,7);ctx.fill();ctx.restore();
+  ctx.restore();
+  ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(h[0],h[1],1.6+f*0.8,0,7);ctx.fill();
   // 彗星名字（位置前面已经占好）
   if(NLp)for(const l of NL)label(l[0],NLp.x,NLp.y+l[1],l[2],NLp.al,l[3],l[4]);
   // 彗星从图例底下经过时，图例先让开
@@ -432,7 +587,8 @@ setSpeedUI();
 let raf=0,last=0;
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}}
 function frame(now){
-  raf=0;const dt=Math.min(0.05,(now-last)/1000);last=now;
+  raf=0;if(!visible||document.hidden)return; // 看不见就不画；回到视野时 kick() 重新开始
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(playing&&!dragging){
     if(hold>0){hold-=dt;if(hold<=0){hold=0;t=T1;}}
     else{t+=speed*YR*dt;if(t>=T2){t=T2-1;hold=2.4;}}
@@ -443,10 +599,14 @@ function frame(now){
   if(playing||moving)raf=requestAnimationFrame(frame);
 }
 addEventListener('resize',layout);
+// 只在可见时运行：滚出视野或切到后台就停
+const onVis=()=>{if(visible&&!document.hidden){kick();twStart();}};
+document.addEventListener('visibilitychange',onVis);
+if(window.IntersectionObserver)new IntersectionObserver(es=>{visible=es[es.length-1].isIntersecting;onVis();}).observe($('stage'));
 ui();
 if(window.ResizeObserver){let lastH='';const ro=new ResizeObserver(()=>{const k=Math.round($('panel').offsetHeight)+'|'+Math.round($('hd').offsetHeight);if(k!==lastH){lastH=k;layout();}});ro.observe($('panel'));ro.observe($('hd'));}
 document.fonts&&document.fonts.ready.then(()=>layout());
-layout();
+layout();twStart();
 })();
 </script>
 </body>

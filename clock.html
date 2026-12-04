@@ -6,7 +6,7 @@
 <title>我们的二十四小时</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+SC:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
   --night:#120b26;--night2:#1d1240;--ink:#f6f1ff;--muted:#b9aed6;
@@ -25,6 +25,10 @@ body{
   -webkit-text-size-adjust:100%;text-size-adjust:100%;
 }
 #sky{position:fixed;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+/* 极淡的静态颗粒：生成一次，不做动画 */
+#grain{position:fixed;inset:0;pointer-events:none;opacity:.05;background-size:160px 160px;z-index:3}
+/* 四角压暗一点，让表盘成为画面中心 */
+.vign{position:fixed;inset:0;pointer-events:none;background:radial-gradient(125% 100% at 34% 48%,transparent 50%,rgba(8,4,20,.5) 100%)}
 .wrap{
   position:relative;height:100%;display:grid;
   grid-template-columns:minmax(0,1fr) var(--pw);
@@ -38,6 +42,27 @@ body{
 .dial svg,.dial canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .dial canvas{pointer-events:none}
 .dial svg text{font-family:var(--sans);font-weight:500;font-variant-numeric:tabular-nums}
+.dial svg text.hn{font-family:"Cormorant Garamond","Noto Serif SC",var(--serif);font-weight:600;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.02em}
+/* 表壳：落在夜空上的一圈软影 + 金属外圈（锥形渐变 = 车削金属的反光） */
+.case{position:absolute;left:1px;top:1px;right:1px;bottom:1px;border-radius:50%;pointer-events:none;
+  box-shadow:0 calc(var(--R)*.05) calc(var(--R)*.16) rgba(4,2,12,.62),0 0 calc(var(--R)*.42) rgba(70,48,140,.16)}
+.bezel{position:absolute;left:1px;top:1px;right:1px;bottom:1px;border-radius:50%;pointer-events:none;
+  background:#4a4170;
+  background:
+    radial-gradient(circle,transparent calc(var(--R) - var(--bz) - 1px),rgba(6,3,16,.75) calc(var(--R) - var(--bz)),rgba(6,3,16,0) calc(var(--R) - var(--bz)*.72),rgba(255,255,255,.10) calc(var(--R) - var(--bz)*.45),rgba(6,3,16,0) calc(var(--R) - var(--bz)*.2),rgba(6,3,16,.6) calc(var(--R) - .5px),transparent var(--R)),
+    repeating-radial-gradient(circle,rgba(255,255,255,.05) 0 .6px,rgba(0,0,0,.05) .6px 1.4px),
+    conic-gradient(from 212deg,#1e1738,#4f4677 6%,#b3aad6 10.5%,#fffcff 13%,#c9c1e6 14.5%,#5a5086 19%,#2c2450 27%,#18122e 35%,#352c5c 44%,#8f86ba 50.5%,#f3eeff 53.5%,#a59cc9 56%,#3d3468 62%,#221a40 71%,#40366c 80%,#a49bc9 86.5%,#e2dbf7 88%,#4c427a 92%,#1e1738);}
+/* 玻璃：左上一抹反光、右下一道细细的弧光、边缘一圈暗 */
+.glass{position:absolute;border-radius:50%;pointer-events:none;
+  left:calc(1px + var(--bz));top:calc(1px + var(--bz));right:calc(1px + var(--bz));bottom:calc(1px + var(--bz));
+  background:
+    radial-gradient(58% 34% at 30% 13%,rgba(246,241,255,.1),rgba(246,241,255,.025) 55%,transparent 72%),
+    radial-gradient(130% 130% at 50% 50%,transparent 62%,rgba(6,3,16,.28) 71%,rgba(6,3,16,0) 72%);
+  box-shadow:inset 0 0 calc(var(--R)*.07) rgba(5,2,14,.75),inset 0 calc(var(--R)*.012) calc(var(--R)*.01) rgba(246,241,255,.07)}
+.glass::before{content:"";position:absolute;inset:1.6%;border-radius:50%;
+  box-shadow:inset calc(var(--R)*.014) calc(var(--R)*.02) 0 calc(var(--R)*-.008) rgba(246,241,255,.075)}
+.glass::after{content:"";position:absolute;inset:2.2%;border-radius:50%;
+  box-shadow:inset calc(var(--R)*-.012) calc(var(--R)*-.016) 0 calc(var(--R)*-.006) rgba(223,249,255,.07)}
 
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--R)*0.8);
   text-align:center;pointer-events:none;line-height:1.15}
@@ -94,13 +119,20 @@ p,li{text-wrap:pretty}
 /* 触控区：整条 44px 高；竖着划照样能翻页，横着拖才动滑块；按住圆点则怎么拖都不会滚动页面 */
 .slTrack{position:relative;height:44px;margin-top:-2px;touch-action:pan-y;cursor:pointer;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.slRail{position:absolute;left:14px;right:14px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(185,174,214,.2)}
+.slRail{position:absolute;left:14px;right:14px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(185,174,214,.2);
+  background:linear-gradient(180deg,rgba(6,3,16,.6),rgba(185,174,214,.17));box-shadow:0 1px 0 rgba(246,241,255,.07)}
 .slTick{position:absolute;top:50%;width:1px;height:10px;margin-top:-5px;background:rgba(185,174,214,.38)}
-.slFill{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--c)}
+.slFill{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--c);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 62%,#fff) 0%,var(--c) 50%,color-mix(in srgb,var(--c) 72%,#120b26) 100%);
+  box-shadow:0 0 0 .5px rgba(18,11,38,.55),0 0 9px -2px var(--c)}
 .slThumb{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;
-  background:var(--night);border:3px solid var(--c);outline:none;touch-action:none;cursor:grab;transition:transform .15s ease}
+  background:var(--night);background:radial-gradient(circle at 36% 30%,#33265f 0%,var(--night) 72%);
+  border:3px solid var(--c);outline:none;touch-action:none;cursor:grab;transition:transform .15s ease;
+  box-shadow:0 2px 6px rgba(4,2,12,.65),inset 0 1px 1px rgba(246,241,255,.2)}
+.slThumb::before{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--c);opacity:.9}
 .slThumb::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:48px;margin:-24px 0 0 -22px}
 .slThumb.on{transform:scale(1.2);background:var(--c);cursor:grabbing}
+.slThumb.on::before{background:var(--night)}
 .slThumb:focus-visible{box-shadow:0 0 0 4px rgba(246,241,255,.28)}
 .note{margin:8px 0 0;font-size:13px;line-height:1.65;color:var(--muted)}
 
@@ -168,11 +200,15 @@ p,li{text-wrap:pretty}
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<div class="vign" aria-hidden="true"></div>
 <div class="wrap">
   <div class="dialCell" id="dialCell">
     <div class="dial" id="dial">
+      <div class="case" aria-hidden="true"></div>
+      <div class="bezel" aria-hidden="true"></div>
       <svg id="svg" role="img" aria-label="二十四小时表盘：外圈是上海，内圈是克利夫兰"></svg>
       <canvas id="comet" aria-hidden="true"></canvas>
+      <div class="glass" aria-hidden="true"></div>
       <div class="center" aria-live="off">
         <div class="cz">此刻</div>
         <div class="crow sh"><span class="cn">上海</span><span class="ct" id="tSh">--:--</span></div>
@@ -217,6 +253,7 @@ p,li{text-wrap:pretty}
     <p class="note" id="note"></p>
   </section>
 </div>
+<div id="grain" aria-hidden="true"></div>
 
 <script>
 (function(){
@@ -281,6 +318,14 @@ function sunEvent(y, m, d, lat, lon, rising, zen){
   t = one(jd0 + t/1440);
   return base + t*60000;
 }
+/* 当地钟面时刻 m（分钟）→ 太阳高度（度）。同一套 NOAA 公式：真太阳时 = 钟面时 + 时差方程 + 4×经度 − 时区偏移 */
+function sunAltFn(c, p, off){
+  var jd = Date.UTC(p.y, p.m-1, p.d)/86400000 + 2440587.5 + 0.5 - c.lon/360, sp = sunPos(jd);
+  var sl = Math.sin(rad(c.lat)), cl = Math.cos(rad(c.lat)), sd = Math.sin(rad(sp.dec)), cd = Math.cos(rad(sp.dec));
+  var fn = function(m){ var H = rad((m + sp.eqt + 4*c.lon - off)/4 - 180); return deg(Math.asin(Math.max(-1, Math.min(1, sl*sd + cl*cd*Math.cos(H))))); };
+  fn.max = 90 - Math.abs(c.lat - sp.dec);
+  return fn;
+}
 function sunDay(c, y, m, d){
   return { dawn:sunEvent(y,m,d,c.lat,c.lon,true,96), rise:sunEvent(y,m,d,c.lat,c.lon,true,90.833),
            set:sunEvent(y,m,d,c.lat,c.lon,false,90.833), dusk:sunEvent(y,m,d,c.lat,c.lon,false,96) };
@@ -312,6 +357,7 @@ function compute(){
     var lm = function(ms){ return localMin(ms, c.tz); };
     out.c[k] = { p:p, nowMin:p.h*60 + p.mi + p.s/60, wd:wday(now, c.tz),
       dawn:lm(sd.dawn), rise:lm(sd.rise), set:lm(sd.set), dusk:lm(sd.dusk),
+      alt:sunAltFn(c, p, k === 'sh' ? shOff : cleOff),
       shift: k === 'sh' ? 0 : diff };
   });
   Mdl = out;
@@ -338,31 +384,147 @@ function arcD(r, a1, sw){
 }
 function lineAt(r1, r2, a, attrs){ var p = P(r1,a), q = P(r2,a); return '<line x1="'+f(p[0])+'" y1="'+f(p[1])+'" x2="'+f(q[0])+'" y2="'+f(q[1])+'" '+attrs+'/>'; }
 
+/* 太阳高度 → 这一格有多亮：天文晨昏只是一点点，民用晨昏慢慢亮，白天跟着太阳高度走，正午最亮 */
+function lightAt(alt, mx){
+  if (alt <= -18) return 0;
+  if (alt <= -6) return 0.09*(alt + 18)/12;
+  if (alt <= -0.833){ var u = (alt + 6)/5.167; return 0.09 + 0.41*(u*u*(3 - 2*u)*0.55 + u*0.45); }
+  var v = Math.max(0, Math.sin(rad(alt)))/Math.max(0.05, Math.sin(rad(mx)));
+  return 0.5 + 0.5*Math.pow(Math.min(1, v), 0.8);
+}
+var BLOOM = '';
+/* 一圈珐琅：底色是夜，白天的那一段像光透过来，一格一格按太阳高度上色（每 6 分钟一格） */
 function ringSVG(k, r1, r2){
   var c = Mdl.c[k], col = rgb(CITY[k].col), nightCol = mixA(rgb('#1d1240'), col, 0.2), sh = c.shift;
+  var hi = mixA(col, rgb(STAR), 0.42), dayCol = mixA(nightCol, col, 0.93);
   var a = function(m){ return A(m + sh); };
-  var s = '<path d="'+sector(r1, r2, 0, 360)+'" fill="'+css(nightCol)+'" fill-rule="evenodd"/>';
-  function grad(m0, m1, up){
-    var N = 14, sw = (m1 - m0)/4/N, out = '';
-    for (var i = 0; i < N; i++){
-      var t = (i + 0.5)/N, b = up ? t : 1 - t; b = b*b*(3 - 2*b);
-      out += '<path d="'+sector(r1, r2, a(m0) + i*sw - 0.12, sw + 0.24)+'" fill="'+css(mixA(nightCol, col, b))+'"/>';
-    }
-    return out;
+  var s = '<path d="'+sector(r1, r2, 0, 360)+'" fill="'+css(nightCol)+'" fill-rule="evenodd"/>', STEPM = 2, N = 1440/STEPM;
+  /* 每 2 分钟取一次颜色；相邻颜色几乎一样就并成一段，晨昏那几十分钟才会切得很细 */
+  var cols = [], Ls = [];
+  for (var i = 0; i < N; i++){
+    var L = lightAt(c.alt((i + 0.5)*STEPM), c.alt.max);
+    Ls.push(L);
+    cols.push(L < 0.004 ? null : (L < 0.5 ? mixA(nightCol, dayCol, Math.pow(L/0.5, 1.25)) : mixA(dayCol, hi, Math.pow((L - 0.5)/0.5, 1.7))));
   }
-  s += grad(c.dawn, c.rise, true);
-  s += '<path d="'+sector(r1, r2, a(c.rise), (c.set - c.rise)/4)+'" fill="'+css(col)+'"/>';
-  s += grad(c.set, c.dusk, false);
-  for (var h = 0; h < 24; h++) s += lineAt(r1 - 0.5, r2 + 0.5, a(h*60), 'stroke="'+NIGHT+'" stroke-opacity="'+(h % 6 ? .32 : .6)+'" stroke-width="'+(h % 6 ? 1 : 1.5)+'"');
+  /* 夜里那一段撒几粒很淡的星，珐琅里像嵌着夜空 */
+  var sd2 = k === 'sh' ? 3 : 5, rr2 = function(){ sd2 = (sd2*16807) % 2147483647; return (sd2 - 1)/2147483646; }, dots = '', dots2 = '';
+  for (var di = 0; di < 90; di++){
+    var dm = rr2()*1440, dL = lightAt(c.alt(dm), c.alt.max), dr = r1 + (r2 - r1)*(0.18 + rr2()*0.64), dp = P(dr, a(dm)), big = rr2() < 0.18;
+    if (dL > 0.03) continue;
+    if (big) dots2 += 'M'+f(dp[0])+' '+f(dp[1])+'h.01'; else dots += 'M'+f(dp[0])+' '+f(dp[1])+'h.01';
+  }
+  function same(p, q){ return p && q && Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) <= 2; }
+  for (i = 0; i < N; ){
+    var j = i + 1;
+    if (cols[i]){ while (j < N && same(cols[i], cols[j])) j++; }
+    else { i++; continue; }
+    var d = sector(r1, r2, a(i*STEPM) - 0.12, (j - i)*STEPM/4 + 0.24), Lm = Ls[(i + j) >> 1];
+    s += '<path d="'+d+'" fill="'+css(cols[(i + j) >> 1])+'"/>';
+    if (Lm > 0.4) BLOOM += '<path d="'+d+'" fill="'+css(cols[(i + j) >> 1])+'" fill-opacity="'+f(Math.min(1, (Lm - 0.4)*1.7))+'"/>';
+    i = j;
+  }
+  s += '<path d="'+dots+'" stroke="'+STAR+'" stroke-opacity=".32" stroke-width="'+f(Math.max(0.8, G.R*0.003))+'" stroke-linecap="round"/>';
+  s += '<path d="'+dots2+'" stroke="#ffffff" stroke-opacity=".55" stroke-width="'+f(Math.max(1.1, G.R*0.0045))+'" stroke-linecap="round"/>';
   return s;
 }
-function labelsSVG(k, r){
-  var c = Mdl.c[k], col = CITY[k].col, s = '';
+/* 珐琅槽的厚度、细刻度、日出日落 */
+function ringDetailSVG(k, r1, r2){
+  var c = Mdl.c[k], sh = c.shift, w = r2 - r1, s = '';
+  var a = function(m){ return A(m + sh); };
+  s += '<path d="'+sector(r1, r2, 0, 360)+'" fill="url(#ch_'+k+')" fill-rule="evenodd"/>';
+  var hr = '', h6 = '', qt = '';
   for (var h = 0; h < 24; h++){
-    var p = P(r, A(h*60 + c.shift));
-    if (h % 3 === 0) s += '<text x="'+f(p[0])+'" y="'+f(p[1])+'" fill="'+col+'" font-size="'+G.fs+'" text-anchor="middle" dominant-baseline="central">'+h+'</text>';
-    else s += '<circle cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+f(G.dot)+'" fill="'+col+'" fill-opacity=".5"/>';
+    var p = P(r1 + 0.3, a(h*60)), q = P(r2 - 0.3, a(h*60));
+    if (h % 6) hr += 'M'+f(p[0])+' '+f(p[1])+'L'+f(q[0])+' '+f(q[1]); else h6 += 'M'+f(p[0])+' '+f(p[1])+'L'+f(q[0])+' '+f(q[1]);
+    for (var j = 1; j < 4; j++){
+      var l = j === 2 ? 0.34 : 0.2, p1 = P(r2 - 0.4, a(h*60 + j*15)), p2 = P(r2 - w*l, a(h*60 + j*15)), p3 = P(r1 + 0.4, a(h*60 + j*15)), p4 = P(r1 + w*l*0.7, a(h*60 + j*15));
+      qt += 'M'+f(p1[0])+' '+f(p1[1])+'L'+f(p2[0])+' '+f(p2[1])+'M'+f(p3[0])+' '+f(p3[1])+'L'+f(p4[0])+' '+f(p4[1]);
+    }
   }
+  s += '<path d="'+qt+'" stroke="'+NIGHT+'" stroke-opacity=".3" stroke-width=".6"/>';
+  s += '<path d="'+hr+'" stroke="'+NIGHT+'" stroke-opacity=".34" stroke-width=".85"/>';
+  s += '<path d="'+h6+'" stroke="'+NIGHT+'" stroke-opacity=".62" stroke-width="1.4"/>';
+  /* 日出、日落：两道细细的星色线 */
+  var tk = 'stroke="'+STAR+'" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round"';
+  if (isFinite(c.rise)) s += lineAt(r1 + w*0.16, r2 - w*0.16, a(c.rise), tk);
+  if (isFinite(c.set)) s += lineAt(r1 + w*0.16, r2 - w*0.16, a(c.set), tk);
+  /* 槽口：外缘一道高光，内缘一道暗线 */
+  s += '<circle cx="'+f(G.cx)+'" cy="'+f(G.cy)+'" r="'+f(r2 + 0.35)+'" fill="none" stroke="url(#rimL)" stroke-width=".7"/>';
+  s += '<circle cx="'+f(G.cx)+'" cy="'+f(G.cy)+'" r="'+f(r1 - 0.3)+'" fill="none" stroke="#05020e" stroke-opacity=".6" stroke-width=".9"/>';
+  return s;
+}
+function chGrad(k, r1, r2){
+  var o = function(x){ return (x/r2*100).toFixed(2) + '%'; }, w = r2 - r1;
+  return '<radialGradient id="ch_'+k+'" gradientUnits="userSpaceOnUse" cx="'+f(G.cx)+'" cy="'+f(G.cy)+'" r="'+f(r2)+'">' +
+    '<stop offset="'+o(r1)+'" stop-color="#05020e" stop-opacity=".5"/>' +
+    '<stop offset="'+o(r1 + w*0.24)+'" stop-color="#05020e" stop-opacity="0"/>' +
+    '<stop offset="'+o(r1 + w*0.6)+'" stop-color="#ffffff" stop-opacity=".06"/>' +
+    '<stop offset="'+o(r1 + w*0.84)+'" stop-color="#ffffff" stop-opacity="0"/>' +
+    '<stop offset="100%" stop-color="#05020e" stop-opacity=".32"/></radialGradient>';
+}
+function labelsSVG(k, r){
+  var c = Mdl.c[k], col = CITY[k].col, s = '', bat = '', fz = f(G.fs*1.16);
+  for (var h = 0; h < 24; h++){
+    var an = A(h*60 + c.shift), p = P(r, an);
+    if (h % 3 === 0) s += '<text x="'+f(p[0])+'" y="'+f(p[1])+'" fill="'+col+'" font-size="'+fz+'" text-anchor="middle" dominant-baseline="central" class="hn">'+h+'</text>';
+    else { var d1 = G.dot*1.7, q1 = P(r - d1, an), q2 = P(r + d1, an); bat += 'M'+f(q1[0])+' '+f(q1[1])+'L'+f(q2[0])+' '+f(q2[1]); }
+  }
+  /* 半点：更小的一粒 */
+  var dots = '';
+  for (h = 0; h < 24; h++){ var pp = P(r, A(h*60 + 30 + c.shift)); dots += 'M'+f(pp[0])+' '+f(pp[1])+'h.01'; }
+  s += '<path d="'+bat+'" stroke="'+col+'" stroke-opacity=".6" stroke-width="'+f(G.dot*1.15)+'" stroke-linecap="round"/>';
+  s += '<path d="'+dots+'" stroke="'+col+'" stroke-opacity=".32" stroke-width="'+f(G.dot*0.95)+'" stroke-linecap="round"/>';
+  return s;
+}
+/* 表盘底：深紫珐琅 + 放射纹（转到某个角度会亮一下）+ 中心细密同心纹 */
+function faceSVG(){
+  var F = G.F, cx = f(G.cx), cy = f(G.cy), s = '<circle cx="'+cx+'" cy="'+cy+'" r="'+f(F)+'" fill="url(#face)"/>';
+  var ray = '';
+  for (var i = 0; i < 240; i++){ var p = P(F*0.12, i*1.5), q = P(F - 0.6, i*1.5); ray += 'M'+f(p[0])+' '+f(p[1])+'L'+f(q[0])+' '+f(q[1]); }
+  s += '<path d="'+ray+'" stroke="url(#sheen)" stroke-width=".45"/>';
+  var rr = G.li - G.fs*0.95, d = '';
+  for (var r = rr*0.1; r < rr - 1; r += Math.max(1.9, rr/52)) d += 'M'+f(G.cx - r)+' '+cy+'a'+f(r)+' '+f(r)+' 0 1 0 '+f(r*2)+' 0a'+f(r)+' '+f(r)+' 0 1 0 '+f(-r*2)+' 0';
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+f(rr)+'" fill="#0b0620" fill-opacity=".35"/>';
+  s += '<path d="'+d+'" fill="none" stroke="#cbbff2" stroke-opacity=".04" stroke-width=".5"/>';
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+f(rr)+'" fill="none" stroke="#05020e" stroke-opacity=".6" stroke-width="1"/>';
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+f(rr + 1)+'" fill="none" stroke="#e9e2ff" stroke-opacity=".09" stroke-width=".6"/>';
+  /* 外圈刻度区：两道细线夹着 */
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+f(F - 1.8)+'" fill="none" stroke="#d8cdf5" stroke-opacity=".16" stroke-width=".6"/>';
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+f(G.o2 + G.fs*0.14)+'" fill="none" stroke="#d8cdf5" stroke-opacity=".1" stroke-width=".5"/>';
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+f(G.i1 - G.fs*0.14)+'" fill="none" stroke="#d8cdf5" stroke-opacity=".08" stroke-width=".5"/>';
+  return s;
+}
+/* 两圈之间的轨道：彗星跑的那条槽，两边是一刻钟一格的细刻度 */
+function trackSVG(){
+  var s = '<path d="'+sector(G.i2, G.o1, 0, 360)+'" fill="url(#groove)" fill-rule="evenodd"/>';
+  s += '<circle cx="'+f(G.cx)+'" cy="'+f(G.cy)+'" r="'+f(G.rc)+'" fill="none" stroke="#cfc4f0" stroke-opacity=".11" stroke-width=".6" stroke-dasharray=".8 3.6"/>';
+  var t = '', tb = '';
+  for (var m = 0; m < 96; m++){
+    var big = m % 4 === 0, an = m*3.75, l = big ? G.gw*0.13 : G.gw*0.07;
+    var p1 = P(G.o1 - 1.4, an), p2 = P(G.o1 - 1.4 - l, an), p3 = P(G.i2 + 1.4, an), p4 = P(G.i2 + 1.4 + l, an);
+    var seg = 'M'+f(p1[0])+' '+f(p1[1])+'L'+f(p2[0])+' '+f(p2[1])+'M'+f(p3[0])+' '+f(p3[1])+'L'+f(p4[0])+' '+f(p4[1]);
+    if (big) tb += seg; else t += seg;
+  }
+  s += '<path d="'+t+'" stroke="#d8cdf5" stroke-opacity=".16" stroke-width=".55"/>';
+  s += '<path d="'+tb+'" stroke="#d8cdf5" stroke-opacity=".3" stroke-width=".7"/>';
+  return s;
+}
+/* 金属外圈：刻上 144 道细纹（每道 10 分钟），四个正点镶一粒小星 */
+function bezelSVG(){
+  var R = G.R, bz = G.bz, cx = f(G.cx), cy = f(G.cy), dk = '', s = '';
+  for (var m = 0; m < 144; m++){
+    var big = m % 6 === 0, an = m*2.5, p = P(R - bz*(big ? 0.2 : 0.32), an), q = P(R - bz*(big ? 0.8 : 0.62), an);
+    if (m % 36 === 0) continue;
+    dk += 'M'+f(p[0])+' '+f(p[1])+'L'+f(q[0])+' '+f(q[1]);
+  }
+  s += '<g transform="translate(.45 .55)"><path d="'+dk+'" stroke="#ffffff" stroke-opacity=".2" stroke-width=".55"/></g>';
+  s += '<path d="'+dk+'" stroke="#0b0720" stroke-opacity=".6" stroke-width=".75"/>';
+  for (var j = 0; j < 4; j++){
+    var c = P(R - bz*0.5, j*90), r = Math.max(1.6, bz*0.2);
+    s += '<path d="M'+f(c[0])+' '+f(c[1] - r)+'L'+f(c[0] + r*0.62)+' '+f(c[1])+'L'+f(c[0])+' '+f(c[1] + r)+'L'+f(c[0] - r*0.62)+' '+f(c[1])+'Z" transform="rotate('+(j*90)+' '+f(c[0])+' '+f(c[1])+')" fill="'+STAR+'" fill-opacity=".85" stroke="#0b0720" stroke-opacity=".5" stroke-width=".5"/>';
+  }
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+f(R - 0.5)+'" fill="none" stroke="url(#rimD)" stroke-width="1"/>';
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+f(G.F + 0.5)+'" fill="none" stroke="url(#rimL)" stroke-width=".9"/>';
   return s;
 }
 function maskOf(st, shift){ var m = new Uint8Array(1440); for (var t = st.w; t < st.s; t++) m[norm(t + shift)] = 1; return m; }
@@ -382,7 +544,7 @@ function awakeSVG(){
   var d = Mdl.diff, s = '';
   overlap();
   Mdl.runs.forEach(function(r){
-    s += '<path d="'+sector(G.i2 + G.aw*2.2, G.o1 - G.aw*2.2, A(r[0]), r[1]/4)+'" fill="url(#bridge)"/>';
+    s += '<path d="'+sector(G.i2 + G.aw*2.2, G.o1 - G.aw*2.2, A(r[0]), r[1]/4)+'" fill="url(#bridge)" filter="url(#feather)"/>';
     if (r[1] < 1440){
       s += lineAt(G.i2 + G.aw*1.2, G.o1 - G.aw*1.2, A(r[0]), 'stroke="'+STAR+'" stroke-opacity=".55" stroke-width="1"');
       s += lineAt(G.i2 + G.aw*1.2, G.o1 - G.aw*1.2, A(r[0] + r[1]), 'stroke="'+STAR+'" stroke-opacity=".55" stroke-width="1"');
@@ -402,14 +564,35 @@ function awakeSVG(){
 function buildDial(){
   var svg = $('#svg');
   svg.setAttribute('viewBox', '0 0 ' + S + ' ' + S);
-  var o = function(x){ return (x/G.o1*100).toFixed(2) + '%'; };
-  svg.innerHTML = '<defs><radialGradient id="bridge" gradientUnits="userSpaceOnUse" cx="'+f(G.cx)+'" cy="'+f(G.cy)+'" r="'+f(G.o1)+'">' +
-      '<stop offset="'+o(G.i2)+'" stop-color="'+CITY.cle.col+'" stop-opacity=".46"/>' +
-      '<stop offset="'+o(G.rc)+'" stop-color="'+STAR+'" stop-opacity=".26"/>' +
-      '<stop offset="100%" stop-color="'+CITY.sh.col+'" stop-opacity=".46"/></radialGradient></defs>' +
-    '<g id="gRings">' + ringSVG('sh', G.o1, G.o2) + ringSVG('cle', G.i1, G.i2) + '</g>' +
+  var o = function(x){ return (x/G.o1*100).toFixed(2) + '%'; }, cx = f(G.cx), cy = f(G.cy);
+  var defs = '<defs><radialGradient id="bridge" gradientUnits="userSpaceOnUse" cx="'+cx+'" cy="'+cy+'" r="'+f(G.o1)+'">' +
+      '<stop offset="'+o(G.i2)+'" stop-color="'+CITY.cle.col+'" stop-opacity=".5"/>' +
+      '<stop offset="'+o(G.rc)+'" stop-color="'+STAR+'" stop-opacity=".28"/>' +
+      '<stop offset="100%" stop-color="'+CITY.sh.col+'" stop-opacity=".5"/></radialGradient>' +
+    '<radialGradient id="face" gradientUnits="userSpaceOnUse" cx="'+cx+'" cy="'+cy+'" r="'+f(G.F)+'" fx="'+f(G.cx - G.F*0.2)+'" fy="'+f(G.cy - G.F*0.26)+'">' +
+      '<stop offset="0" stop-color="#271c57"/><stop offset=".55" stop-color="#1a1140"/><stop offset="1" stop-color="#0e0826"/></radialGradient>' +
+    '<radialGradient id="groove" gradientUnits="userSpaceOnUse" cx="'+cx+'" cy="'+cy+'" r="'+f(G.o1)+'">' +
+      '<stop offset="'+o(G.i2)+'" stop-color="#04020c" stop-opacity=".85"/>' +
+      '<stop offset="'+o(G.i2 + G.gw*0.22)+'" stop-color="#0c0722" stop-opacity=".5"/>' +
+      '<stop offset="'+o(G.o1 - G.gw*0.3)+'" stop-color="#0c0722" stop-opacity=".45"/>' +
+      '<stop offset="100%" stop-color="#04020c" stop-opacity=".8"/></radialGradient>' +
+    chGrad('sh', G.o1, G.o2) + chGrad('cle', G.i1, G.i2) +
+    '<linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+S+'" y2="'+S+'">' +
+      '<stop offset="0" stop-color="#e9e2ff" stop-opacity="0"/><stop offset=".24" stop-color="#e9e2ff" stop-opacity=".13"/>' +
+      '<stop offset=".44" stop-color="#e9e2ff" stop-opacity=".015"/><stop offset=".6" stop-color="#e9e2ff" stop-opacity=".01"/>' +
+      '<stop offset=".8" stop-color="#e9e2ff" stop-opacity=".09"/><stop offset="1" stop-color="#e9e2ff" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="rimL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>' +
+    '<linearGradient id="rimD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05020e" stop-opacity=".5"/><stop offset="1" stop-color="#05020e" stop-opacity=".95"/></linearGradient>' +
+    '<filter id="bloom" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="'+f(Math.max(2, (G.o2 - G.o1)*0.5))+'"/></filter>' +
+    '<filter id="feather" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="'+f(Math.max(0.8, G.gw*0.045))+'"/></filter>' +
+    '</defs>';
+  BLOOM = '';
+  var rings = ringSVG('sh', G.o1, G.o2) + ringSVG('cle', G.i1, G.i2);
+  svg.innerHTML = defs + '<g>' + faceSVG() + trackSVG() + '</g>' +
+    '<g id="gRings">' + rings + '<g filter="url(#bloom)" opacity=".5">' + BLOOM + '</g>' + ringDetailSVG('sh', G.o1, G.o2) + ringDetailSVG('cle', G.i1, G.i2) + '</g>' +
     '<g id="gAwake">' + awakeSVG() + '</g>' +
-    '<g>' + labelsSVG('sh', G.lo) + labelsSVG('cle', G.li) + '</g>';
+    '<g>' + labelsSVG('sh', G.lo) + labelsSVG('cle', G.li) + '</g>' +
+    '<g>' + bezelSVG() + '</g>';
 }
 function rebuildAwake(){ var g = $('#gAwake'); if (g) g.innerHTML = awakeSVG(); }
 
@@ -597,81 +780,169 @@ var DPR = Math.min(2, window.devicePixelRatio || 1);
 var sky = $('#sky'), sctx = sky.getContext('2d'), cv = $('#comet'), cctx = cv.getContext('2d');
 var seed = 7;
 function rnd(){ seed = (seed*16807) % 2147483647; return (seed - 1)/2147483646; }
-var stars = [];
+function gauss(){ var u = rnd() || 1e-6, v = rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v); }
+/* 静态星空预先画进离屏画布；每帧只重画会闪的那一小撮 */
+var skyBuf = document.createElement('canvas'), twk = [], blobS = null;
+var SCOL = [[196,212,255],[232,236,255],[246,241,255],[255,247,228],[255,236,200],[255,214,176]];
+function blobSprite(){
+  if (blobS) return blobS;
+  blobS = document.createElement('canvas'); blobS.width = blobS.height = 64;
+  var g = blobS.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.45, 'rgba(255,255,255,.38)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, 64, 64); return blobS;
+}
 function initSky(){
-  var w = window.innerWidth, h = window.innerHeight;
-  sky.width = Math.round(w*DPR); sky.height = Math.round(h*DPR);
-  seed = 11; stars = [];
-  var n = Math.round(w*h/2300);
-  for (var i = 0; i < n; i++){
-    var big = rnd() < 0.08;
-    stars.push({x:rnd()*w, y:rnd()*h, r:big ? 0.9 + rnd()*0.6 : 0.35 + rnd()*0.55, a:0.25 + rnd()*0.55, tw:rnd() < 0.35 ? 0.4 + rnd()*1.2 : 0, ph:rnd()*6.28, warm:rnd() < 0.18});
+  var w = window.innerWidth, h = window.innerHeight, i;
+  sky.width = skyBuf.width = Math.round(w*DPR); sky.height = skyBuf.height = Math.round(h*DPR);
+  var g = skyBuf.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, w, h);
+  seed = 11; twk = [];
+  /* 远天：一条极淡的银河，从左下斜到右上；中段带一点暖 */
+  var ax = -0.08*w, ay = 1.04*h, bx = 1.06*w, by = -0.1*h, dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy), nx = -dy/L, ny = dx/L;
+  var sp = blobSprite(), k = Math.min(1.4, Math.max(0.6, Math.min(w, h)/700));
+  for (i = 0; i < 300; i++){
+    var t = rnd(), wd = (0.55 + 0.6*Math.sin(t*Math.PI))*Math.min(w, h)*0.085, off = gauss()*wd, x = ax + dx*t + nx*off, y = ay + dy*t + ny*off;
+    var sz = (50 + rnd()*110)*k;
+    g.globalAlpha = (0.022 + rnd()*0.026)*(0.5 + 0.7*Math.sin(t*Math.PI));
+    g.drawImage(sp, x - sz/2, y - sz/2, sz, sz);
   }
+  /* 暖色的芯：一点点琥珀，让银河不是死灰 */
+  g.globalCompositeOperation = 'source-atop';
+  var cxm = ax + dx*0.52, cym = ay + dy*0.52, rg = g.createRadialGradient(cxm, cym, 0, cxm, cym, Math.min(w, h)*0.5);
+  rg.addColorStop(0, 'rgba(255,214,170,.55)'); rg.addColorStop(1, 'rgba(185,174,214,0)');
+  g.globalAlpha = 1; g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'source-over';
+  /* 银河里密密的一层小星 */
+  var nb = Math.round(w*h/1500);
+  for (i = 0; i < nb; i++){
+    var t2 = rnd(), o2 = gauss()*Math.min(w, h)*0.075*(0.5 + 0.6*Math.sin(t2*Math.PI)), x2 = ax + dx*t2 + nx*o2, y2 = ay + dy*t2 + ny*o2;
+    g.globalAlpha = 0.12 + rnd()*0.3; g.fillStyle = 'rgb(' + SCOL[1 + Math.floor(rnd()*4)].join(',') + ')';
+    g.fillRect(x2, y2, 0.7, 0.7);
+  }
+  /* 满天的星：大多很暗，少数亮的带一圈晕；颜色从蓝白到橙黄 */
+  var n = Math.round(w*h/1700);
+  for (i = 0; i < n; i++){
+    var u = Math.pow(rnd(), 2.6), r = 0.32 + u*1.35, al = 0.22 + u*0.7, col = SCOL[Math.min(5, Math.floor(rnd()*rnd()*6 + (rnd() < 0.15 ? 3 : 0.6)))];
+    var sx = rnd()*w, sy = rnd()*h;
+    if (rnd() < 0.24 && u > 0.08){ twk.push({x:sx, y:sy, r:r, a:al, c:col.join(','), sp:0.35 + rnd()*1.3, ph:rnd()*6.28}); continue; }
+    if (u > 0.6){
+      var hg = g.createRadialGradient(sx, sy, 0, sx, sy, r*6);
+      hg.addColorStop(0, 'rgba(' + col.join(',') + ',.16)'); hg.addColorStop(1, 'rgba(' + col.join(',') + ',0)');
+      g.globalAlpha = 1; g.fillStyle = hg; g.beginPath(); g.arc(sx, sy, r*6, 0, 6.2832); g.fill();
+    }
+    g.globalAlpha = al; g.fillStyle = 'rgb(' + col.join(',') + ')'; g.beginPath(); g.arc(sx, sy, r, 0, 6.2832); g.fill();
+  }
+  g.globalAlpha = 1;
 }
 function drawSky(t){
-  var w = window.innerWidth, h = window.innerHeight;
-  sctx.setTransform(DPR, 0, 0, DPR, 0, 0); sctx.clearRect(0, 0, w, h);
-  for (var i = 0; i < stars.length; i++){
-    var s = stars[i], a = s.a*(s.tw ? 0.6 + 0.4*Math.sin(t/1000*s.tw + s.ph) : 1);
-    sctx.fillStyle = s.warm ? 'rgba(255,242,201,' + a.toFixed(3) + ')' : 'rgba(246,241,255,' + a.toFixed(3) + ')';
+  sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.clearRect(0, 0, sky.width, sky.height); sctx.drawImage(skyBuf, 0, 0);
+  sctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  for (var i = 0; i < twk.length; i++){
+    var s = twk[i], q = Math.sin(t/1000*s.sp + s.ph), a = s.a*(0.5 + 0.5*q*q*(q > 0 ? 1 : 0.4));
+    sctx.fillStyle = 'rgba(' + s.c + ',' + a.toFixed(3) + ')';
     sctx.beginPath(); sctx.arc(s.x, s.y, s.r, 0, 6.2832); sctx.fill();
   }
 }
 var parts_ = [];
 function nowAngle(){ var shMin = ((Date.now()/60000 + Mdl.shOff) % 1440 + 1440) % 1440; return A(shMin); }
 function cometXY(r, a){ var t = rad(a); return [S/2 + r*Math.sin(t), S/2 - r*Math.cos(t)]; }
-function tail(g, a, span, rc, w0, w1, al, steps){
+/* 尘埃尾：顺着轨道弯在身后，越往后越向外张一点（背着“太阳”——表盘中心） */
+function dustTail(g, a, span, rc, w0, w1, flare, c0, al, steps){
   var o = [], inn = [];
   for (var i = 0; i <= steps; i++){
-    var t = i/steps, ang = a - span*t, w = w0 + (w1 - w0)*t;
-    o.push(cometXY(rc + w, ang)); inn.push(cometXY(rc - w, ang));
+    var t = i/steps, ang = a - span*t, w = w0 + (w1 - w0)*Math.sqrt(t), rr = rc + flare*t*t;
+    o.push(cometXY(rr + w, ang)); inn.push(cometXY(rr - w*0.8, ang));
   }
-  var hd = cometXY(rc, a), en = cometXY(rc, a - span);
+  var hd = cometXY(rc, a), en = cometXY(rc + flare, a - span);
   var gr = g.createLinearGradient(hd[0], hd[1], en[0], en[1]);
-  gr.addColorStop(0, 'rgba(223,249,255,' + al + ')');
-  gr.addColorStop(0.35, 'rgba(223,249,255,' + (al*0.45).toFixed(3) + ')');
-  gr.addColorStop(1, 'rgba(223,249,255,0)');
+  gr.addColorStop(0, 'rgba(' + c0 + ',' + al + ')');
+  gr.addColorStop(0.3, 'rgba(' + c0 + ',' + (al*0.5).toFixed(3) + ')');
+  gr.addColorStop(1, 'rgba(' + c0 + ',0)');
   g.fillStyle = gr; g.beginPath(); g.moveTo(o[0][0], o[0][1]);
   for (i = 1; i < o.length; i++) g.lineTo(o[i][0], o[i][1]);
   for (i = inn.length - 1; i >= 0; i--) g.lineTo(inn[i][0], inn[i][1]);
   g.closePath(); g.fill();
 }
+function strand(g, a, span, rc, off, spread, flare, al, lw){
+  var hd = cometXY(rc + off*0.2, a), en = cometXY(rc + off + spread + flare, a - span);
+  var gr = g.createLinearGradient(hd[0], hd[1], en[0], en[1]);
+  gr.addColorStop(0, 'rgba(236,250,255,' + al + ')'); gr.addColorStop(1, 'rgba(223,249,255,0)');
+  g.strokeStyle = gr; g.lineWidth = lw; g.beginPath();
+  for (var i = 0; i <= 24; i++){ var t = i/24, q = cometXY(rc + off*(0.2 + 0.8*t) + spread*t + flare*t*t, a - span*t); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }
+  g.stroke();
+}
+function taper(g, p0, p1, w0, w1, nx, ny){
+  g.beginPath(); g.moveTo(p0[0] + nx*w0, p0[1] + ny*w0); g.lineTo(p1[0] + nx*w1, p1[1] + ny*w1);
+  g.lineTo(p1[0] - nx*w1, p1[1] - ny*w1); g.lineTo(p0[0] - nx*w0, p0[1] - ny*w0); g.closePath();
+}
 function drawComet(t, still){
-  var g = cctx, a = nowAngle(), rc = G.rc, gw = G.gw;
+  var g = cctx, a = nowAngle(), rc = G.rc, gw = G.gw, th = rad(a), vx = Math.cos(th), vy = Math.sin(th);
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, S, S);
-  /* 指向“此刻”的细线，穿过两圈 */
-  var p1 = cometXY(G.i1 - 2, a), p2 = cometXY(G.o2 + 2, a);
-  var lg = g.createLinearGradient(p1[0], p1[1], p2[0], p2[1]);
-  lg.addColorStop(0, 'rgba(223,249,255,0.15)'); lg.addColorStop(0.5, 'rgba(223,249,255,0.75)'); lg.addColorStop(1, 'rgba(223,249,255,0.15)');
-  g.strokeStyle = lg; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke();
-  var span = 44, pulse = still ? 1 : 1 + 0.05*Math.sin(t/700);
+  var h = cometXY(rc, a), pulse = still ? 1 : 1 + 0.04*Math.sin(t/900);
+  /* 指针内段：一根渐尖的细针，从彗头往里穿过克利夫兰那一圈；先落一道影子，像浮在表盘上 */
+  var pin = cometXY(G.i1 - 2, a), wN = Math.max(1.05, gw*0.05);
+  g.save(); g.translate(0.7, 1.1); g.fillStyle = 'rgba(4,2,12,.45)'; taper(g, h, pin, wN + 0.5, 0.8, vx, vy); g.fill(); g.restore();
+  var lg = g.createLinearGradient(h[0], h[1], pin[0], pin[1]);
+  lg.addColorStop(0, 'rgba(236,252,255,.95)'); lg.addColorStop(0.6, 'rgba(223,249,255,.7)'); lg.addColorStop(1, 'rgba(223,249,255,.35)');
+  g.fillStyle = lg; taper(g, h, pin, wN, 0.3, vx, vy); g.fill();
+  var span = 46;
   g.globalCompositeOperation = 'lighter';
-  tail(g, a, span, rc, gw*0.2, gw*0.36, 0.22, 48);
-  tail(g, a, span*0.8, rc, gw*0.1, gw*0.16, 0.32, 40);
-  tail(g, a, span*0.55, rc, gw*0.035, gw*0.02, 0.75, 32);
+  /* 离子尾：沿半径笔直向外，偏蓝、细长，穿过上海那一圈，同时当外圈的指针 */
+  var tip = cometXY(G.o2 + G.fs*0.45, a), mid = cometXY(G.o1, a);
+  var ig = g.createLinearGradient(h[0], h[1], tip[0], tip[1]);
+  ig.addColorStop(0, 'rgba(206,238,255,.8)'); ig.addColorStop((G.o1 - rc)/(G.o2 + G.fs*0.45 - rc), 'rgba(196,232,255,.5)'); ig.addColorStop(1, 'rgba(190,228,255,0)');
+  g.fillStyle = ig; g.globalAlpha = 0.3; taper(g, h, tip, gw*0.17, 2.2, vx, vy); g.fill();
+  g.globalAlpha = 1; taper(g, h, tip, gw*0.045, 0.35, vx, vy); g.fill();
+  g.lineWidth = 0.6;
+  for (var f2 = -1; f2 <= 1; f2 += 2){
+    var e2 = [tip[0] + vx*f2*gw*0.16, tip[1] + vy*f2*gw*0.16], sg = g.createLinearGradient(mid[0], mid[1], e2[0], e2[1]);
+    sg.addColorStop(0, 'rgba(206,238,255,.32)'); sg.addColorStop(1, 'rgba(206,238,255,0)');
+    g.strokeStyle = sg; g.beginPath(); g.moveTo(h[0], h[1]); g.lineTo(e2[0], e2[1]); g.stroke();
+  }
+  /* 尘埃尾：几层渐变叠起来，再加几缕细丝 */
+  var fl = gw*0.14;
+  dustTail(g, a, span, rc, gw*0.16, gw*0.34, fl, '255,236,214', 0.17, 48);
+  dustTail(g, a, span*0.78, rc, gw*0.09, gw*0.17, fl*0.8, '236,250,255', 0.28, 40);
+  dustTail(g, a, span*0.5, rc, gw*0.035, gw*0.03, fl*0.5, '246,252,255', 0.7, 32);
+  strand(g, a, span*0.92, rc, gw*0.06, gw*0.12, fl, 0.26, 0.6);
+  strand(g, a, span*0.7, rc, -gw*0.05, -gw*0.06, fl*0.7, 0.22, 0.5);
+  strand(g, a, span*0.84, rc, gw*0.01, gw*0.03, fl*0.9, 0.3, 0.55);
+  strand(g, a, span*0.6, rc, gw*0.1, gw*0.2, fl, 0.16, 0.5);
   /* 粒子 */
   if (still){
     seed = 99;
-    for (var i = 0; i < 70; i++){ var u = Math.pow(rnd(), 1.6), da = 1 + u*span*0.75, dr = (rnd() - 0.5)*gw*(0.12 + 0.5*u), q = cometXY(rc + dr, a - da), al = 0.8*(1 - u);
-      g.fillStyle = 'rgba(223,249,255,' + al.toFixed(3) + ')'; g.beginPath(); g.arc(q[0], q[1], (0.5 + rnd()*1.1)*(1 - 0.4*u), 0, 6.2832); g.fill(); }
+    for (var i = 0; i < 70; i++){ var u = Math.pow(rnd(), 1.6), da = 1 + u*span*0.75, dr = (rnd() - 0.5)*gw*(0.12 + 0.5*u) + fl*u*u, q = cometXY(rc + dr, a - da), al = 0.75*(1 - u);
+      g.fillStyle = 'rgba(' + (rnd() < 0.3 ? '255,240,220' : '223,249,255') + ',' + al.toFixed(3) + ')'; g.beginPath(); g.arc(q[0], q[1], (0.45 + rnd()*1)*(1 - 0.4*u), 0, 6.2832); g.fill(); }
   } else {
-    for (var j = 0; j < 2; j++) parts_.push({da:rnd()*2, dr:(rnd() - 0.5)*gw*0.25, v:0.004 + rnd()*0.01, vr:(rnd() - 0.5)*0.012*gw/40, born:t, life:1300 + rnd()*1500, sz:0.6 + rnd()*1.2});
-    parts_ = parts_.filter(function(p){ return t - p.born < p.life; });
+    if (rnd() < 0.75) parts_.push({da:rnd()*2, dr:(rnd() - 0.5)*gw*0.22, v:0.004 + rnd()*0.01, vr:(rnd() - 0.2)*0.012*gw/40, born:t, life:1300 + rnd()*1500, sz:0.4 + rnd()*0.9, w:rnd() < 0.3});
+    parts_ = parts_.filter(function(p){ return t - p.born < p.life && t >= p.born; });
     parts_.forEach(function(p){
       var age = t - p.born, u = age/p.life, q = cometXY(rc + p.dr + p.vr*age, a - p.da - p.v*age*span/44);
-      g.fillStyle = 'rgba(223,249,255,' + (0.75*(1 - u)).toFixed(3) + ')';
+      g.fillStyle = 'rgba(' + (p.w ? '255,240,220' : '223,249,255') + ',' + (0.7*(1 - u)).toFixed(3) + ')';
       g.beginPath(); g.arc(q[0], q[1], p.sz*(1 - u*0.5), 0, 6.2832); g.fill();
     });
   }
-  /* 彗头 */
-  var h = cometXY(rc, a), R = gw*0.62*pulse;
-  var rg = g.createRadialGradient(h[0], h[1], 0, h[0], h[1], R);
-  rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.16, 'rgba(236,252,255,0.95)');
-  rg.addColorStop(0.42, 'rgba(223,249,255,0.28)'); rg.addColorStop(1, 'rgba(223,249,255,0)');
+  /* 彗头：外层彗发、内核，加一道极细的星芒 */
+  var R = gw*0.66*pulse, rg = g.createRadialGradient(h[0], h[1], 0, h[0], h[1], R);
+  rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.12, 'rgba(240,253,255,.95)');
+  rg.addColorStop(0.36, 'rgba(223,249,255,.3)'); rg.addColorStop(0.7, 'rgba(223,249,255,.07)'); rg.addColorStop(1, 'rgba(223,249,255,0)');
   g.fillStyle = rg; g.beginPath(); g.arc(h[0], h[1], R, 0, 6.2832); g.fill();
+  var gl = gw*0.32*pulse, ux = -vy, uy = vx;
+  [[vx, vy], [ux, uy]].forEach(function(d){
+    var p0 = [h[0] - d[0]*gl, h[1] - d[1]*gl], p1 = [h[0] + d[0]*gl, h[1] + d[1]*gl], sg = g.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+    sg.addColorStop(0, 'rgba(236,252,255,0)'); sg.addColorStop(0.5, 'rgba(236,252,255,.3)'); sg.addColorStop(1, 'rgba(236,252,255,0)');
+    g.strokeStyle = sg; g.lineWidth = 0.7; g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke();
+  });
   g.globalCompositeOperation = 'source-over';
-  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(h[0], h[1], Math.max(2.2, gw*0.085), 0, 6.2832); g.fill();
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(h[0], h[1], Math.max(2.1, gw*0.08), 0, 6.2832); g.fill();
 }
+/* 颗粒：生成一次 */
+(function(){
+  var c = document.createElement('canvas'); c.width = c.height = 160;
+  var g = c.getContext('2d'), im = g.createImageData(160, 160), d = im.data;
+  for (var i = 0; i < d.length; i += 4){ var v = Math.random() < 0.5 ? 0 : 255; d[i] = d[i+1] = d[i+2] = v; d[i+3] = Math.floor(Math.random()*255); }
+  g.putImageData(im, 0, 0);
+  try { $('#grain').style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')'; } catch(e){}
+})();
 
 /* ---------- 布局 ---------- */
 var TALLQ = window.matchMedia('(max-aspect-ratio:1/1),(max-width:540px)');
@@ -703,8 +974,10 @@ function sizeDial(){
   dial.classList.toggle('sm', R < 180);
   dial.classList.toggle('xs', R < 150);
   G = {cx:S/2, cy:S/2, R:R};
+  G.bz = Math.max(5, R*0.042); G.F = R - G.bz;   /* 金属外圈宽度、表盘面半径 */
+  dial.style.setProperty('--bz', f(G.bz) + 'px');
   G.fs = Math.max(13, Math.min(16, R*0.05));
-  G.lo = R - G.fs*0.85;                 /* 外圈刻度（上海） */
+  G.lo = G.F - G.fs*1.0;                /* 外圈刻度（上海） */
   G.o2 = G.lo - G.fs*0.95; G.o1 = G.o2 - Math.max(10, R*0.085);
   G.i2 = G.o1 - Math.max(18, R*0.165); G.i1 = G.i2 - Math.max(10, R*0.085);
   G.li = G.i1 - G.fs*0.95;              /* 内圈刻度（克利夫兰） */
@@ -733,16 +1006,19 @@ setInterval(function(){
   if (m !== lastMin){ lastMin = m; compute(); if (dragging){ buildDial(); updateText(); } else layout(); if (reduced()){ drawComet(0, true); } }
 }, 1000);
 lastMin = Math.floor(Date.now()/60000);
-var lastSky = 0;
+var lastSky = 0, running = false, visible = true;
+function wantRun(){ return visible && !document.hidden && !reduced(); }
 function frame(t){
-  if (!reduced()){
-    drawComet(t, false);
-    if (t - lastSky > 66){ drawSky(t); lastSky = t; }
-  }
+  if (!wantRun()){ running = false; return; }
+  drawComet(t, false);
+  if (t - lastSky > 66){ drawSky(t); lastSky = t; }
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
-if (RMQ && RMQ.addEventListener) RMQ.addEventListener('change', function(){ drawSky(0); drawComet(0, reduced()); });
+function kick(){ if (!running && wantRun()){ running = true; requestAnimationFrame(frame); } }
+document.addEventListener('visibilitychange', kick);
+if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[es.length - 1].isIntersecting; kick(); }).observe($('.wrap'));
+kick();
+if (RMQ && RMQ.addEventListener) RMQ.addEventListener('change', function(){ drawSky(0); drawComet(0, reduced()); kick(); });
 var rzT = 0, lastWH = '';
 function onResize(){ clearTimeout(rzT); rzT = setTimeout(function(){ var wh = innerWidth + 'x' + innerHeight; if (wh !== lastWH || !fits()){ lastWH = wh; layout(); } }, 60); }
 window.addEventListener('resize', onResize);

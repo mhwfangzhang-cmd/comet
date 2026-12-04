@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>树脂里的一小片星星</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  --night:#120b26;--night2:#1d1240;--ink:#f6f1ff;--muted:#b9aed6;--paper:#fbf6ec;
+  --comet:#dff9ff;--sh:#ff7a59;--cle:#5aa9e6;--star:#fff2c9;--rule:rgba(246,241,255,.14);
+  --gold:#e9d3a2;
+  --serif:"Noto Serif SC","Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC",serif;
+  --latin:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --pw:380px;--sw:100vw;--bh:0px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night)}
+body{color:var(--ink);font-family:var(--sans);font-size:15px;-webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%}
+#gl,#fb{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .9s ease}
+#gl.drag{cursor:grabbing}
+#fb{display:none}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:screen;background-size:200px 200px}
+button{font:inherit;color:inherit}
+
+/* ---------- 右侧（桌面）文字栏 ---------- */
+#panel{position:absolute;top:0;right:0;bottom:0;width:var(--pw);display:flex;flex-direction:column;justify-content:center;
+  padding:30px 36px 28px 26px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(12,7,28,0) 0%,rgba(12,7,28,.50) 18%,rgba(12,7,28,.70) 100%)}
+#panel>*{pointer-events:auto}
+body.zoomed #panel{background:linear-gradient(90deg,rgba(10,6,22,.9),rgba(10,6,22,.97) 30%);transition:background .6s ease}
+#panel{transition:background .6s ease}
+.kicker{font-family:var(--latin);font-size:13px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+.kicker b{font-weight:600;color:var(--gold)}
+#panel h1{font-family:var(--serif);font-weight:900;font-size:30px;line-height:1.3;letter-spacing:.05em;margin:.32em 0 .55em;
+  text-shadow:0 2px 18px rgba(10,5,24,.8)}
+.lede{font-size:15px;line-height:1.78;color:#ddd4f0;margin:0 0 20px;text-wrap:pretty}
+#tl{list-style:none;margin:0 0 22px;padding:0 0 0 22px;position:relative}
+#tl::before{content:"";position:absolute;left:5px;top:9px;bottom:14px;width:1px;
+  background:linear-gradient(rgba(255,242,201,.10),rgba(255,242,201,.42) 30%,rgba(255,242,201,.42) 70%,rgba(255,242,201,.75))}
+#tl li{position:relative;padding:0 0 10px}
+#tl li::before{content:"";position:absolute;left:-21px;top:7px;width:9px;height:9px;border-radius:50%;
+  border:1px solid rgba(255,242,201,.62);background:#150d2e;box-sizing:border-box}
+#tl li.mit::before{border-color:var(--gold)}
+#tl li.last::before{background:var(--star);border-color:var(--star);box-shadow:0 0 0 3px rgba(255,242,201,.10)}
+#tl .d{display:block;font-family:var(--latin);font-weight:600;font-size:15px;letter-spacing:.05em;color:var(--star);line-height:1.35}
+#tl .d.zh{font-family:var(--serif);font-weight:600;font-size:13px;letter-spacing:.12em;color:rgba(255,242,201,.82)}
+#tl .t{display:block;font-size:14px;line-height:1.62;color:rgba(246,241,255,.86)}
+.btn{font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.08em;color:#1a1033;background:var(--star);
+  border:0;border-radius:999px;padding:13px 24px 12px;cursor:pointer;box-shadow:0 8px 28px rgba(255,242,201,.10);
+  transition:transform .2s ease,background .2s ease;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);background:#fff7dd}
+.btn:focus-visible,.ghost:focus-visible{outline:2px solid var(--comet);outline-offset:3px}
+.ghost{font-size:14px;letter-spacing:.06em;color:var(--ink);background:rgba(246,241,255,.06);border:1px solid rgba(246,241,255,.22);
+  border-radius:999px;padding:11px 18px;cursor:pointer;white-space:nowrap}
+.ghost:hover{background:rgba(246,241,255,.12)}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tiny{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* ---------- 舞台上的提示与拆解标注 ---------- */
+#hint{position:absolute;left:28px;bottom:24px;text-align:left;font-size:13px;letter-spacing:.08em;color:rgba(185,174,214,.86);
+  pointer-events:none;transition:opacity .8s ease;text-shadow:0 1px 10px rgba(8,4,20,.9)}
+#hint i{font-style:normal;color:rgba(255,242,201,.55);margin:0 .6em}
+#labels{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease}
+#labels.on{opacity:1}
+#labels svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#labels path{fill:none;stroke:rgba(255,242,201,.55);stroke-width:1}
+#labels circle{fill:var(--star)}
+.lab{position:absolute;transform:translate(0,-50%);white-space:nowrap}
+.lab .n{font-family:var(--latin);font-size:13px;letter-spacing:.16em;color:rgba(255,242,201,.6);margin-right:.5em}
+.lab .lt{font-family:var(--serif);font-weight:600;font-size:16px;letter-spacing:.08em;color:var(--ink)}
+.lab .ls{display:block;font-size:13px;color:var(--muted);margin-top:2px;letter-spacing:.03em}
+#xcap{position:absolute;left:0;width:var(--sw);bottom:24px;text-align:center;padding:0 28px;font-family:var(--serif);font-size:15px;
+  line-height:1.7;letter-spacing:.04em;color:rgba(246,241,255,.92);pointer-events:none;opacity:0;transform:translateY(6px);
+  transition:opacity .6s ease,transform .6s ease;text-shadow:0 1px 14px rgba(8,4,20,.95)}
+#xcap.on{opacity:1;transform:none}
+
+/* ---------- 放大镜头 ---------- */
+#micro{position:absolute;left:0;top:0;bottom:0;width:var(--sw);background:#06030d;overflow:hidden;display:none;
+  clip-path:circle(0% at var(--mx,50%) var(--my,50%));transition:clip-path .9s cubic-bezier(.6,.02,.2,1)}
+#micro.show{display:block}
+#micro.open{clip-path:circle(150% at var(--mx,50%) var(--my,50%))}
+#mc{position:absolute;left:0;top:0;width:100%;height:100%;display:block;cursor:zoom-in;touch-action:pan-y}
+#mvig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 95% at 50% 46%,rgba(6,3,13,0) 52%,rgba(6,3,13,.55) 82%,rgba(6,3,13,.9) 100%)}
+#mtop{position:absolute;left:26px;top:22px;display:flex;align-items:center;gap:14px;pointer-events:none}
+#mstep{font-family:var(--latin);font-size:15px;letter-spacing:.2em;color:rgba(255,242,201,.75)}
+#mdots{display:flex;gap:7px}
+#mdots i{width:22px;height:2px;border-radius:2px;background:rgba(246,241,255,.22);transition:background .4s}
+#mdots i.on{background:var(--star)}
+#mcap{position:absolute;left:26px;bottom:24px;max-width:min(440px,calc(100% - 52px));padding:18px 20px 16px;border-radius:14px;
+  background:rgba(14,8,30,.72);border:1px solid rgba(246,241,255,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#mcap h3{margin:0 0 6px;font-family:var(--serif);font-weight:600;font-size:19px;letter-spacing:.08em;color:var(--star)}
+#mcap h3 small{font-family:var(--latin);font-size:13px;letter-spacing:.12em;color:var(--muted);margin-left:.7em;font-weight:500}
+#mcap p{margin:0;font-size:15px;line-height:1.75;color:rgba(246,241,255,.9);transition:opacity .35s}
+#mscale{display:flex;align-items:center;gap:10px;margin-top:12px;font-family:var(--latin);font-size:14px;color:var(--muted);letter-spacing:.06em}
+#mscale i{display:block;height:6px;border:1px solid rgba(246,241,255,.7);border-top:0;transition:width .6s ease}
+#mbtns{position:absolute;right:24px;bottom:24px;display:flex;gap:10px}
+#mfade{transition:opacity .35s ease}
+
+/* ---------- 手机 ---------- */
+#mob{display:none}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  #panel{display:none}
+  #mob{display:block;position:absolute;left:0;right:0;bottom:0;height:var(--bh);padding:14px 18px 16px;
+    background:linear-gradient(180deg,rgba(12,7,28,0) 0%,rgba(12,7,28,.78) 16%,rgba(12,7,28,.94) 100%)}
+  #mob h1{font-family:var(--serif);font-weight:900;font-size:21px;letter-spacing:.06em;margin:4px 0 2px}
+  #mob .sub{font-size:13px;color:var(--muted);letter-spacing:.02em;line-height:1.5}
+  #tdots{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 4px;position:relative;height:30px}
+  #tdots::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:1px;background:rgba(255,242,201,.3)}
+  #tdots button{position:relative;width:30px;height:30px;border:0;background:none;padding:0;cursor:pointer}
+  #tdots button::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;
+    border:1px solid rgba(255,242,201,.65);background:#150d2e;box-sizing:border-box;transition:transform .25s,background .25s}
+  #tdots button.on::after{background:var(--star);transform:scale(1.35)}
+  #ttext{min-height:70px;font-size:14px;line-height:1.62;color:rgba(246,241,255,.9)}
+  #ttext b{display:block;font-family:var(--latin);font-weight:600;font-size:15px;color:var(--star);letter-spacing:.04em;line-height:1.4}
+  #ttext b.zh{font-family:var(--serif);font-size:13px;letter-spacing:.1em}
+  #mob .row{margin-top:8px;gap:10px;flex-wrap:nowrap}
+  #mob .btn{font-size:14px;padding:12px 18px 11px}
+  #hint{display:none}
+  #xcap{bottom:calc(var(--bh) + 4px);font-size:14px;padding:0 20px}
+  #micro{width:100%;bottom:0}
+  #mtop{left:18px;top:16px}
+  #mcap{left:14px;right:14px;bottom:76px;max-width:none;padding:14px 16px 13px}
+  #mcap h3{font-size:17px}
+  #mcap p{font-size:14px;line-height:1.7}
+  #mbtns{left:14px;right:14px;bottom:18px;justify-content:space-between}
+  #mbtns .btn,#mbtns .ghost{flex:1;text-align:center}
+  .lab .n{display:none}
+  .lab .lt{font-size:15px}
+  .lab .ls{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  #micro{transition:none}
+  .btn,#labels,#xcap,#hint{transition:none}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" role="button" aria-label="Tagish Lake 陨石吊坠：拖动可以转动，按回车放大看碎片"></canvas>
+<canvas id="fb"></canvas>
+<div id="grain"></div>
+
+<div id="labels"><svg id="lsvg"></svg></div>
+<div id="hint">拖动，转一转<i>·</i>光跟着你走<i>·</i>点中间的碎片，往里看</div>
+<div id="xcap">我把它设计成一条项链：先用光学树脂把碎片完整包裹，再镶嵌进吊坠。</div>
+
+<aside id="panel">
+  <div class="kicker"><b>Tagish Lake</b> · 2000</div>
+  <h1>树脂里的一小片星星</h1>
+  <p class="lede">一片 Tagish Lake 陨石。它的母体可能是一颗诞生在木星轨道以外的 D 型小行星，曾含有和彗星冰相似的冰——它被看作地球上最接近彗星物质的东西之一。</p>
+  <ol id="tl"></ol>
+  <div class="row"><button class="btn" id="bx">看看它是怎么做成的</button></div>
+</aside>
+
+<div id="mob">
+  <h1>树脂里的一小片星星</h1>
+  <div class="sub">被看作地球上最接近彗星物质的东西之一</div>
+  <div id="tdots"></div>
+  <div id="ttext"></div>
+  <div class="row"><button class="btn" id="bxm">看看它是怎么做成的</button><span class="tiny" id="mhint">左右拖动转一转<br>点中间的碎片，往里看</span></div>
+</div>
+
+<div id="micro" aria-live="polite">
+  <canvas id="mc"></canvas>
+  <div id="mvig"></div>
+  <div id="mtop"><span id="mstep">1 / 4</span><span id="mdots"><i></i><i></i><i></i><i></i></span></div>
+  <div id="mcap"><div id="mfade"><h3 id="mh">岩石外观</h3><p id="mp"></p></div>
+    <div id="mscale"><i id="mbar"></i><span id="mlen">1 毫米</span></div></div>
+  <div id="mbtns"><button class="ghost" id="mback">回到项链</button><button class="btn" id="mnext">再近一点</button></div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const TAU=Math.PI*2, D2R=Math.PI/180;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function noise2(seed){
+  const R=rng(seed),p=new Uint8Array(512),g=new Float32Array(256);
+  for(let i=0;i<256;i++){p[i]=i;g[i]=R()}
+  for(let i=255;i>0;i--){const j=(R()*(i+1))|0,t=p[i];p[i]=p[j];p[j]=t}
+  for(let i=0;i<256;i++)p[i+256]=p[i];
+  return (x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,X=xi&255,Y=yi&255;
+    const a=g[p[p[X]+Y]],b=g[p[p[X+1]+Y]],c=g[p[p[X]+Y+1]],d=g[p[p[X+1]+Y+1]];
+    const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+}
+function fbm(n,x,y,o){let s=0,a=.5,f=1,t=0;for(let i=0;i<o;i++){s+=a*n(x*f+i*17.3,y*f-i*9.1);t+=a;a*=.5;f*=2.03}return s/t}
+function blur(src,w,h,r,passes){
+  let a=src;const tmp=new Float32Array(w*h);
+  for(let pass=0;pass<passes;pass++){
+    const out=new Float32Array(w*h),k=1/(2*r+1);
+    for(let y=0;y<h;y++){const o=y*w;let acc=0;
+      for(let x=-r;x<=r;x++)acc+=a[o+clamp(x,0,w-1)];
+      for(let x=0;x<w;x++){tmp[o+x]=acc*k;acc+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}}
+    for(let x=0;x<w;x++){let acc=0;
+      for(let y=-r;y<=r;y++)acc+=tmp[clamp(y,0,h-1)*w+x];
+      for(let y=0;y<h;y++){out[y*w+x]=acc*k;acc+=tmp[Math.min(h-1,y+r+1)*w+x]-tmp[Math.max(0,y-r)*w+x]}}
+    a=out;
+  }
+  return a;
+}
+
+/* ================= 文案（事实已核实） ================= */
+const TLINE=[
+  {d:'约 46 亿年前',m:'46 亿年前',t:'在太阳系外围、木星轨道以外的寒冷地带形成。',zh:1},
+  {d:'2000 年 1 月 18 日',m:'2000.1.18',t:'清晨，一颗火球划过天空，碎片落在加拿大不列颠哥伦比亚省 Tagish 湖的冰面上。'},
+  {d:'一周后',t:'碎片从冰上被捡回，一直冷冻保存，用于研究。',zh:1},
+  {d:'后来',t:'在麻省理工学院的地质实验室，得到了它。',zh:1,cls:'mit'},
+  {d:'然后',t:'用光学树脂，把它完整包裹起来。',zh:1},
+  {d:'最后',t:'镶嵌进吊坠，成了一条项链。',zh:1,cls:'last'}
+];
+const MICRO=[
+  {h:'岩石外观',en:'Hand specimen',p:'深灰近黑，像一小块木炭，散着细小的浅色颗粒。它是一块碳质球粒陨石（C2 型，未分群）。',s:'1 毫米'},
+  {h:'基质',en:'Matrix',p:'再近一点，是细粒、富含碳的黑色基质。它很疏松，密度比其他球粒陨石低得多。',s:'20 微米'},
+  {h:'有机物小球',en:'Organic nanoglobules',p:'基质里藏着不到一微米的中空有机小球。它们的氢、氮同位素很特别，可能形成于孕育太阳系的寒冷分子云，或原始太阳系盘的外缘。',s:'1 微米'},
+  {h:'前太阳系颗粒',en:'Presolar grains',p:'还有比太阳系更老的星尘：在别的恒星周围凝结的碳化硅、纳米金刚石和石墨颗粒。树脂里的，真的是一小片星星。',s:'500 纳米'}
+];
+(function fillTimeline(){
+  const ol=$('#tl');
+  ol.innerHTML=TLINE.map(o=>`<li class="${o.cls||''}"><span class="d${o.zh?' zh':''}">${o.d}</span><span class="t">${o.t}</span></li>`).join('');
+  const dots=$('#tdots'),tt=$('#ttext');
+  dots.innerHTML=TLINE.map((o,i)=>`<button aria-label="${o.d}" data-i="${i}"></button>`).join('');
+  let cur=0;
+  const show=i=>{cur=i;[...dots.children].forEach((b,j)=>b.classList.toggle('on',j===i));
+    const o=TLINE[i];tt.innerHTML=`<b class="${o.zh?'zh':''}">${o.m||o.d}</b>${o.t}`};
+  dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+  show(0);
+})();
+
+/* ================= 纹理：吊坠外框（照设计图） ================= */
+const FW=1024,FH=2048,FS=FW/2.6;   // 外框贴图：x∈[-1.3,1.3] y∈[-2.6,2.6]
+const BW=1024,BS=BW/1.28;          // 背板：±0.64
+const PW=1024,PS=PW/0.68;          // 碎片：±0.34
+
+function annulus(g,cx,cy,r0,r1){g.moveTo(cx+r1,cy);g.arc(cx,cy,r1,0,TAU);g.moveTo(cx+r0,cy);g.arc(cx,cy,r0,0,TAU,true)}
+function circ(g,cx,cy,r){g.moveTo(cx+r,cy);g.arc(cx,cy,r,0,TAU)}
+function sector(g,cx,cy,r0,r1,a0,a1){g.moveTo(cx+r1*Math.cos(a0),cy+r1*Math.sin(a0));g.arc(cx,cy,r1,a0,a1,false);
+  g.lineTo(cx+r0*Math.cos(a1),cy+r0*Math.sin(a1));g.arc(cx,cy,r0,a1,a0,true);g.closePath()}
+function quad(g,x1,y1,x2,y2,w1,w2){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;if(w2==null)w2=w1;
+  g.moveTo(x1+nx*w1/2,y1+ny*w1/2);g.lineTo(x2+nx*w2/2,y2+ny*w2/2);g.lineTo(x2-nx*w2/2,y2-ny*w2/2);g.lineTo(x1-nx*w1/2,y1-ny*w1/2);g.closePath()}
+function crescentPath(g,cx,cy,R,ox,oy,r){
+  const d=Math.hypot(ox,oy),ux=ox/d,uy=oy/d,a=(R*R-r*r+d*d)/(2*d),h=Math.sqrt(Math.max(0,R*R-a*a));
+  const p1=[cx+a*ux-h*uy,cy+a*uy+h*ux],p2=[cx+a*ux+h*uy,cy+a*uy-h*ux];
+  const ang=(p,c)=>Math.atan2(p[1]-c[1],p[0]-c[0]);
+  const awayA=Math.atan2(-uy,-ux);
+  const ptsArc=(c,rad,a0,a1,mid,n)=>{let A0=a0,A1=a1;const norm=x=>((x%TAU)+TAU)%TAU;
+    // 选择包含 mid 的方向
+    const ccw=norm(mid-A0)<norm(A1-A0);let span=ccw?norm(A1-A0):-norm(A0-A1);const out=[];
+    for(let i=0;i<=n;i++){const t=A0+span*i/n;out.push([c[0]+rad*Math.cos(t),c[1]+rad*Math.sin(t)])}return out};
+  const C=[cx,cy],Ci=[cx+ox,cy+oy];
+  const outer=ptsArc(C,R,ang(p1,C),ang(p2,C),awayA,90);
+  const inner=ptsArc(Ci,r,ang(p2,Ci),ang(p1,Ci),awayA,90);
+  g.moveTo(outer[0][0],outer[0][1]);for(const p of outer)g.lineTo(p[0],p[1]);for(const p of inner)g.lineTo(p[0],p[1]);g.closePath();
+}
+
+function drawFrame(g,H){
+  // 所有尺寸都量自设计图 ref/pendant.jpg：主圆半径 = 1（原图 222px），中轴 x=0
+  const CS={gold:'#dcc28e',gold2:'#cfb27c',groove:'#7a5c33',black:'#0d0a13',lip:'#efdcaa',blue:'#34418a',rose:'#d39a80'};
+  const HS={gold:'rgb(255,255,0)',gold2:'rgb(200,255,0)',groove:'rgb(120,255,0)',black:'rgb(165,0,0)',lip:'rgb(235,255,0)',blue:'rgb(255,255,255)',rose:'rgb(240,255,255)'};
+  const st=k=>H?HS[k]:CS[k];
+  const F=(k,path,rule)=>{const s=st(k);if(!s)return;g.fillStyle=s;g.beginPath();path();g.fill(rule||'nonzero')};
+  const S=(k,w,path)=>{const s=st(k);if(!s)return;g.strokeStyle=s;g.lineWidth=w;g.beginPath();path();g.stroke()};
+  const P=(r,deg)=>[Math.cos(deg*D2R)*r,Math.sin(deg*D2R)*r];
+  g.lineCap='round';g.lineJoin='round';
+
+  // ---- 表盘：镂空，0.70 处一圈细线，数字之间的小圆点 ----
+  S('gold',0.009,()=>circ(g,0,0,0.70));
+  for(let i=0;i<12;i++){const [x,y]=P(0.70,15+i*30);F('gold',()=>circ(g,x,y,0.0095))}
+  // 罗马数字：径向朝外，0.50–0.665（设计图里数字很大，紧贴齿轮外缘）
+  const NUM=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+  const gw={I:0.30,V:0.62,X:0.62},sp=0.05;
+  for(let h=0;h<12;h++){
+    const s=NUM[h],a=(90-h*30)*D2R,rN=0.583,gh=0.165;
+    F('gold2',()=>quad(g,Math.cos(a)*0.486,Math.sin(a)*0.486,Math.cos(a)*0.506,Math.sin(a)*0.506,0.011));
+    let W=0;for(const ch of s)W+=gw[ch];W+=sp*(s.length-1);
+    g.save();g.translate(Math.cos(a)*rN,Math.sin(a)*rN);g.rotate(a-Math.PI/2);g.scale(gh,gh);g.translate(-W/2,-0.5);
+    let x=0;
+    for(const ch of s){
+      const cx=x+gw[ch]/2;
+      if(ch==='I'){F('gold',()=>{g.rect(cx-0.07,0.04,0.14,0.92)});F('gold',()=>{g.rect(cx-0.16,0,0.32,0.075);g.rect(cx-0.16,0.925,0.32,0.075)})}
+      else if(ch==='V'){F('gold',()=>quad(g,cx-0.22,0.96,cx-0.01,0.02,0.14,0.10));F('gold',()=>quad(g,cx+0.22,0.96,cx+0.01,0.02,0.05,0.045));
+        F('gold',()=>{g.rect(cx-0.33,0.925,0.22,0.075);g.rect(cx+0.13,0.925,0.2,0.075)})}
+      else{F('gold',()=>quad(g,cx-0.21,0.96,cx+0.21,0.04,0.14));F('gold',()=>quad(g,cx+0.21,0.96,cx-0.21,0.04,0.05));
+        F('gold',()=>{g.rect(cx-0.32,0.925,0.22,0.075);g.rect(cx+0.11,0.925,0.21,0.075);g.rect(cx-0.32,0,0.21,0.075);g.rect(cx+0.1,0,0.22,0.075)})}
+      x+=gw[ch]+sp;
+    }
+    g.restore();
+  }
+  // ---- 分段环：同心，0.795–0.905，里面是一格格的窗 ----
+  F('gold',()=>{
+    annulus(g,0,0,0.795,0.905);
+    const segs=[[94,135,0],[139,201,6],[222,265,0],[276,337,6],[343,407,0],[57,86,0]];
+    for(const [a0,a1,n] of segs){
+      if(!n){sector(g,0,0,0.808,0.892,a0*D2R,a1*D2R);continue}
+      const gap=2.6,w=(a1-a0-gap*(n-1))/n;
+      for(let i=0;i<n;i++){const s0=a0+i*(w+gap);sector(g,0,0,0.808,0.892,s0*D2R,(s0+w)*D2R)}
+    }
+  },'evenodd');
+  // ---- 最外一圈 ----
+  S('gold',0.024,()=>circ(g,0,0,1.0));
+  S('groove',0.0035,()=>circ(g,0,0,1.0));
+  // 顶部、底部的颈：把分段环和外圈连成一体
+  F('gold',()=>g.rect(-0.055,0.895,0.11,0.11));
+  F('gold',()=>g.rect(-0.03,-1.005,0.06,0.11));
+  // ---- 镶口（托住树脂）+ 珠边 ----
+  F('gold',()=>annulus(g,0,0,0.459,0.484),'evenodd');
+  S('lip',0.005,()=>circ(g,0,0,0.463));
+  for(let i=0;i<120;i++){const [x,y]=P(0.4895,i*3);F('gold2',()=>circ(g,x,y,0.0058))}
+  // ---- 顶部：圆环直接坐在外圈上，跳环穿过圆环顶部 ----
+  F('gold',()=>annulus(g,0,1.150,0.147,0.180),'evenodd');
+  S('groove',0.0035,()=>circ(g,0,1.150,0.1635));
+  F('gold',()=>{if(g.roundRect){g.roundRect(-0.036,1.246,0.072,0.137,0.024);g.roundRect(-0.015,1.268,0.030,0.093,0.013)}
+    else{g.rect(-0.036,1.246,0.072,0.137);g.rect(-0.015,1.268,0.030,0.093)}},'evenodd');
+  // 链：从跳环两侧斜向上散开（设计图约 47°）
+  for(const sgn of [-1,1]){
+    const x0=sgn*0.03,y0=1.36,dx=sgn*0.73,dy=0.68;let k=0;
+    for(let t=0.03;t<2.2;t+=0.043){const mx=x0+dx*t,my=y0+dy*t;if(Math.abs(mx)>1.28||my>2.58)break;const a=Math.atan2(dy,dx);
+      if(k%2===0)S('gold',0.0085,()=>g.ellipse(mx,my,0.03,0.0155,a,0,TAU));
+      else S('gold',0.013,()=>{g.moveTo(mx-Math.cos(a)*0.026,my-Math.sin(a)*0.026);g.lineTo(mx+Math.cos(a)*0.026,my+Math.sin(a)*0.026)});k++}
+  }
+  // ---- 下半部分：一整件，沿中轴刚性相连 ----
+  // 小圆环：顶端压在外圈上（焊住，不是挂着）
+  F('gold',()=>annulus(g,0,-1.099,0.077,0.111),'evenodd');
+  S('groove',0.0035,()=>circ(g,0,-1.099,0.094));
+  // 小菱形：上尖接小圆环底，下尖接浑天仪外圈顶
+  F('gold',()=>g.rect(-0.008,-1.236,0.016,0.04));
+  F('gold',()=>g.rect(-0.007,-1.392,0.014,0.04));
+  const dia=(s)=>{const y0=-1.212,y1=-1.392,ym=-1.279,w=0.052*s,yt=ym+(y0-ym)*s,yb=ym+(y1-ym)*s;g.moveTo(0,yt);g.quadraticCurveTo(0.009*s,ym+0.014,w,ym);
+    g.quadraticCurveTo(0.009*s,ym-0.02,0,yb);g.quadraticCurveTo(-0.009*s,ym-0.02,-w,ym);g.quadraticCurveTo(-0.009*s,ym+0.014,0,yt);g.closePath()};
+  F('gold',()=>dia(1));F('black',()=>dia(0.72));S('gold2',0.0035,()=>{g.moveTo(0,-1.225);g.lineTo(0,-1.375)});
+  // 浑天仪：所有坐标量自设计图（原图像素 → 单位：x=(px-570.5)/222，y=(371-py)/222）
+  {
+    const Q=(x,y)=>[(x-570.5)/222,(371-y)/222],K=v=>v/222;
+    const RC=Q(571.7,737),R_IN=K(49.5),R_OUT=K(56);           // 同心的内细圈
+    const CC=Q(577,733.5),C_IN=K(68),C_OUT=K(80);             // 粗 C 形外圈
+    const E0=Q(497.5,788.75),U0=Q(622.5,657);                 // 箭杆左上边线（箭尾 → 箭头）
+    const TIP=Q(635,654.6),BARB=Q(621.7,670.4);               // 唯一的箭头：尖 + 一侧倒钩（照图）
+    const FOOT1=Q(510,790.5),FOOT2=Q(514.6,783.3);            // 箭尾：平头小折角
+    const SW=K(6.5),BW=K(7),OL=0.0045;
+    const dx=U0[0]-E0[0],dy=U0[1]-E0[1],dl=Math.hypot(dx,dy),ux=dx/dl,uy=dy/dl,nx=uy,ny=-ux; // n 指向右下
+    const EA=[...Q(579,733.5),K(58.5),K(21.5),84*D2R];          // 近乎竖直的轨道环
+    const EB=[...Q(571,730),K(64),K(18),29.6*D2R];            // 斜躺的轨道环
+    const SC=Q(569,741),SL=K(47),SRI=K(19);                   // 八芒星
+    const EDGE=H?'rgb(85,255,0)':'#5b4326';
+    const outD=()=>{g.beginPath();g.rect(-1.3,-2.6,2.6,5.2);g.moveTo(RC[0]+R_OUT,RC[1]);g.arc(RC[0],RC[1],R_OUT,0,TAU,true);g.clip('evenodd')};
+    const ellPath=(E,t0,t1)=>{g.beginPath();g.ellipse(E[0],E[1],E[2],E[3],E[4],t0,t1)};
+    const band=(E,t0,t1)=>{g.lineCap='butt';
+      ellPath(E,t0,t1);g.strokeStyle=EDGE;g.lineWidth=BW+2*OL;g.stroke();
+      ellPath(E,t0,t1);g.strokeStyle=st('gold');g.lineWidth=BW;g.stroke();g.lineCap='round'};
+    const fillOL=(path,k,rule)=>{g.beginPath();path();g.strokeStyle=EDGE;g.lineWidth=2*OL;g.stroke();g.fillStyle=st(k||'gold');g.beginPath();path();g.fill(rule||'nonzero')};
+    // 1. 粗 C 形外圈 + 箭杆 + 箭头 + 箭尾：一笔连下来的一整件
+    const shaftPath=()=>{ // 左上边线 → 箭头尖 → 倒钩 → 右下边线 → 小折角 → 箭尾平头
+      const yF=FOOT2[1],L1=[E0[0]+nx*SW,E0[1]+ny*SW],tF=(yF-L1[1])/uy,Pf=[L1[0]+ux*tF,L1[1]+uy*tF];
+      g.moveTo(E0[0],E0[1]);g.lineTo(U0[0],U0[1]);g.lineTo(TIP[0],TIP[1]);g.lineTo(BARB[0],BARB[1]);
+      g.lineTo(Pf[0],Pf[1]);g.lineTo(FOOT2[0],FOOT2[1]);g.lineTo(FOOT1[0],FOOT1[1]);g.closePath()};
+    const cPath=()=>{ // 圆环 ∩ 箭杆右下侧半平面
+      const far=1.2;g.save();g.beginPath();
+      g.moveTo(E0[0]-ux*far,E0[1]-uy*far);g.lineTo(E0[0]+ux*far,E0[1]+uy*far);g.lineTo(E0[0]+ux*far+nx*far,E0[1]+uy*far+ny*far);g.lineTo(E0[0]-ux*far+nx*far,E0[1]-uy*far+ny*far);g.closePath();g.clip()};
+    // 描边（被填充盖住的内侧描边不会留下接缝）
+    g.save();outD();g.beginPath();shaftPath();g.strokeStyle=EDGE;g.lineWidth=2*OL;g.stroke();g.restore();
+    cPath();g.beginPath();annulus(g,CC[0],CC[1],C_IN,C_OUT);g.strokeStyle=EDGE;g.lineWidth=2*OL;g.stroke();g.restore();
+    g.save();outD();g.fillStyle=st('gold');g.beginPath();shaftPath();g.fill();g.restore();
+    cPath();g.fillStyle=st('gold');g.beginPath();annulus(g,CC[0],CC[1],C_IN,C_OUT);g.fill('evenodd');g.restore();
+    // 2. 两条轨道环在内细圈外面的部分（背面那半圈在圈内被星挡住，照图不画）
+    g.save();outD();band(EB,0,TAU);band(EA,0,TAU);g.restore();
+    // 3. 八芒星：八个角等长，每个角一明一暗两个刻面
+    const tri=(P0,P1,P2,z0,z1,z2,lit)=>{
+      if(H){ // 平面 z=ax+by+c 的线性渐变 → 真正的立体刻面
+        const den=(P1[0]-P0[0])*(P2[1]-P0[1])-(P2[0]-P0[0])*(P1[1]-P0[1]);
+        const a=((z1-z0)*(P2[1]-P0[1])-(z2-z0)*(P1[1]-P0[1]))/den,b=((P1[0]-P0[0])*(z2-z0)-(P2[0]-P0[0])*(z1-z0))/den,gg=a*a+b*b||1e-9;
+        const S0=[P0[0]+a*(0-z0)/gg,P0[1]+b*(0-z0)/gg],S1=[P0[0]+a*(255-z0)/gg,P0[1]+b*(255-z0)/gg];
+        const gr=g.createLinearGradient(S0[0],S0[1],S1[0],S1[1]);gr.addColorStop(0,'rgb(0,255,0)');gr.addColorStop(1,'rgb(255,255,0)');g.fillStyle=gr;
+      }else{const k=lit;g.fillStyle=`rgb(${Math.round(150+80*k)},${Math.round(116+78*k)},${Math.round(70+66*k)})`}
+      g.beginPath();g.moveTo(P0[0],P0[1]);g.lineTo(P1[0],P1[1]);g.lineTo(P2[0],P2[1]);g.closePath();g.fill()};
+    const starPts=[];for(let i=0;i<8;i++){const a=(22+i*45)*D2R;starPts.push([SC[0]+Math.cos(a)*SL,SC[1]+Math.sin(a)*SL]);
+      const b=a+22.5*D2R;starPts.push([SC[0]+Math.cos(b)*SRI,SC[1]+Math.sin(b)*SRI])}
+    g.beginPath();starPts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.strokeStyle=EDGE;g.lineWidth=2*OL;g.stroke();
+    for(let i=0;i<8;i++){
+      const T=starPts[i*2],Vl=starPts[i*2+1],Vr=starPts[(i*2+15)%16],a=(22+i*45)*D2R;
+      const litL=0.5+0.5*Math.cos(a+11*D2R-135*D2R),litR=0.5+0.5*Math.cos(a-11*D2R-135*D2R);
+      tri(SC,T,Vl,255,150,70,clamp(litL*1.15-0.05,0,1));tri(SC,T,Vr,255,150,70,clamp(litR*0.75-0.1,0,1));
+    }
+    if(!H){g.strokeStyle='rgba(255,236,190,0.55)';g.lineWidth=0.0025;for(let i=0;i<8;i++){const T=starPts[i*2];g.beginPath();g.moveTo(SC[0],SC[1]);g.lineTo(T[0],T[1]);g.stroke()}}
+    // 4. 竖直轨道环压在星前面的左半圈（底端藏进内细圈下面）
+    band(EA,-0.08,Math.PI+0.02);
+    // 5. 同心的内细圈
+    fillOL(()=>annulus(g,RC[0],RC[1],R_IN,R_OUT),'gold','evenodd');
+    // 6. 斜躺的轨道环：前半圈压住星、竖环和内细圈
+    band(EB,Math.PI-0.06,TAU+0.06);
+  }
+  // 外圈底部伸出的细杆（笔直细长条）→ 菱形矛尖，中间一条黑珐琅竖线
+  F('gold',()=>g.rect(-0.017,-2.15,0.034,0.18));
+  const spear=(w,yt,yb,ym)=>{g.moveTo(0,yt);g.lineTo(w,ym);g.lineTo(0,yb);g.lineTo(-w,ym);g.closePath()};
+  F('gold',()=>spear(0.0495,-2.135,-2.477,-2.265));
+  F('black',()=>spear(0.0115,-2.165,-2.43,-2.27));
+  // ---- 太阳：火焰般弯曲的光芒 ----
+  const SX=-0.777,SY=-0.48;
+  for(let i=0;i<16;i++){
+    const a0=i/16*TAU+0.12,long=i%2===0,r0=0.085,r1=long?0.29:0.225,w0=long?0.034:0.027,dir=i%4<2?1:-1;
+    const pts=[];
+    for(let k=0;k<=18;k++){const t=k/18,rr=r0+(r1-r0)*t,off=dir*0.028*Math.sin(t*Math.PI*1.7)*Math.min(1,t*2.2),
+      a=a0+off/Math.max(rr,0.05);pts.push([SX+Math.cos(a)*rr,SY+Math.sin(a)*rr,w0*Math.pow(1-t,0.85)+0.0015])}
+    F('gold',()=>{const L=[],R=[];
+      for(let k=0;k<pts.length;k++){const p=pts[k],q=pts[Math.min(k+1,pts.length-1)],o=pts[Math.max(k-1,0)];
+        const dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+        L.push([p[0]+nx*p[2]/2,p[1]+ny*p[2]/2]);R.push([p[0]-nx*p[2]/2,p[1]-ny*p[2]/2])}
+      g.moveTo(L[0][0],L[0][1]);for(const p of L)g.lineTo(p[0],p[1]);for(let k=R.length-1;k>=0;k--)g.lineTo(R[k][0],R[k][1]);g.closePath()});
+  }
+  F('gold',()=>circ(g,SX,SY,0.10));
+  S('groove',0.0035,()=>circ(g,SX,SY,0.084));
+  // ---- 月牙 ----
+  F('gold',()=>crescentPath(g,0.58,0.669,0.185,-0.078,0.072,0.163));
+  // ---- 指针露在树脂外的那一段（树脂里的部分在背板上；拆解时收起） ----
+  const tip=(deg,r0,r1,w,k)=>{const [x0,y0]=P(r0,deg),[x1,y1]=P(r1,deg);F(k,()=>quad(g,x0,y0,x1,y1,w,0.0015))};
+  tip(120,0.452,0.62,0.030,'blue');
+  tip(30,0.452,0.69,0.013,'blue');
+  tip(90,0.452,0.67,0.0065,'rose');
+}
+
+function paintFrame(){
+  const c=mk(FW,FH),h=mk(FW,FH),gc=c.getContext('2d'),gh=h.getContext('2d');
+  gh.fillStyle='#000';gh.fillRect(0,0,FW,FH);
+  for(const g of [gc,gh])g.setTransform(FS,0,0,-FS,FW/2,FH/2);
+  drawFrame(gc,false);drawFrame(gh,true);
+  // 高度图柔化成圆润的金属倒角；B 通道 = 珐琅里的砂金点
+  const id=gh.getImageData(0,0,FW,FH),d=id.data,n=FW*FH,src=new Float32Array(n);
+  for(let i=0;i<n;i++)src[i]=d[i*4]/255;
+  const b=blur(src,FW,FH,2,2);
+  const R=rng(42);
+  for(let i=0;i<n;i++){d[i*4]=clamp(b[i]*255,0,255);d[i*4+3]=255}
+  gh.putImageData(id,0,0);
+  return {c,h};
+}
+
+/* ================= 纹理：背板（镂空玫瑰金齿轮 + 指针） ================= */
+function drawBack(g,H){
+  const CS={rose:'#d69a80',rose2:'#c88c72',groove:'#7e4a3a',blue:'#3a4796',blueE:'#5a6bc0'};
+  const HS={rose:'rgb(225,255,0)',rose2:'rgb(185,255,0)',groove:'rgb(120,255,0)',blue:'rgb(255,255,0)',blueE:'rgb(255,255,0)'};
+  const st=k=>H?HS[k]:CS[k];
+  const F=(k,path,rule)=>{g.fillStyle=st(k);g.beginPath();path();g.fill(rule||'nonzero')};
+  const S=(k,w,path)=>{g.strokeStyle=st(k);g.lineWidth=w;g.beginPath();path();g.stroke()};
+  g.lineCap='round';g.lineJoin='round';
+  // 尺寸照设计图：齿轮齿尖 0.455、齿根 0.418，开槽环 0.35–0.383，粗圆 0.245–0.272，细圆 0.214
+  F('rose',()=>annulus(g,0,0,0.468,0.50),'evenodd');
+  for(const a of [30,150,270])F('rose2',()=>quad(g,Math.cos(a*D2R)*0.40,Math.sin(a*D2R)*0.40,Math.cos(a*D2R)*0.48,Math.sin(a*D2R)*0.48,0.024));
+  F('rose',()=>annulus(g,0,0,0.385,0.421),'evenodd');
+  const N=40,pitch=TAU/N;
+  for(let i=0;i<N;i++){const a=i*pitch+pitch/2,w0=pitch*0.30,w1=pitch*0.21;
+    F('rose',()=>{g.moveTo(Math.cos(a-w0)*0.417,Math.sin(a-w0)*0.417);g.lineTo(Math.cos(a-w1)*0.45,Math.sin(a-w1)*0.45);
+      g.arc(0,0,0.455,a-w1*0.8,a+w1*0.8);g.lineTo(Math.cos(a+w0)*0.417,Math.sin(a+w0)*0.417);g.closePath()})}
+  S('groove',0.0035,()=>circ(g,0,0,0.401));
+  for(let q=0;q<4;q++){const a0=(q*90+50)*D2R,a1=(q*90+50+78)*D2R;F('rose',()=>sector(g,0,0,0.35,0.383,a0,a1))}
+  // 辐条藏在指针正下方（设计图里看不到辐条）
+  for(const a of [120,30,210,90])F('rose2',()=>quad(g,Math.cos(a*D2R)*0.05,Math.sin(a*D2R)*0.05,Math.cos(a*D2R)*0.39,Math.sin(a*D2R)*0.39,0.012));
+  F('rose',()=>annulus(g,0,0,0.245,0.272),'evenodd');
+  S('groove',0.0032,()=>circ(g,0,0,0.2585));
+  S('rose2',0.006,()=>circ(g,0,0,0.214));
+  F('rose',()=>circ(g,0,0,0.056));S('groove',0.003,()=>circ(g,0,0,0.042));
+  // 指针：时针指 XI，分针指 II，秒针指 XII（照设计图）
+  const leaf=(a,len,w,tail,tw,k)=>{const ux=Math.cos(a),uy=Math.sin(a),nx=-uy,ny=ux;
+    F(k,()=>{g.moveTo(ux*len,uy*len);g.quadraticCurveTo(ux*len*0.62+nx*w,uy*len*0.62+ny*w,ux*0.03+nx*w*0.25,uy*0.03+ny*w*0.25);
+      g.lineTo(-ux*tail*0.35+nx*tw,-uy*tail*0.35+ny*tw);g.quadraticCurveTo(-ux*tail*0.8+nx*tw*0.8,-uy*tail*0.8+ny*tw*0.8,-ux*tail,-uy*tail);
+      g.quadraticCurveTo(-ux*tail*0.8-nx*tw*0.8,-uy*tail*0.8-ny*tw*0.8,-ux*tail*0.35-nx*tw,-uy*tail*0.35-ny*tw);
+      g.lineTo(ux*0.03-nx*w*0.25,uy*0.03-ny*w*0.25);g.quadraticCurveTo(ux*len*0.62-nx*w,uy*len*0.62-ny*w,ux*len,uy*len);g.closePath()})};
+  // 指针照设计图：时针指 XI（剑形，最宽处约 0.34），分针指 II（细线 + 一片小叶，尾部黑叶指向 VIII 一侧），秒针指 XII
+  const sword=(deg,len,wmax,rmax,k)=>{const ux=Math.cos(deg*D2R),uy=Math.sin(deg*D2R),nx=-uy,ny=ux,wt=wmax*(len-0.47)/(len-rmax);
+    F(k,()=>{g.moveTo(ux*0.47+nx*wt/2,uy*0.47+ny*wt/2);g.lineTo(ux*rmax+nx*wmax/2,uy*rmax+ny*wmax/2);g.lineTo(ux*0.03+nx*0.008,uy*0.03+ny*0.008);
+      g.lineTo(ux*0.03-nx*0.008,uy*0.03-ny*0.008);g.lineTo(ux*rmax-nx*wmax/2,uy*rmax-ny*wmax/2);g.lineTo(ux*0.47-nx*wt/2,uy*0.47-ny*wt/2);g.closePath()})};
+  sword(120,0.62,0.05,0.34,'blue');
+  leaf(-60*D2R,0.12,0.016,0.0,0.0,'rose2');
+  F('blue',()=>quad(g,0,0,Math.cos(30*D2R)*0.47,Math.sin(30*D2R)*0.47,0.013,0.013));
+  leaf(30*D2R,0.38,0.034,0.0,0.0,'blue');
+  leaf(210*D2R,0.2,0.05,0.0,0.0,'blue');
+  F('rose2',()=>quad(g,0,0,0,0.47,0.0065,0.0065));
+  F('blue',()=>circ(g,0,0,0.028));F('rose',()=>circ(g,0,0,0.011));
+}
+function paintBack(){
+  const c=mk(BW,BW),h=mk(BW,BW),gc=c.getContext('2d'),gh=h.getContext('2d');
+  gh.fillStyle='#000';gh.fillRect(0,0,BW,BW);
+  for(const g of [gc,gh])g.setTransform(BS,0,0,-BS,BW/2,BW/2);
+  drawBack(gc,false);drawBack(gh,true);
+  const id=gh.getImageData(0,0,BW,BW),d=id.data,n=BW*BW,src=new Float32Array(n);
+  for(let i=0;i<n;i++)src[i]=d[i*4]/255;
+  const b=blur(src,BW,BW,2,2);
+  for(let i=0;i<n;i++){d[i*4]=clamp(b[i]*255,0,255);d[i*4+3]=255}
+  gh.putImageData(id,0,0);
+  return {c,h};
+}
+
+/* ================= 纹理：陨石碎片 ================= */
+function paintPebble(){
+  const R=rng(2000118),nz=noise2(7),nz2=noise2(19);
+  // 轮廓：不规则、易碎的边
+  let pts=[];const N=11,rot=0.22;
+  for(let i=0;i<N;i++){const a=i/N*TAU+(R()-.5)*0.25,j=0.84+R()*0.3;pts.push([Math.cos(a)*0.268*j,Math.sin(a)*0.198*j])}
+  pts=pts.map(([x,y])=>[x*Math.cos(rot)-y*Math.sin(rot)+0.008,x*Math.sin(rot)+y*Math.cos(rot)-0.004]);
+  let amp=0.024;
+  for(let lv=0;lv<4;lv++){const np=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];
+      const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,o=(R()-.5)*amp*(l/0.06);
+      np.push(a,[mx-dy/l*o,my+dx/l*o])}pts=np;amp*=0.55}
+  const m=mk(PW,PW),gm=m.getContext('2d');gm.setTransform(PS,0,0,-PS,PW/2,PW/2);
+  gm.fillStyle='#fff';gm.beginPath();pts.forEach((p,i)=>i?gm.lineTo(p[0],p[1]):gm.moveTo(p[0],p[1]));gm.closePath();gm.fill();
+  const md=gm.getImageData(0,0,PW,PW).data,n=PW*PW,cov=new Float32Array(n);
+  for(let i=0;i<n;i++)cov[i]=md[i*4]/255;
+  const dome=blur(cov,PW,PW,28,3);
+  // 断口：一组随机倾斜的小平面（Voronoi），让它像真正掰开的石头
+  const seeds=[];for(let k=0;k<34;k++){const a=R()*TAU,r=Math.sqrt(R())*0.27;seeds.push([PW/2+Math.cos(a)*r*PS,PW/2-Math.sin(a)*r*PS*0.8,(R()-.5)*0.0016,(R()-.5)*0.0016,(R()-.5)*0.10])}
+  const col=new ImageData(PW,PW),hh=new ImageData(PW,PW),cd=col.data,hd=hh.data;
+  for(let y=0;y<PW;y++)for(let x=0;x<PW;x++){
+    const i=y*PW+x,u=x/PW,v=y/PW,cv=cov[i];
+    if(cv<0.002){cd[i*4+3]=0;hd[i*4+3]=255;continue}
+    const big=fbm(nz,u*7,v*7,4),fine=nz2(u*90,v*90),mid=nz2(u*34+3,v*34+7);
+    let b1=1e9,b2=1e9,sI=0;for(let k=0;k<seeds.length;k++){const sd=seeds[k],dd=(x-sd[0])*(x-sd[0])+(y-sd[1])*(y-sd[1]);if(dd<b1){b2=b1;b1=dd;sI=k}else if(dd<b2)b2=dd}
+    const sd=seeds[sI],facet=(x-sd[0])*sd[2]+(y-sd[1])*sd[3]+sd[4];
+    const gran=nz2(u*160,v*160);
+    let hgt=Math.pow(clamp(dome[i]*1.9,0,1),0.5)*0.64+big*0.16+facet*0.7*clamp(dome[i]*2.2,0,1)+mid*0.07+fine*0.05+gran*0.03;
+    const k=0.04+big*0.03+mid*0.026+fine*0.022+gran*0.014;
+    cd[i*4]=clamp((k*1.02)*255,0,255);cd[i*4+1]=clamp(k*0.98*255,0,255);cd[i*4+2]=clamp(k*1.06*255,0,255);
+    cd[i*4+3]=cv*255;
+    hd[i*4]=clamp(hgt*255*cv,0,255);hd[i*4+1]=0;hd[i*4+2]=0;hd[i*4+3]=255;
+  }
+  const inside=(x,y)=>x>=0&&y>=0&&x<PW&&y<PW&&cov[(y|0)*PW+(x|0)]>0.9;
+  // 浅色小包体
+  for(let k=0;k<150;k++){
+    const x=R()*PW,y=R()*PW;if(!inside(x,y))continue;
+    const big=R()<0.06,r=big?3.5+R()*5:0.7+R()*2.0,c0=big?[0.36,0.345,0.32]:[0.46,0.43,0.39],lum=0.5+R()*0.55;
+    for(let dy=-r-1;dy<=r+1;dy++)for(let dx=-r-1;dx<=r+1;dx++){
+      const xx=(x+dx)|0,yy=(y+dy)|0;if(xx<0||yy<0||xx>=PW||yy>=PW)continue;
+      const rr=Math.hypot(dx,dy)/(r*(0.8+0.4*nz(xx*0.3,yy*0.3)));if(rr>1)continue;
+      const i=(yy*PW+xx)*4,a=smooth(1,0.6,rr)*0.85;
+      cd[i]=lerp(cd[i],c0[0]*lum*255,a);cd[i+1]=lerp(cd[i+1],c0[1]*lum*255,a);cd[i+2]=lerp(cd[i+2],c0[2]*lum*255,a);
+      hd[i]=clamp(hd[i]+a*6,0,255);
+    }
+  }
+  // 微光点（磁铁矿/硫化物一样的小镜面），G=掩码，B=相位
+  for(let k=0;k<160;k++){const x=R()*PW|0,y=R()*PW|0;if(!inside(x,y))continue;const ph=R()*255;
+    for(const [dx,dy,a] of [[0,0,255],[1,0,120],[0,1,120],[-1,0,90],[0,-1,90]]){const i=((y+dy)*PW+x+dx)*4;hd[i+1]=Math.max(hd[i+1],a);hd[i+2]=ph}}
+  const c=mk(PW,PW),h=mk(PW,PW);c.getContext('2d').putImageData(col,0,0);h.getContext('2d').putImageData(hh,0,0);
+  return {c,h};
+}
+
+/* ================= 背景：深紫丝绒上的一张星图 ================= */
+function paintBg(w,h,ax,ay,unit){
+  const c=mk(w,h),g=c.getContext('2d'),R=rng(311);
+  const gr=g.createRadialGradient(ax,ay-unit*0.2,unit*0.2,ax,ay,Math.max(w,h)*0.95);
+  gr.addColorStop(0,'#2a1d5a');gr.addColorStop(0.35,'#1d1243');gr.addColorStop(0.75,'#140c30');gr.addColorStop(1,'#0c0720');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+  // 丝绒的细微起伏
+  const lw=Math.ceil(w/4),lh=Math.ceil(h/4),lc=mk(lw,lh),lg=lc.getContext('2d'),id=lg.createImageData(lw,lh),nz=noise2(5);
+  for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const v=fbm(nz,x/38,y/38,4),i=(y*lw+x)*4;id.data[i]=id.data[i+1]=id.data[i+2]=v*255;id.data[i+3]=255}
+  lg.putImageData(id,0,0);g.globalAlpha=0.10;g.globalCompositeOperation='soft-light';g.drawImage(lc,0,0,w,h);
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  // 星图坐标线（印在纸上的那种，很淡）
+  const px=w*0.9,py=-h*0.15,base=Math.max(w,h);
+  g.strokeStyle='rgba(255,242,201,0.055)';g.lineWidth=Math.max(1,unit*0.006);
+  for(let i=1;i<9;i++){g.beginPath();g.arc(px,py,base*0.16*i,0,TAU);g.stroke()}
+  g.setLineDash([unit*0.02,unit*0.03]);
+  for(let i=0;i<24;i++){const a=i/24*TAU;g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(a)*base*2,py+Math.sin(a)*base*2);g.stroke()}
+  g.setLineDash([]);
+  // 星
+  const ns=Math.round(w*h/2600);
+  for(let i=0;i<ns;i++){const x=R()*w,y=R()*h,m=Math.pow(R(),3),r=(0.35+m*1.25)*unit*0.0085;
+    g.fillStyle=`rgba(255,242,201,${0.10+m*0.42})`;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+  // 几条淡淡的星座连线
+  g.strokeStyle='rgba(255,242,201,0.07)';g.lineWidth=Math.max(1,unit*0.005);
+  for(let k=0;k<5;k++){let x=R()*w,y=R()*h;g.beginPath();g.moveTo(x,y);
+    for(let j=0;j<4;j++){x+=(R()-.5)*unit*1.1;y+=(R()-.5)*unit*1.1;g.lineTo(x,y)}g.stroke()}
+  // 暗角
+  const vg=g.createRadialGradient(ax,ay,base*0.25,ax,ay,base*0.85);
+  vg.addColorStop(0,'rgba(6,3,14,0)');vg.addColorStop(1,'rgba(6,3,14,0.55)');g.fillStyle=vg;g.fillRect(0,0,w,h);
+  return c;
+}
+
+/* ================= WebGL ================= */
+const VS=`attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}`;
+const FSRC=`
+precision highp float;
+uniform vec2 uRes,uC;uniform float uF;uniform vec3 uG;uniform mat3 uM;uniform vec3 uLight;uniform float uLk;
+uniform float uBgZ,uTime,uE,uTw;uniform vec4 uOff,uBox,uLod;
+uniform sampler2D tBg,tFC,tFH,tBC,tBH,tPC,tPH;
+const float RR=0.46,RH=0.23,ZB=-0.045;
+const float RS=(RR*RR+RH*RH)/(2.0*RH);
+const float ZC=ZB+RH-RS;
+const float FZ0=0.042,FZ1=-0.042,PZ=0.075,PT=0.06,BZ0=-0.047,BZ1=-0.07;
+vec2 fUV(vec2 p){return vec2((p.x+1.3)/2.6,(p.y+2.6)/5.2);}
+vec2 bUV(vec2 p){return p/1.28+0.5;}
+vec2 pUV(vec2 p){return p/0.68+0.5;}
+vec3 Wp(vec3 p){return uM*p+uG;}
+vec3 Wd(vec3 d){return uM*d;}
+vec3 Lp(vec3 p){return (p-uG)*uM;}
+vec3 Ld(vec3 d){return d*uM;}
+float inb(vec2 uv){return step(0.0,uv.x)*step(uv.x,1.0)*step(0.0,uv.y)*step(uv.y,1.0);}
+vec3 env(vec3 r){
+  float y=r.y;
+  vec3 c=mix(vec3(0.03,0.018,0.07),vec3(0.17,0.13,0.27),smoothstep(-0.4,0.9,y));
+  c+=vec3(0.62,0.47,0.33)*exp(-(y-0.08)*(y-0.08)*25.0)*0.30;
+  c+=vec3(0.86,0.82,0.95)*pow(max(r.z,0.0),4.0)*0.24;
+  c+=vec3(0.95,0.93,1.0)*smoothstep(0.72,0.98,y)*smoothstep(-0.6,0.2,r.z)*0.30;
+  return c;
+}
+vec3 lightAt(vec3 pw,out vec3 L){vec3 v=uLight-pw;float d2=dot(v,v);L=v*inversesqrt(d2);return vec3(1.0,0.95,0.86)*uLk*(30.0/(10.0+d2));}
+vec3 shade(vec3 alb,float metal,vec3 n,vec3 pw,vec3 dW,float sh){
+  vec3 L;vec3 lc=lightAt(pw,L)*sh;vec3 V=-dW;vec3 H=normalize(L+V);
+  float ndl=max(dot(n,L),0.0),ndh=max(dot(n,H),0.0),ndv=max(dot(n,V),0.0);
+  vec3 R=reflect(dW,n);float fr=pow(1.0-ndv,5.0);
+  vec3 cm=alb*env(R)*1.55+alb*0.05+alb*ndl*0.28*lc+mix(alb,vec3(1.0),0.35)*(pow(ndh,46.0)*0.85+pow(ndh,650.0)*3.2)*lc;
+  vec3 ce=alb*(0.20+0.85*ndl*lc)+env(R)*(0.05+0.7*fr)+(pow(ndh,140.0)*0.7+pow(ndh,1800.0)*2.4)*lc;
+  return mix(ce,cm,metal);
+}
+float shadowF(vec3 pw){ // 从某点看向光源：外框投下的软影
+  vec3 L=normalize(uLight-pw);vec3 o=Lp(pw),d=Ld(L);
+  if(abs(d.z)<1e-3)return 1.0;
+  float t=(uOff.x-o.z)/d.z;if(t<0.0)return 1.0;
+  vec2 uv=fUV((o+d*t).xy);
+  return 1.0-0.75*texture2DLodEXT(tFC,uv,uLod.x+2.2).a*inb(uv);
+}
+vec4 frameL(vec3 o,vec3 d,vec3 dW,out float tHit){
+  vec4 acc=vec4(0.0);tHit=1e9;
+  if(d.z>-1e-3)return acc;
+  // 侧壁需要多少层切片：按这一像素里厚度投影的长度来定，避免台阶纹
+  float ns=clamp(ceil((FZ0-FZ1)*length(d.xy)/(-d.z)*uF/12.0/0.9)+1.0,2.0,22.0);
+  vec2 wallN=-normalize(d.xy+vec2(1e-5));
+  for(int i=0;i<22;i++){
+    if(float(i)>=ns)break;
+    float z=mix(FZ0,FZ1,float(i)/(ns-1.0))+uOff.x;
+    float t=(z-o.z)/d.z;vec3 p=o+d*t;vec2 uv=fUV(p.xy);
+    vec4 cs=texture2DLodEXT(tFC,uv,uLod.x);
+    float a=(i==0?smoothstep(0.28,0.72,cs.a):smoothstep(0.44,0.56,cs.a))*inb(uv)*step(0.0,t);
+    a*=1.0-uE*smoothstep(1.44,1.5,p.y);   // 拆开时把链子收起来
+    vec4 hs=texture2DLodEXT(tFH,uv,uLod.x);
+    a*=1.0-uE*step(0.5,hs.b);              // 露在外面的指针尖属于背板那一层，拆开时收起
+    if(a>0.002&&acc.a<0.995){
+      vec2 e=vec2(1.6/1024.0,1.6/2048.0);
+      float hx=texture2DLodEXT(tFH,uv+vec2(e.x,0.0),uLod.x).r-texture2DLodEXT(tFH,uv-vec2(e.x,0.0),uLod.x).r;
+      float hy=texture2DLodEXT(tFH,uv+vec2(0.0,e.y),uLod.x).r-texture2DLodEXT(tFH,uv-vec2(0.0,e.y),uLod.x).r;
+      vec3 pw=Wp(p);vec3 c;
+      if(i==0){
+        vec3 n=normalize(vec3(-hx*2.4,-hy*2.4,1.0));
+        c=shade(cs.rgb,hs.g,Wd(n),pw,dW,1.0);
+        if(acc.a<0.01)tHit=t;
+      }else{
+        float zf=float(i)/(ns-1.0);
+        vec3 n=normalize(vec3(wallN,0.35-0.5*zf));
+        c=shade(cs.rgb*0.66,hs.g,Wd(n),pw,dW,1.0)*(0.92-0.3*zf);
+      }
+      acc.rgb+=(1.0-acc.a)*a*c;acc.a+=(1.0-acc.a)*a;
+    }
+  }
+  return acc;
+}
+vec4 pebL(vec3 o,vec3 d,float tmax,vec3 dOff){ // o,d：碎片局部坐标
+  if(d.z>-1e-3)return vec4(0.0);
+  float zt=PZ+PT,zb=PZ-PT;
+  float t0=max((zt-o.z)/d.z,0.0),t1=min((zb-o.z)/d.z,tmax);
+  if(t1<=t0)return vec4(0.0);
+  vec3 pm=o+d*(0.5*(t0+t1));if(length(pm.xy)>0.40)return vec4(0.0);
+  float dt=(t1-t0)/16.0,t=t0,hit=-1.0;
+  for(int i=0;i<16;i++){
+    vec3 p=o+d*t;vec2 uv=pUV(p.xy);
+    float cv=texture2DLodEXT(tPC,uv,uLod.z).a;float hz=zb+2.0*PT*texture2DLodEXT(tPH,uv,uLod.z).r;
+    if(hit<0.0&&cv>0.32&&p.z<=hz)hit=t;
+    t+=dt;
+  }
+  if(hit<0.0)return vec4(0.0);
+  float ta=max(hit-dt,t0),tb=hit;
+  for(int k=0;k<5;k++){float tm=0.5*(ta+tb);vec3 p=o+d*tm;vec2 uv=pUV(p.xy);
+    float cv=texture2DLodEXT(tPC,uv,uLod.z).a;float hz=zb+2.0*PT*texture2DLodEXT(tPH,uv,uLod.z).r;
+    if(cv>0.32&&p.z<=hz)tb=tm;else ta=tm;}
+  vec3 p=o+d*tb;vec2 uv=pUV(p.xy);
+  vec4 cs=texture2DLodEXT(tPC,uv,uLod.z);vec4 hs=texture2DLodEXT(tPH,uv,uLod.z);
+  float e=1.5/1024.0;
+  float hx=texture2DLodEXT(tPH,uv+vec2(e,0.0),uLod.z).r-texture2DLodEXT(tPH,uv-vec2(e,0.0),uLod.z).r;
+  float hy=texture2DLodEXT(tPH,uv+vec2(0.0,e),uLod.z).r-texture2DLodEXT(tPH,uv-vec2(0.0,e),uLod.z).r;
+  float k=(2.0*PT)/(2.0*e*0.68);
+  vec3 n=normalize(vec3(-hx*k,-hy*k,1.0));
+  vec3 pw=Wp(p+dOff);vec3 nW=Wd(n);vec3 dW=Wd(d);
+  vec3 L;vec3 lc=lightAt(pw,L);vec3 V=-dW;vec3 H=normalize(L+V);
+  float ndl=max(dot(nW,L),0.0),ndh=max(dot(nW,H),0.0);
+  vec3 c=cs.rgb*(0.22+1.7*ndl*lc)+cs.rgb*env(reflect(dW,nW))*0.8+vec3(0.9,0.88,0.95)*pow(ndh,22.0)*0.07*lc;
+  c+=vec3(0.55,0.5,0.7)*pow(1.0-max(dot(nW,V),0.0),3.0)*0.035;
+  // 极细的微光：只有光扫到合适角度、并且碰巧"那一下"才闪
+  float tw=mix(1.0,smoothstep(0.86,1.0,sin(uTime*1.7+hs.b*40.0)),uTw);
+  c+=vec3(1.0,0.96,0.88)*hs.g*pow(ndh,60.0)*1.6*tw*lc;
+  float a=smoothstep(0.32,0.6,cs.a);
+  return vec4(c*a,a);
+}
+vec4 backL(vec3 o,vec3 d,vec3 dW,vec3 dOff){ // 背板局部坐标
+  vec4 acc=vec4(0.0);
+  if(d.z>-1e-3)return acc;
+  for(int i=0;i<3;i++){
+    float z=mix(BZ0,BZ1,float(i)/2.0);float t=(z-o.z)/d.z;vec3 p=o+d*t;
+    if(length(p.xy)>0.6||t<0.0)continue;
+    vec2 uv=bUV(p.xy);vec4 cs=texture2DLodEXT(tBC,uv,uLod.y);
+    float a=smoothstep(0.28,0.72,cs.a);
+    if(a>0.002&&acc.a<0.995){
+      vec2 e=vec2(1.6/1024.0);vec4 hs=texture2DLodEXT(tBH,uv,uLod.y);
+      float hx=texture2DLodEXT(tBH,uv+vec2(e.x,0.0),uLod.y).r-texture2DLodEXT(tBH,uv-vec2(e.x,0.0),uLod.y).r;
+      float hy=texture2DLodEXT(tBH,uv+vec2(0.0,e.y),uLod.y).r-texture2DLodEXT(tBH,uv-vec2(0.0,e.y),uLod.y).r;
+      vec3 pw=Wp(p+dOff);
+      // 碎片投在背板上的影子 + 外框的影子
+      vec3 L=normalize(uLight-pw);vec3 ol=p+dOff-vec3(0.0,0.0,uOff.z);vec3 dl=Ld(L);
+      float tp=(PZ-ol.z)/dl.z;vec2 pu=pUV((ol+dl*tp).xy);
+      float sh=(1.0-0.72*texture2DLodEXT(tPC,pu,uLod.z+3.0).a*inb(pu)*step(0.0,tp))*shadowF(pw);
+      vec3 c;
+      if(i==0){vec3 n=normalize(vec3(-hx*2.2,-hy*2.2,1.0));c=shade(cs.rgb,hs.g,Wd(n),pw,dW,sh);}
+      else{vec3 n=normalize(vec3(-vec2(hx,hy)*6.0+vec2(1e-4),0.22));c=shade(cs.rgb*0.6,hs.g,Wd(n),pw,dW,sh)*0.8;}
+      acc.rgb+=(1.0-acc.a)*a*c;acc.a+=(1.0-acc.a)*a;
+    }
+  }
+  return acc;
+}
+vec3 bgAt(vec3 pw){
+  vec2 sp=uC+pw.xy/(-pw.z)*uF;vec2 uv=sp/uRes;
+  vec3 base=texture2D(tBg,clamp(uv,0.0,1.0)).rgb;
+  vec3 Lv=uLight-pw;float d2=dot(Lv,Lv);vec3 sd=Lv*inversesqrt(d2);
+  float direct=max(sd.z,0.0)*(30.0/(10.0+d2));
+  vec3 o=Lp(pw),d=Ld(sd);
+  float vis=1.0;vec3 lens=vec3(1.0);
+  if(abs(d.z)>1e-3){
+    float t=(uOff.x-o.z)/d.z;vec2 u=fUV((o+d*t).xy);
+    vis*=1.0-0.78*texture2DLodEXT(tFC,u,uLod.x+3.4).a*inb(u)*(1.0-uE*step(1.46,(o+d*t).y));
+    t=(BZ0+uOff.w-o.z)/d.z;vec3 pb=o+d*t;float rb=length(pb.xy);
+    float under=(1.0-smoothstep(RR-0.03,RR,rb))*(1.0-uE);
+    vis*=1.0-0.82*texture2DLodEXT(tBC,bUV(pb.xy),uLod.y+3.0).a*step(rb,0.64)*(1.0-under);
+    t=(PZ+uOff.z-o.z)/d.z;vec3 pp=o+d*t;
+    vis*=1.0-0.8*texture2DLodEXT(tPC,pUV(pp.xy),uLod.z+3.5).a*step(length(pp.xy),0.36)*uE;
+    // 树脂像一枚透镜，把光聚成一小块焦散
+    t=(ZB+uOff.y-o.z)/d.z;vec3 X=o+d*t;float rs=length(X.xy);
+    vec3 Xw=Wp(X);float dL=length(uLight-Xw),dB=length(Xw-pw);
+    float m=(dL+dB)/dL;
+    vec3 fl=vec3(RS/0.496,RS/0.50,RS/0.505);
+    vec3 k=max(m-dB/fl,vec3(0.06));
+    vec3 rt=rs*m/k;
+    vec3 inL=1.0-smoothstep(vec3(RR-0.045),vec3(RR+0.005),rt);
+    vec3 gain=min((m/k)*(m/k),vec3(8.0));
+    vec2 Xp=X.xy*(rt.g/max(rs,1e-4));
+    float tb=1.0-0.72*texture2DLodEXT(tBC,bUV(Xp),uLod.y+3.3).a*(1.0-uE)*step(length(Xp),0.62);
+    float tp=1.0-texture2DLodEXT(tPC,pUV(Xp),uLod.z+2.5).a*(1.0-uE)*step(length(Xp),0.34);
+    float inGeo=1.0-smoothstep(RR-0.035,RR+0.005,rs);
+    lens=mix(vec3(1.0),inL*gain*tb*tp,inGeo);
+  }
+  vec3 lit=base*(0.60+0.95*direct*vis*min(lens,vec3(1.0)))+vec3(1.0,0.87,0.68)*0.24*max(lens-1.0,0.0)*direct*vis;
+  return lit;
+}
+vec3 bgAlong(vec3 ow,vec3 dw){float t=(uBgZ-ow.z)/dw.z;return bgAt(ow+dw*t);}
+void main(){
+  vec2 fc=gl_FragCoord.xy;
+  vec3 dW=normalize(vec3((fc-uC)/uF,-1.0));
+  vec3 bgc=bgAlong(vec3(0.0),dW);
+  if(fc.x<uBox.x||fc.y<uBox.y||fc.x>uBox.z||fc.y>uBox.w){gl_FragColor=vec4(bgc,1.0);return;}
+  vec3 o=Lp(vec3(0.0));vec3 d=Ld(dW);
+  float tF;vec4 fr=frameL(o,d,dW,tF);
+  vec3 oR=o-vec3(0.0,0.0,uOff.y);
+  vec3 oc=oR-vec3(0.0,0.0,ZC);float b=dot(oc,d),c=dot(oc,oc)-RS*RS,h=b*b-c;
+  bool hitR=false;float tR=1e9;vec3 pR=vec3(0.0);
+  if(h>0.0){tR=-b-sqrt(h);pR=oR+d*tR;hitR=tR>0.0&&pR.z>ZB;}
+  vec3 rest;
+  if(hitR){
+    vec3 n=normalize(pR-vec3(0.0,0.0,ZC));vec3 nW=Wd(n);
+    float ci=clamp(dot(-d,n),0.0,1.0);float Fr=0.04+0.96*pow(1.0-ci,5.0);
+    vec3 rd=refract(d,n,1.0/1.5);
+    float tb=(ZB-pR.z)/min(rd.z,-1e-3);
+    vec3 pp=pR+vec3(0.0,0.0,uOff.y-uOff.z);
+    vec4 pb=pebL(pp,rd,tb,vec3(0.0,0.0,uOff.z));
+    vec3 pe=pR+rd*tb+vec3(0.0,0.0,uOff.y);   // 外框局部坐标
+    vec3 ed=refract(rd,vec3(0.0,0.0,1.0),1.5);if(dot(ed,ed)<0.01)ed=rd;
+    vec3 edW=Wd(ed);
+    vec4 pb2=pebL(pe-vec3(0.0,0.0,uOff.z),ed,1e4,vec3(0.0,0.0,uOff.z));
+    vec4 bk=backL(pe-vec3(0.0,0.0,uOff.w),ed,edW,vec3(0.0,0.0,uOff.w));
+    vec3 bgr=bgAlong(Wp(pe),edW);
+    vec3 thru=pb.rgb+(1.0-pb.a)*(pb2.rgb+(1.0-pb2.a)*(bk.rgb+(1.0-bk.a)*bgr));
+    thru*=vec3(1.0,0.988,0.965);
+    // 树脂边缘映出金色镶口（内部反射）
+    float rx=length(pR.xy)/RR;
+    vec3 R=reflect(d,n);vec3 RW=Wd(R);
+    vec3 gold=vec3(0.86,0.70,0.45);
+    thru=mix(thru,gold*(env(-RW)*1.6+0.06),smoothstep(0.80,0.985,rx)*0.5*(1.0-uE));
+    vec3 pw=Wp(pR+vec3(0.0,0.0,uOff.y));vec3 L;vec3 lc=lightAt(pw,L);
+    float rl=max(dot(RW,L),0.0);
+    // 灯的倒影：一块柔边的"窗"，外加一粒很亮的芯
+    vec3 cz=cross(L,vec3(0.0,0.0,1.0));vec3 ax1=dot(cz,cz)>1e-6?normalize(cz):vec3(1.0,0.0,0.0);vec3 ay1=cross(ax1,L);
+    vec2 q=vec2(dot(RW,ax1),dot(RW,ay1))/max(rl,0.2);
+    float se=pow(pow(abs(q.x)/0.26,4.0)+pow(abs(q.y)/0.17,4.0),0.25);float win=(1.0-smoothstep(0.62,1.0,se))*step(0.0,rl);
+    vec3 spec=vec3(1.0,0.97,0.92)*(pow(rl,1800.0)*6.0+win*0.22+pow(rl,40.0)*0.18+pow(rl,8.0)*0.035)*lc;
+    // 内部第二道反射：在对侧更柔的一点光
+    vec3 n2=normalize(vec3(-n.xy,n.z));float rl2=max(dot(Wd(reflect(d,n2)),L),0.0);
+    spec+=vec3(1.0,0.93,0.82)*(pow(rl2,220.0)*0.40+pow(rl2,30.0)*0.05)*lc;
+    // 树脂里光的聚集：一团很淡的暖光落在背光的一侧
+    vec3 Ll=Ld(L);vec2 cc=-Ll.xy*0.16;
+    thru+=vec3(1.0,0.9,0.72)*0.06*exp(-dot(pR.xy-cc,pR.xy-cc)/0.03)*lc;
+    // 越靠边，穿过的树脂越厚、越斜：略暗，像真正的透镜边
+    thru*=1.0-0.28*smoothstep(0.62,1.0,rx);
+    rest=thru*(1.0-Fr)+env(RW)*(Fr*1.25+0.025)+spec;
+    // 边缘的菲涅尔亮线 + 一圈极细的内反射亮边
+    rest+=vec3(0.80,0.82,1.0)*smoothstep(0.88,0.995,rx)*0.10;
+    rest+=vec3(1.0,0.95,0.85)*exp(-(rx-0.955)*(rx-0.955)*1600.0)*0.10*(0.5+0.5*dot(pR.xy,Ll.xy)/max(length(pR.xy)*length(Ll.xy),1e-3));
+  }else{
+    vec4 pb=pebL(o-vec3(0.0,0.0,uOff.z),d,1e4,vec3(0.0,0.0,uOff.z));
+    vec4 bk=backL(o-vec3(0.0,0.0,uOff.w),d,dW,vec3(0.0,0.0,uOff.w));
+    rest=pb.rgb+(1.0-pb.a)*(bk.rgb+(1.0-bk.a)*bgc);
+  }
+  vec3 col=(hitR&&tR<tF)?rest:fr.rgb+(1.0-fr.a)*rest;
+  // 轻微色调映射
+  col=col/(1.0+max(col-1.0,0.0)*0.5);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+/* ================= 状态 ================= */
+const gl_c=$('#gl'),fb_c=$('#fb');
+let gl=null,prog=null,U={},tex={},hasLod=false;
+let W=0,H=0,dpr=1,mobile=false,stageW=0,stageH=0;
+let unit=100,ax=0,ay=0;          // 吊坠中心（CSS px）与 1 单位的像素
+const LC=12;                      // 相机到吊坠的距离（世界单位）
+const S={rx:0,ry:0,vx:0,vy:0,dragX:0,dragY:0,e:0,eT:0,z:0,zT:0,mode:'idle',t:0,
+  lightX:0,lightY:0,ptrX:null,ptrY:null,ptrT:-99,lx:0,ly:0};
+let FR=null,BK=null,PB=null;
+
+function layout(){
+  W=innerWidth;H=innerHeight;
+  mobile=(W<=760)||(W/H<=1);
+  const root=document.documentElement.style;
+  if(!mobile){
+    const pw=clamp(Math.round(W*0.31),320,420);root.setProperty('--pw',pw+'px');
+    stageW=W-pw;stageH=H;root.setProperty('--sw',stageW+'px');root.setProperty('--bh','0px');
+    unit=Math.min((H-64)/4.05,stageW/3.0);
+    ax=stageW/2;ay=H/2+8-0.51*unit;
+  }else{
+    const bh=clamp(Math.round(H*0.36),236,268);root.setProperty('--bh',bh+'px');root.setProperty('--sw',W+'px');
+    stageW=W;stageH=H-bh;
+    unit=Math.min((stageH-26)/3.98,W/3.05);
+    ax=W/2;ay=stageH/2+6-0.51*unit;
+  }
+}
+
+/* ---- 矩阵与投影（JS 端与着色器一致） ---- */
+function rotM(rx,ry,rz){ // M = Ry * Rx * Rz（列主序）
+  const cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
+  // Rx*Rz
+  const a=[cz,sz,0, -sz,0,0, 0,0,1]; // placeholder（下面直接算）
+  const Rz=[[cz,-sz,0],[sz,cz,0],[0,0,1]],Rx=[[1,0,0],[0,cx,-sx],[0,sx,cx]],Ry=[[cy,0,sy],[0,1,0],[-sy,0,cy]];
+  const mul=(A,B)=>A.map((r,i)=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+  return mul(Ry,mul(Rx,Rz));
+}
+let CAM={F:1,cx:0,cy:0,G:[0,0,-LC],M:rotM(0,0,0),off:[0,0,0,0]};
+function project(p){ // 局部坐标 → CSS 像素
+  const M=CAM.M,G=CAM.G;
+  const x=M[0][0]*p[0]+M[0][1]*p[1]+M[0][2]*p[2]+G[0],y=M[1][0]*p[0]+M[1][1]*p[1]+M[1][2]*p[2]+G[1],z=M[2][0]*p[0]+M[2][1]*p[1]+M[2][2]*p[2]+G[2];
+  return [CAM.cx+x/(-z)*CAM.F,CAM.cy-y/(-z)*CAM.F];
+}
+
+/* ---- 每帧：根据交互状态算出相机/吊坠姿态 ---- */
+function computeCam(){
+  const e=S.e,z=S.z;
+  const ee=ease(clamp(e,0,1)),ze=ease(clamp(z,0,1));
+  // 拆解：沿竖直方向分层，并向前倾，像设计图里的爆炸图
+  const tilt=-61*D2R*ee;
+  const sway=RM?0:Math.sin(S.t*0.55)*0.018*(1-ee)*(1-ze);
+  let rx=S.rx*(1-ze)+tilt*(1-ze),ry=(S.ry+sway+0.20*ee)*(1-ze),rz=0;
+  const stag=(a,b)=>ease(smooth(a,b,e));
+  const off=[1.74*stag(0,0.75),0.24*stag(0.12,0.85),-0.60*stag(0.2,0.92),-1.42*stag(0.28,1.0)];
+  const centerZ=(off[0]+off[3])*0.5*ee*0.0;
+  // 相机缩放：拆开时略退后，放大时推进到碎片
+  const shrink=1-0.17*ee;
+  const zoomMul=1+6.2*ze*ze;
+  const F=unit*LC*shrink*zoomMul;
+  let axx=ax,ayy=ay;
+  if(ee>0){axx=lerp(ax,mobile?W*0.33:ax-unit*0.35,ee);ayy=lerp(ay,mobile?stageH*0.52:H*0.5,ee)}
+  const cx=W/2,cy=H/2;
+  // 放大时：让碎片中心落在舞台中央
+  const tx=lerp(axx,stageW/2,ze),ty=lerp(ayy,(mobile?stageH:H)/2,ze);
+  // 吊坠中心世界坐标：使(0,0,0)投到 (axx,ayy)，放大时使碎片中心投到 (tx,ty)
+  const M=rotM(rx,ry,rz);
+  const pc=[0,0,PZc];
+  const mp=[M[0][2]*pc[2]*ze,M[1][2]*pc[2]*ze,M[2][2]*pc[2]*ze];
+  const G=[(tx-cx)/F*LC-mp[0],-(ty-cy)/F*LC-mp[1],-LC];
+  CAM={F,cx,cy,G,M,off,ee,ze};
+}
+const PZc=0.075;
+
+function lightWorld(px,py){ // 一盏灯：在吊坠前上方 4.2 单位处，方向跟着指针
+  const u=CAM.F/LC,c=project([0,0,0]);
+  const v=[(px-c[0])/u,-(py-c[1])/u,1.5],l=Math.hypot(v[0],v[1],v[2]);
+  return [CAM.G[0]+v[0]/l*4.2,CAM.G[1]+v[1]/l*4.2,CAM.G[2]+v[2]/l*4.2];
+}
+
+/* ---- WebGL 初始化 ---- */
+function initGL(){
+  try{
+    gl=gl_c.getContext('webgl',{antialias:false,alpha:false,premultipliedAlpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+    if(!gl)return false;
+    hasLod=!!gl.getExtension('EXT_shader_texture_lod');
+    const head=hasLod?'#extension GL_EXT_shader_texture_lod : enable\n':'#define texture2DLodEXT(s,u,l) texture2D(s,u,l)\n';
+    const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(s);gl.deleteShader(s);throw new Error(log)}return s};
+    prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,head+FSRC));
+    gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    for(const n of ['uRes','uC','uF','uG','uM','uLight','uLk','uBgZ','uTime','uE','uTw','uOff','uBox','uLod','tBg','tFC','tFH','tBC','tBH','tPC','tPH'])U[n]=gl.getUniformLocation(prog,n);
+    const mkTex=(unitI,src,mip)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unitI);gl.bindTexture(gl.TEXTURE_2D,t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      if(mip){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}
+      else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      return t};
+    tex.FC=mkTex(1,FR.c,true);tex.FH=mkTex(2,FR.h,true);tex.BC=mkTex(3,BK.c,true);tex.BH=mkTex(4,BK.h,true);
+    tex.PC=mkTex(5,PB.c,true);tex.PH=mkTex(6,PB.h,true);
+    gl.uniform1i(U.tBg,0);gl.uniform1i(U.tFC,1);gl.uniform1i(U.tFH,2);gl.uniform1i(U.tBC,3);gl.uniform1i(U.tBH,4);gl.uniform1i(U.tPC,5);gl.uniform1i(U.tPH,6);
+    gl_c.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;useFallback()},false);
+    return true;
+  }catch(err){gl=null;return false}
+}
+let bgTex=null,bgCanvas=null,glDpr=1,dprScale=1,slowN=0,ema=16;
+function resize(){
+  layout();
+  dpr=window.devicePixelRatio||1;
+  glDpr=Math.min(dpr,mobile?1.6:1.5)*dprScale;
+  computeCam();
+  const bs=Math.min(dpr,1.5);
+  bgCanvas=paintBg(Math.round(W*bs),Math.round(H*bs),ax*bs,(ay+unit*0.1)*bs,unit*bs);
+  if(gl){
+    gl_c.width=Math.round(W*glDpr);gl_c.height=Math.round(H*glDpr);
+    gl.viewport(0,0,gl_c.width,gl_c.height);
+    gl.activeTexture(gl.TEXTURE0);
+    if(!bgTex)bgTex=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,bgTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bgCanvas);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  }else{
+    fb_c.width=Math.round(W*bs);fb_c.height=Math.round(H*bs);
+  }
+  microSized=false;
+  need=true;
+}
+
+function render(){
+  if(!FR)return;
+  computeCam();
+  document.body.classList.toggle('zoomed',CAM.ze>0.02);
+  if(!gl){renderFallback();placeLabels();return}
+  const C=CAM,k=glDpr;
+  gl.uniform2f(U.uRes,gl_c.width,gl_c.height);
+  gl.uniform2f(U.uC,C.cx*k,(H-C.cy)*k);
+  gl.uniform1f(U.uF,C.F*k);
+  gl.uniform3f(U.uG,C.G[0],C.G[1],C.G[2]);
+  const M=C.M;gl.uniformMatrix3fv(U.uM,false,new Float32Array([M[0][0],M[1][0],M[2][0],M[0][1],M[1][1],M[2][1],M[0][2],M[1][2],M[2][2]]));
+  const Lw=lightWorld(S.lx,S.ly);gl.uniform3f(U.uLight,Lw[0],Lw[1],Lw[2]);
+  gl.uniform1f(U.uLk,1.0);
+  gl.uniform1f(U.uBgZ,CAM.G[2]-0.95);
+  gl.uniform1f(U.uTime,S.t);gl.uniform1f(U.uE,C.ee);gl.uniform1f(U.uTw,RM?0:1);
+  gl.uniform4f(U.uOff,C.off[0],C.off[1],C.off[2],C.off[3]);
+  // 包围盒
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const [lx,ly] of [[-1.32,2.62],[1.32,2.62],[-1.32,-2.52],[1.32,-2.52],[-1.32,0],[1.32,0]])for(let L=0;L<4;L++)for(const dz of [-0.1,0.25]){
+    const p=project([lx,ly,C.off[L]+dz]);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+  gl.uniform4f(U.uBox,(x0-12)*k,(H-y1-12)*k,(x1+12)*k,(H-y0+12)*k);
+  const pxu=C.F/LC*k;
+  gl.uniform4f(U.uLod,Math.max(0,Math.log2(FS/pxu)),Math.max(0,Math.log2(BS/(pxu*1.2))),Math.max(0,Math.log2(PS/(pxu*1.3))),0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,bgTex);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  placeLabels();
+}
+
+/* ---- 无 WebGL 时的静态画法 ---- */
+function useFallback(){fb_c.style.display='block';gl_c.style.display='none';fb_c.width=Math.round(W*Math.min(dpr,1.5));fb_c.height=Math.round(H*Math.min(dpr,1.5));need=true}
+function renderFallback(){
+  const g=fb_c.getContext('2d'),k=fb_c.width/W,C=CAM;
+  g.setTransform(1,0,0,1,0,0);if(bgCanvas)g.drawImage(bgCanvas,0,0,fb_c.width,fb_c.height);
+  const u=C.F/LC;
+  const put=(img,cx,cy,half,dy)=>{const p=project([0,0,dy]);g.save();g.setTransform(k,0,0,k,0,0);g.translate(p[0],p[1]);
+    const sy=Math.cos(C.M?Math.asin(clamp(-C.M[1][2],-1,1)):0);g.scale(1,Math.abs(sy)||1);g.drawImage(img,-half[0]*u,-half[1]*u,half[0]*2*u,half[1]*2*u);g.restore()};
+  put(BK.c,0,0,[0.64,0.64],C.off[3]-0.05);
+  put(PB.c,0,0,[0.34,0.34],C.off[2]+0.075);
+  g.save();g.setTransform(k,0,0,k,0,0);const p=project([0,0,C.off[1]]);g.translate(p[0],p[1]);g.scale(1,Math.max(0.3,Math.abs(C.M[1][1])));
+  const rg=g.createRadialGradient(-0.2*u,-0.25*u,0.02*u,0,0,0.5*u);rg.addColorStop(0,'rgba(255,255,255,.35)');rg.addColorStop(.4,'rgba(255,255,255,.05)');rg.addColorStop(1,'rgba(220,220,255,.18)');
+  g.fillStyle=rg;g.beginPath();g.arc(0,0,0.46*u,0,TAU);g.fill();g.restore();
+  put(FR.c,0,0,[1.3,2.6],C.off[0]);
+}
+
+/* ================= 拆解标注 ================= */
+const LABS=[
+  {t:'吊坠外框',s:'日、月、表盘与底部的环',p:[0.98,0.2,0]},
+  {t:'光学树脂',s:'把碎片完整包裹',p:[0.46,0,0.02]},
+  {t:'陨石碎片',s:'Tagish Lake',p:[0.21,0.02,0.11]},
+  {t:'背板',s:'镂空齿轮与指针',p:[0.6,0,-0.05]}
+];
+const labWrap=$('#labels'),lsvg=$('#lsvg');
+LABS.forEach((L,i)=>{const d=document.createElement('div');d.className='lab';d.innerHTML=`<span class="n">0${i+1}</span><span class="lt">${L.t}</span><span class="ls">${L.s}</span>`;labWrap.appendChild(d);L.el=d});
+lsvg.innerHTML=LABS.map(()=>'<path/><circle r="2.2"/>').join('');
+function placeLabels(){
+  const on=CAM.ee>0.82&&CAM.ze<0.01;
+  labWrap.classList.toggle('on',on);$('#xcap').classList.toggle('on',on);
+  if(CAM.ee<0.5)return;
+  const paths=lsvg.querySelectorAll('path'),dots=lsvg.querySelectorAll('circle');
+  const lx=mobile?W*0.565:Math.min(stageW-210,ax+unit*1.55);
+  LABS.forEach((L,i)=>{
+    const p=project([L.p[0],L.p[1],L.p[2]+CAM.off[i]]);
+    const y=p[1];const tx=lx;
+    L.el.style.left=(tx+8)+'px';L.el.style.top=y+'px';
+    paths[i].setAttribute('d',`M${p[0].toFixed(1)},${p[1].toFixed(1)} L${(tx-14).toFixed(1)},${y.toFixed(1)} L${tx.toFixed(1)},${y.toFixed(1)}`);
+    dots[i].setAttribute('cx',p[0].toFixed(1));dots[i].setAttribute('cy',p[1].toFixed(1));
+  });
+}
+
+/* ================= 放大镜头：四层 ================= */
+const micro=$('#micro'),mc=$('#mc');
+let microL=[],microSized=false,mLevel=0,mZ=0,mZT=0,mSize=0;
+function lowNoise(res,fn){const c=mk(res,res),g=c.getContext('2d'),id=g.createImageData(res,res);
+  for(let y=0;y<res;y++)for(let x=0;x<res;x++){const v=fn(x/res,y/res),i=(y*res+x)*4;id.data[i]=v[0];id.data[i+1]=v[1];id.data[i+2]=v[2];id.data[i+3]=255}
+  g.putImageData(id,0,0);return c}
+function softEdge(g,M){const r=g.createRadialGradient(M/2,M/2,M*0.44,M/2,M/2,M*0.5);r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(1,'rgba(0,0,0,0)');
+  g.globalCompositeOperation='destination-in';g.fillStyle=r;g.fillRect(0,0,M,M);g.globalCompositeOperation='source-over'}
+function blob(g,x,y,r,R,n){g.beginPath();for(let i=0;i<=n;i++){const a=i/n*TAU,rr=r*(0.72+R()*0.5);i?g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr):g.moveTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath()}
+function paintMicro(level,M){
+  const c=mk(M,M),g=c.getContext('2d'),R=rng(900+level*31),nz=noise2(40+level),s=M/1000;
+  const shade3=(x,y,r,base,hi,lo,n)=>{ // 一颗有体积的小颗粒：左上受光，右下背光
+    g.fillStyle=`rgba(0,0,0,${lo})`;blob(g,x+r*0.28,y+r*0.32,r*1.05,R,n);g.fill();
+    g.fillStyle=base;blob(g,x,y,r,R,n);g.fill();
+    if(hi>0){g.fillStyle=`rgba(255,248,236,${hi})`;blob(g,x-r*0.28,y-r*0.3,r*0.45,R,n);g.fill()}};
+  if(level===0){ // 岩石外观：近黑、疏松、颗粒感，零星浅色包体
+    const base=lowNoise(360,(u,v)=>{const h=fbm(nz,u*9,v*9,5),hx=fbm(nz,u*9+0.012,v*9,5)-h,hy=fbm(nz,u*9,v*9+0.012,5)-h;
+      const sh=clamp(0.5-(hx+hy)*26,0,1),k=0.035+h*0.05+sh*0.075,w=nz(u*3,v*3)*0.012;return [(k+w)*255,(k)*255*0.97,(k+0.008)*255*1.06]});
+    g.imageSmoothingQuality='high';g.drawImage(base,0,0,M,M);
+    for(let i=0;i<2800;i++){const x=R()*M,y=R()*M,r=(2+Math.pow(R(),2.2)*9)*s,l=14+R()*22;
+      shade3(x,y,r,`rgb(${l*1.04|0},${l|0},${l*1.08|0})`,0.035+R()*0.05,0.32,8)}
+    for(let i=0;i<9000;i++){const x=R()*M,y=R()*M,l=40+R()*50;g.fillStyle=`rgba(${l},${l*0.97},${l*1.05},${0.14+R()*0.2})`;g.fillRect(x,y,s*(0.7+R()*1.2),s*(0.7+R()*1.2))}
+    for(let i=0;i<80;i++){const x=R()*M,y=R()*M,big=i<8,r=(big?7+R()*9:1.2+R()*3.8)*s,l=118+R()*62,w=R();
+      g.fillStyle='rgba(6,4,10,0.55)';blob(g,x+r*0.1,y+r*0.15,r*1.35,R,10);g.fill();
+      g.fillStyle=`rgb(${l|0},${l*(0.93+w*0.04)|0},${l*(0.82+w*0.08)|0})`;blob(g,x,y,r,R,big?12:7);g.fill();
+      g.fillStyle='rgba(30,24,30,0.35)';blob(g,x+r*0.25,y+r*0.3,r*0.6,R,7);g.fill();
+      g.fillStyle='rgba(255,250,238,0.22)';blob(g,x-r*0.25,y-r*0.28,r*0.42,R,7);g.fill()}
+    for(let i=0;i<4;i++){let x=R()*M,y=R()*M,a=R()*TAU;g.lineCap='round';
+      for(let j=0;j<14;j++){const nx=x+Math.cos(a)*14*s,ny=y+Math.sin(a)*14*s;
+        g.strokeStyle='rgba(2,1,5,0.55)';g.lineWidth=2.2*s;g.beginPath();g.moveTo(x,y);g.lineTo(nx,ny);g.stroke();
+        g.strokeStyle='rgba(120,110,125,0.10)';g.lineWidth=1*s;g.beginPath();g.moveTo(x-1.5*s,y-1.5*s);g.lineTo(nx-1.5*s,ny-1.5*s);g.stroke();
+        x=nx;y=ny;a+=(R()-.5)*0.9}}
+    for(let i=0;i<9;i++){const x=R()*M,y=R()*M;g.fillStyle='rgba(255,248,228,0.8)';g.beginPath();g.arc(x,y,0.9*s,0,TAU);g.fill();
+      g.strokeStyle='rgba(255,248,228,0.22)';g.lineWidth=s*0.5;g.beginPath();g.moveTo(x-3.5*s,y);g.lineTo(x+3.5*s,y);g.moveTo(x,y-3.5*s);g.lineTo(x,y+3.5*s);g.stroke()}
+  }else if(level===1){ // 基质：极细的颗粒与片状矿物，夹着几颗浅色碳酸盐
+    const base=lowNoise(300,(u,v)=>{const h=fbm(nz,u*16,v*16,4),k=0.05+h*0.07;return [k*255*1.03,k*255*0.98,k*255*1.12]});
+    g.drawImage(base,0,0,M,M);
+    for(let i=0;i<30;i++){const x=R()*M,y=R()*M,r=(50+R()*120)*s;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(2,1,5,0.5)');gr.addColorStop(1,'rgba(2,1,5,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+    for(let i=0;i<30000;i++){const x=R()*M,y=R()*M,r=(0.5+Math.pow(R(),2.5)*2.6)*s,l=22+Math.pow(R(),1.8)*70;
+      g.fillStyle=`rgba(${l*1.02|0},${l|0},${l*1.1|0},${0.5+R()*0.4})`;blob(g,x,y,r,R,5);g.fill()}
+    for(let i=0;i<900;i++){const x=R()*M,y=R()*M,a=R()*Math.PI,l=(5+R()*12)*s,n=2+(R()*3|0),bend=(R()-.5)*0.5;
+      for(let j=0;j<n;j++){const ox=Math.cos(a+1.57)*j*1.3*s,oy=Math.sin(a+1.57)*j*1.3*s,lv=60+R()*45;
+        g.strokeStyle=`rgba(${lv|0},${lv*0.97|0},${lv*1.08|0},0.38)`;g.lineWidth=(0.5+R()*0.5)*s;g.beginPath();
+        g.moveTo(x+ox-Math.cos(a)*l/2,y+oy-Math.sin(a)*l/2);g.quadraticCurveTo(x+ox+Math.cos(a+1.57)*l*bend,y+oy+Math.sin(a+1.57)*l*bend,x+ox+Math.cos(a)*l/2,y+oy+Math.sin(a)*l/2);g.stroke()}}
+    for(let i=0;i<11;i++){const x=R()*M,y=R()*M,r=(7+R()*13)*s,a=R()*Math.PI,l=118+R()*40;
+      g.save();g.translate(x,y);g.rotate(a);
+      g.fillStyle='rgba(2,1,5,0.6)';g.beginPath();g.ellipse(r*0.12,r*0.16,r*1.25,r*0.95,0,0,TAU);g.fill();
+      g.beginPath();const pts=6;for(let k=0;k<pts;k++){const aa=k/pts*TAU+(R()-.5)*0.3,rr=r*(0.8+R()*0.3)*(k%3?1:0.86);k?g.lineTo(Math.cos(aa)*rr*1.15,Math.sin(aa)*rr*0.85):g.moveTo(Math.cos(aa)*rr*1.15,Math.sin(aa)*rr*0.85)}g.closePath();
+      const gr=g.createLinearGradient(-r,-r,r,r);gr.addColorStop(0,`rgb(${l+25|0},${l+20|0},${l+8|0})`);gr.addColorStop(1,`rgb(${l*0.62|0},${l*0.58|0},${l*0.54|0})`);
+      g.fillStyle=gr;g.fill();g.strokeStyle='rgba(255,250,235,0.14)';g.lineWidth=0.8*s;g.beginPath();g.moveTo(-r*0.5,-r*0.5);g.lineTo(r*0.3,r*0.55);g.stroke();g.restore()}
+  }else if(level===2){ // 有机物小球
+    const base=lowNoise(260,(u,v)=>{const h=fbm(nz,u*9,v*9,4),k=0.11+h*0.08;return [k*255*1.0,k*255*0.95,k*255*1.18]});
+    g.drawImage(base,0,0,M,M);
+    for(let i=0;i<6000;i++){const x=R()*M,y=R()*M,a=R()*TAU,l=(2+R()*8)*s,lv=50+R()*40;g.strokeStyle=`rgba(${lv},${lv*0.95},${lv*1.15},0.2)`;g.lineWidth=s*0.8;
+      g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+    const um=M*0.2,glo=[];
+    for(let tries=0;tries<500&&glo.length<30;tries++){const r=um*(0.08+Math.pow(R(),1.6)*0.32),x=M*0.18+R()*M*0.64,y=M*0.18+R()*M*0.64;
+      if(glo.some(q=>Math.hypot(q.x-x,q.y-y)<(q.r+r)*0.9))continue;glo.push({x,y,r})}
+    for(const q of glo){const {x,y,r}=q;
+      let gr=g.createRadialGradient(x+r*0.12,y+r*0.16,r*0.7,x+r*0.12,y+r*0.16,r*1.35);gr.addColorStop(0,'rgba(0,0,0,0.42)');gr.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=gr;g.beginPath();g.arc(x+r*0.12,y+r*0.16,r*1.35,0,TAU);g.fill();
+      gr=g.createRadialGradient(x-r*0.1,y-r*0.12,r*0.15,x,y,r);
+      gr.addColorStop(0,'rgba(36,27,44,0.95)');gr.addColorStop(0.6,'rgba(54,39,56,0.95)');gr.addColorStop(0.79,'rgba(168,122,112,0.95)');gr.addColorStop(0.9,'rgba(220,168,146,0.95)');gr.addColorStop(1,'rgba(120,82,82,0.0)');
+      g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+      g.strokeStyle='rgba(255,226,205,0.26)';g.lineWidth=Math.max(1,r*0.05);g.beginPath();g.arc(x,y,r*0.86,-2.6,-1.1);g.stroke();
+      if(r>um*0.24&&R()<0.18){g.fillStyle='rgba(30,22,36,0.9)';g.beginPath();g.arc(x+r*0.78,y+r*0.2,r*0.26,0,TAU);g.fill()}}
+  }else{ // 前太阳系颗粒：一颗比太阳还老的小晶粒
+    const base=lowNoise(220,(u,v)=>{const h=fbm(nz,u*4.5,v*4.5,4),k=0.085+h*0.075;return [k*255*0.98,k*255*0.94,k*255*1.16]});
+    g.drawImage(base,0,0,M,M);
+    for(let i=0;i<2200;i++){const x=R()*M,y=R()*M,a=R()*TAU,l=(4+R()*14)*s,lv=55+R()*35;g.strokeStyle=`rgba(${lv},${lv*0.95},${lv*1.15},0.12)`;g.lineWidth=s*1.2;
+      g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+    const cx=M/2,cy=M/2,gs=M*0.115;
+    let gr=g.createRadialGradient(cx,cy,gs*0.8,cx,cy,gs*3.0);gr.addColorStop(0,'rgba(255,242,201,0.085)');gr.addColorStop(1,'rgba(255,242,201,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(cx,cy,gs*3,0,TAU);g.fill();
+    const V=[];const n=8;for(let i=0;i<n;i++){const a=i/n*TAU+0.2+(R()-.5)*0.3,r=gs*(0.84+R()*0.3)*(i%2===0?1.1:0.95);V.push([cx+Math.cos(a)*r*1.12,cy+Math.sin(a)*r*0.9])}
+    const path=(ox,oy)=>{g.beginPath();V.forEach((p,i)=>i?g.lineTo(p[0]+ox,p[1]+oy):g.moveTo(p[0]+ox,p[1]+oy));g.closePath()};
+    g.save();g.filter=`blur(${Math.round(gs*0.12)}px)`;g.fillStyle='rgba(0,0,0,0.55)';path(gs*0.14,gs*0.2);g.fill();g.restore();
+    g.save();path(0,0);g.clip();
+    gr=g.createLinearGradient(cx-gs,cy-gs,cx+gs,cy+gs);gr.addColorStop(0,'#8a958e');gr.addColorStop(0.45,'#5b6560');gr.addColorStop(1,'#262c2a');g.fillStyle=gr;g.fillRect(cx-gs*2,cy-gs*2,gs*4,gs*4);
+    const apex=[cx-gs*0.22,cy-gs*0.18];
+    for(let i=0;i<n;i++){const a=V[i],b=V[(i+1)%n],mx=(a[0]+b[0])/2-apex[0],my=(a[1]+b[1])/2-apex[1],l=Math.hypot(mx,my),lit=clamp(0.5-(mx+my)/l*0.5,0,1);
+      g.fillStyle=lit>0.5?`rgba(225,240,232,${(lit-0.5)*0.42})`:`rgba(5,8,8,${(0.5-lit)*0.7})`;
+      g.beginPath();g.moveTo(apex[0],apex[1]);g.lineTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.closePath();g.fill()}
+    for(let i=0;i<900;i++){const x=cx+(R()-.5)*gs*2.4,y=cy+(R()-.5)*gs*2,l=R()<0.5?0:255;g.fillStyle=`rgba(${l},${l},${l},${0.04+R()*0.06})`;g.fillRect(x,y,s*(1+R()*2),s*(1+R()*2))}
+    g.strokeStyle='rgba(235,248,240,0.16)';g.lineWidth=s;for(let i=0;i<n;i++){g.beginPath();g.moveTo(apex[0],apex[1]);g.lineTo(V[i][0],V[i][1]);g.stroke()}
+    g.restore();
+    g.save();path(0,0);g.strokeStyle='rgba(240,250,244,0.32)';g.lineWidth=1.4*s;g.setLineDash([gs*0.9,gs*3]);g.lineDashOffset=gs*0.3;g.stroke();g.restore();
+  }
+  softEdge(g,M);
+  return c;
+}
+function ensureMicro(){
+  if(microSized)return;
+  const sw=mobile?W:stageW,sh=mobile?H:H;
+  mSize=Math.min(1700,Math.ceil(Math.hypot(sw,sh)*1.12));
+  microL=[];microSized=true;
+}
+function microLayer(i){ensureMicro();if(!microL[i])microL[i]=paintMicro(i,mSize);return microL[i]}
+function prebuildMicro(i){ // 空闲时一层一层地画，不一次性卡住
+  if(i>3)return;
+  if(S.mode!=='idle'||ptr.down){setTimeout(()=>prebuildMicro(i),600);return}
+  microLayer(i);setTimeout(()=>prebuildMicro(i+1),220);
+}
+function drawMicro(){
+  const sw=mobile?W:stageW,sh=H,k=Math.min(dpr,1.5);
+  if(mc.width!==Math.round(sw*k)){mc.width=Math.round(sw*k);mc.height=Math.round(sh*k)}
+  const g=mc.getContext('2d');g.setTransform(k,0,0,k,0,0);g.fillStyle='#06030d';g.fillRect(0,0,sw,sh);
+  const cx=sw/2,cy=(mobile?sh*0.42:sh*0.47),base=Math.hypot(sw,sh)*1.12/mSize;
+  const KZ=8;
+  for(let i=0;i<4;i++){
+    const f=mZ-i;if(f<-1||f>1)continue;
+    let a=f<0?smooth(-0.62,-0.06,f):1-smooth(0.45,0.95,f);
+    if(i===0&&f<0)a=1;if(i===3&&f>0)a=1;
+    if(a<=0.003)continue;
+    const sc=base*Math.pow(KZ,f);
+    g.globalAlpha=a;g.drawImage(microLayer(i),cx-mSize*sc/2,cy-mSize*sc/2,mSize*sc,mSize*sc);
+  }
+  g.globalAlpha=1;
+}
+function setMicroText(i){
+  const o=MICRO[i];$('#mfade').style.opacity=0;
+  setTimeout(()=>{$('#mh').innerHTML=`${o.h}<small>${o.en}</small>`;$('#mp').textContent=o.p;$('#mlen').textContent=o.s;$('#mfade').style.opacity=1},RM?0:220);
+  $('#mbar').style.width=Math.round(0.2*mSize*(Math.hypot(mobile?W:stageW,H)*1.12/mSize))+'px';
+  $('#mstep').textContent=`${i+1} / 4`;[...$('#mdots').children].forEach((d,j)=>d.classList.toggle('on',j<=i));
+  $('#mnext').style.visibility=i>=3?'hidden':'visible';
+  mc.style.cursor=i>=3?'default':'zoom-in';
+}
+
+/* ================= 交互 ================= */
+let need=true,visible=true,running=false,last=0,frameSkip=0;
+function enterZoom(){
+  if(S.mode!=='idle')return;
+  S.mode='zoomIn';S.zT=1;hideHint();
+  ensureMicro();mLevel=0;mZ=0;mZT=0;setMicroText(0);
+  if(RM){S.z=1;openMicro()}
+}
+function openMicro(){
+  S.mode='micro';drawMicro();
+  const p=project([0,0,PZc]);micro.style.setProperty('--mx',(p[0]/(mobile?W:stageW)*100)+'%');micro.style.setProperty('--my',(p[1]/H*100)+'%');
+  micro.classList.add('show');requestAnimationFrame(()=>requestAnimationFrame(()=>micro.classList.add('open')));
+}
+function closeMicro(){
+  micro.classList.remove('open');
+  setTimeout(()=>{micro.classList.remove('show');S.mode='zoomOut';S.zT=0;if(RM){S.z=0;S.mode='idle'}need=true;kick()},RM?0:820);
+}
+function microNext(){if(S.mode!=='micro')return;if(mLevel>=3)return;mLevel++;mZT=mLevel;setMicroText(mLevel);if(RM){mZ=mZT;drawMicro()}kick()}
+$('#mnext').addEventListener('click',e=>{e.stopPropagation();microNext()});
+$('#mback').addEventListener('click',e=>{e.stopPropagation();closeMicro()});
+mc.addEventListener('click',()=>microNext());
+addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement===gl_c&&S.mode==='idle'&&CAM.ee<0.05){enterZoom();return}if(e.key==='Escape'&&S.mode==='micro')closeMicro();if((e.key==='ArrowRight'||e.key===' ')&&S.mode==='micro'){e.preventDefault();microNext()}});
+
+function toggleExplode(){
+  if(S.mode==='micro'||S.mode==='zoomIn'||S.mode==='zoomOut')return;
+  S.eT=S.eT>0.5?0:1;hideHint();
+  const t=S.eT?'合拢':'看看它是怎么做成的';$('#bx').textContent=t;$('#bxm').textContent=t;
+  if(RM)S.e=S.eT;
+  need=true;kick();
+}
+$('#bx').addEventListener('click',toggleExplode);$('#bxm').addEventListener('click',toggleExplode);
+
+let hintHidden=false;function hideHint(){if(hintHidden)return;hintHidden=true;$('#hint').style.opacity=0}
+const ptr={down:false,id:null,x0:0,y0:0,t0:0,moved:false,rx0:0,ry0:0,type:'mouse'};
+function onDown(e){
+  if(S.mode!=='idle')return;
+  ptr.down=true;ptr.id=e.pointerId;ptr.x0=e.clientX;ptr.y0=e.clientY;ptr.t0=performance.now();ptr.moved=false;ptr.rx0=S.rx;ptr.ry0=S.ry;ptr.type=e.pointerType;
+  S.ptrX=e.clientX;S.ptrY=e.clientY;S.ptrT=S.t;
+  try{gl_c.setPointerCapture(e.pointerId)}catch(_){}
+  kick();
+}
+function onMove(e){
+  if(e.pointerType==='mouse'||ptr.down){S.ptrX=e.clientX;S.ptrY=e.clientY;S.ptrT=S.t}
+  if(ptr.down&&e.pointerId===ptr.id){
+    const dx=e.clientX-ptr.x0,dy=e.clientY-ptr.y0;
+    if(!ptr.moved&&Math.hypot(dx,dy)>6){ptr.moved=true;gl_c.classList.add('drag');hideHint()}
+    if(ptr.moved){S.ry=clamp(ptr.ry0+dx*0.0058,-0.5,0.5);S.rx=clamp(ptr.rx0+dy*0.0050,-0.42,0.42)}
+  }
+  kick();
+}
+function onUp(e){
+  if(!ptr.down||e.pointerId!==ptr.id)return;
+  ptr.down=false;gl_c.classList.remove('drag');
+  const dt=performance.now()-ptr.t0;
+  if(!ptr.moved&&dt<500&&e.type==='pointerup'){
+    // 点中碎片？
+    const p=project([0,0,PZc+CAM.off[2]]),r=unit*0.27*(CAM.F/(unit*LC));
+    if(CAM.ee<0.05&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<Math.max(r,24))enterZoom();
+  }
+  if(e.pointerType!=='mouse'){S.ptrT=S.t-1.5}
+  kick();
+}
+gl_c.addEventListener('pointerdown',onDown);gl_c.addEventListener('pointermove',onMove);
+gl_c.addEventListener('pointerup',onUp);gl_c.addEventListener('pointercancel',onUp);
+gl_c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!ptr.down)S.ptrT=S.t-2.5});
+fb_c.addEventListener('pointerup',e=>{const p=project([0,0,PZc]);if(Math.hypot(e.clientX-p[0],e.clientY-p[1])<unit*0.3)enterZoom()});
+gl_c.addEventListener('mousemove',e=>{
+  const p=project([0,0,PZc+CAM.off[2]]);gl_c.style.cursor=(S.mode==='idle'&&CAM.ee<0.05&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<unit*0.27)?'zoom-in':''});
+
+/* ---- 每帧更新 ---- */
+function update(dt){
+  let anim=false;
+  S.t+=dt;
+  // 光：有指针时跟着指针，否则在左上方缓缓漂
+  const idleX=ax-unit*0.95+Math.cos(S.t*0.21)*unit*0.32,idleY=ay-unit*1.15+Math.sin(S.t*0.17)*unit*0.22;
+  const live=S.ptrX!=null&&(S.t-S.ptrT)<2.2&&S.mode==='idle';
+  const tx=live?S.ptrX:idleX,ty=live?S.ptrY:idleY;
+  if(S.mode==='zoomIn'||S.mode==='micro'){const k=1-Math.exp(-dt*4);S.lx+=(stageW*0.32-S.lx)*k;S.ly+=(H*0.12-S.ly)*k}
+  else{const k=1-Math.exp(-dt*(live?14:2.2));S.lx+=(tx-S.lx)*k;S.ly+=(ty-S.ly)*k}
+  if(Math.abs(tx-S.lx)+Math.abs(ty-S.ly)>0.3)anim=true;
+  // 松手后像吊坠一样慢慢回正
+  if(!ptr.down||!ptr.moved){
+    const k=24,c=6.5;S.vx+=(-k*S.rx-c*S.vx)*dt;S.vy+=(-k*S.ry-c*S.vy)*dt;S.rx+=S.vx*dt;S.ry+=S.vy*dt;
+    if(Math.abs(S.rx)+Math.abs(S.ry)+Math.abs(S.vx)+Math.abs(S.vy)>1e-4)anim=true;
+  }else{S.vx=0;S.vy=0}
+  // 拆解
+  if(Math.abs(S.e-S.eT)>1e-4){const sp=dt/1.7;S.e=S.eT>S.e?Math.min(S.eT,S.e+sp):Math.max(S.eT,S.e-sp);anim=true}
+  // 推镜
+  if(S.mode==='zoomIn'){S.z=Math.min(1,S.z+dt/1.35);anim=true;if(S.z>=1)openMicro()}
+  if(S.mode==='zoomOut'){S.z=Math.max(0,S.z-dt/1.1);anim=true;if(S.z<=0){S.mode='idle'}}
+  if(S.mode==='micro'){if(Math.abs(mZ-mZT)>1e-3){mZ+=Math.sign(mZT-mZ)*Math.min(Math.abs(mZT-mZ),dt/1.5);drawMicro();anim=true}}
+  if(!RM&&S.mode!=='micro')anim=true; // 呼吸般的轻摆 + 微光
+  return anim;
+}
+function loop(now){
+  if(!visible){running=false;return}
+  const dt=Math.min(0.05,(now-(last||now))/1000);last=now;
+  const anim=update(dt);
+  if(S.mode!=='micro'&&(anim||need)){
+    // 空闲时降到约 30fps
+    const busy=ptr.down||S.mode!=='idle'||Math.abs(S.e-S.eT)>1e-4||(S.t-S.ptrT)<2.5;
+    if(busy||need||(frameSkip++&1)){render();need=false}
+    // 掉帧时自动降一点分辨率（只在持续忙碌时判断）
+    if(gl&&busy&&dt>0){ema=ema*0.92+dt*1000*0.08;if(ema>27&&dprScale>0.67){if(++slowN>40){slowN=0;ema=16;dprScale*=0.84;
+      glDpr=Math.min(dpr,mobile?1.6:1.5)*dprScale;gl_c.width=Math.round(W*glDpr);gl_c.height=Math.round(H*glDpr);gl.viewport(0,0,gl_c.width,gl_c.height)}}else slowN=Math.max(0,slowN-1)}
+  }
+  if(anim||need||S.mode==='micro')requestAnimationFrame(loop);else running=false;
+}
+let ready=false;
+function kick(){if(ready&&!running&&visible){running=true;last=0;requestAnimationFrame(loop)}}
+
+/* ---- 颗粒 ---- */
+(function grain(){const c=mk(200,200),g=c.getContext('2d'),id=g.createImageData(200,200),R=rng(9);
+  for(let i=0;i<id.data.length;i+=4){const v=R()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}
+  g.putImageData(id,0,0);$('#grain').style.backgroundImage=`url(${c.toDataURL()})`})();
+
+/* ---- 启动（先让文字出来，再画吊坠） ---- */
+function start(){
+FR=paintFrame();BK=paintBack();PB=paintPebble();
+layout();
+S.lx=ax-unit*0.95;S.ly=ay-unit*1.15;
+if(!initGL())useFallback();
+resize();
+render();
+let rT=0;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{resize();if(S.mode==='micro'){ensureMicro();drawMicro()}else setTimeout(()=>prebuildMicro(0),1600);kick()},120)});
+if('IntersectionObserver' in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting&&!document.hidden;if(visible)kick()}).observe(document.body)}
+document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible)kick()});
+// 空闲时把放大图层预先画好
+setTimeout(()=>prebuildMicro(0),1600);
+ready=true;kick();
+gl_c.style.opacity=fb_c.style.opacity=1;
+}
+requestAnimationFrame(()=>setTimeout(start,0));
+window.__tagish={proj:p=>project(p),fragPos:()=>project([0,0,PZc]),get tex(){return {FR,BK,PB}},S,enterZoom,toggleExplode,microNext,closeMicro,render,openMicro,drawMicro,get mZ(){return mZ},set mZ(v){mZ=v}};
+})();
+</script>
+</body>
+</html>
