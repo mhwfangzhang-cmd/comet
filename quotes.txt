@@ -27,8 +27,10 @@
 月份：一月
 城市：克利夫兰
 英文城市名：Cleveland
-原文：我有时注视着你的双眼，却分明看到宿命的火焰。
-中文：
+原文：Смотрю в глаза твои порою
+И вижу пламень роковой.
+中文：我有时注视着你的双眼
+却分明看到宿命的火焰。
 # ↑ 把句子粘贴在这里（"原文：" 和 "中文：" 的冒号后面）
 出处：勃洛克诗选
 
@@ -46,10 +48,10 @@
 月份：三月
 城市：底特律
 英文城市名：Detroit
-原文：
-中文：
+原文：Jag visste alltid vem jag var med dig. Du var min genväg.
+中文：和你在一起，我才知道自己是谁。你就是我的捷径。
 # ↑ 把句子粘贴在这里（"原文：" 和 "中文：" 的冒号后面）
-出处：
+出处：弗雷德里克·巴克曼《长长的回家路》
 
 ========
 
@@ -58,7 +60,7 @@
 英文城市名：Bangkok
 原文：I almost wish we were butterflies and liv’d but three summer days — three such days with you I could fill with more delight than fifty common years could ever contain.
 中文：我几乎希望我们是蝴蝶，只活三个夏天。三天这样的日子，胜过平平淡淡的五十年。
-出处：济慈致芬妮·布朗的信，1819
+出处：济慈致芬妮·布朗的信
 
 ========
 
@@ -74,10 +76,10 @@
 月份：六月
 城市：费城
 英文城市名：Philadelphia
-原文：
-中文：
+原文：C’est moi qui aurais dû, qui voulais te le crier sur ce terrain ensoleillé, pour ce don, cet amour généreux, ces heures rapides et muettes
+中文：说谢谢的人应该是我，我想在阳光照耀的土地上大声地感谢你，感谢你的馈赠，你无私的爱，这些无声飞逝的快乐时光。
 # ↑ 把句子粘贴在这里（"原文：" 和 "中文：" 的冒号后面）
-出处：
+出处：阿尔贝·加缪
 
 ========
 
@@ -98,7 +100,7 @@ The more I have, for both are infinite.
 原文：So long as men can breathe or eyes can see,
 So long lives this, and this gives life to thee.
 中文：只要人还能呼吸、眼睛还能看见，这首诗就活着，并赋予你生命。
-出处：莎士比亚 十四行诗第 18 首
+出处：莎士比亚 十四行诗
 
 ========
 
@@ -106,8 +108,8 @@ So long lives this, and this gives life to thee.
 城市：尼亚加拉瀑布
 英文城市名：Niagara Falls
 原文：Many waters cannot quench love, neither can the floods drown it.
-中文：众水不能熄灭爱情，大水也不能淹没。
-出处：《雅歌》8:7 · 钦定本
+中文：众水不能熄灭爱情，洪流也不能淹没。
+出处：《雅歌》
 
 ========
 
@@ -115,19 +117,19 @@ So long lives this, and this gives life to thee.
 城市：桐乡
 英文城市名：Tongxiang
 原文：
-中文：
+中文：即便成了恋人，或成了夫妇，也让我们永为挚友吧。
 # ↑ 把句子粘贴在这里（"原文：" 和 "中文：" 的冒号后面）
-出处：
+出处：松浦弥太郎
 
 ========
 
 月份：十一月
 城市：匹兹堡
 英文城市名：Pittsburgh
-原文：
-中文：
+原文：… and you and I would try to make a little destiny to have for our own.
+中文：而你和我却试图创造自己小小的命运。
 # ↑ 把句子粘贴在这里（"原文：" 和 "中文：" 的冒号后面）
-出处：
+出处：艾米莉·狄金森
 
 ========
 
@@ -136,4 +138,4 @@ So long lives this, and this gives life to thee.
 英文城市名：Columbus
 原文：L'amor che move il sole e l'altre stelle.
 中文：是爱，推动太阳和其他星辰。
-出处：但丁《神曲·天堂篇》第三十三歌
+出处：但丁《神曲·天堂篇》
